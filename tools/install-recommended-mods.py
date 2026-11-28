@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the recommended optional mods for Mars Terraforming from Modrinth.
 
-Usage:  python3 tools/install-recommended-mods.py [--minecraft-dir DIR] [--group visuals|helpers|all] [--dry-run]
+Usage:  python3 tools/install-recommended-mods.py [--minecraft-dir DIR] [--group visuals|helpers|navigation|all] [--dry-run]
 
 Reads mods-recommended/manifest.json, asks the Modrinth API for each pinned version, downloads
 the primary file, checks its sha512 against the API, and puts mods in <dir>/mods and shader
@@ -42,7 +42,7 @@ def find_version(slug, number, mc, loader, kind):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minecraft-dir", default=default_dir())
-    ap.add_argument("--group", default="all", choices=["all", "visuals", "helpers"])
+    ap.add_argument("--group", default="all", choices=["all", "visuals", "helpers", "navigation"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--manifest", default=os.path.join(os.path.dirname(__file__), "..", "mods-recommended", "manifest.json"))
     a = ap.parse_args()

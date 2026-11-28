@@ -8,6 +8,9 @@ These are **optional**. The Mars Terraforming jar works without them. They are l
 | **Iris Shaders** (loads shader packs) | 1.8.14-beta.1 for NeoForge 1.21.1 (flagged release) | `mods` | LGPL-3.0-only | <https://modrinth.com/mod/iris> |
 | **EMI** (recipe viewer; handy for machine recipes) | 1.1.24 | `mods` | see its Modrinth page | <https://modrinth.com/mod/emi> |
 | **Complementary Shaders: Reimagined** (shader pack) | r5.10 | `shaderpacks` | Complementary License Agreement 1.8 | <https://modrinth.com/shader/complementary-reimagined> |
+| **Jade** (hover over a block to see what it is; uses our block names such as Water Reclaimer, Oxygen Tank) | 15.10.6 | `mods` | CC-BY-NC-SA-4.0 | <https://modrinth.com/mod/jade> |
+| **Xaero's Minimap** (waypoints outside the dome, e.g. Home Airlock, Solar Array) | 26.6.0 | `mods` | All Rights Reserved | <https://modrinth.com/mod/xaeros-minimap> |
+| **Xaero's World Map** (pairs with the minimap) | 1.47.0 | `mods` | All Rights Reserved | <https://modrinth.com/mod/xaeros-world-map> |
 
 Fallback if the newest Iris and Sodium pair misbehaves: **Iris 1.8.12** with **Sodium 0.6.13**.
 
@@ -18,6 +21,8 @@ You need Python 3.8 or newer and an internet connection.
 ```bash
 python3 tools/install-recommended-mods.py             # all optional items into your Minecraft folder
 python3 tools/install-recommended-mods.py --group visuals   # Sodium, Iris and the shader pack only
+python3 tools/install-recommended-mods.py --group navigation # Xaero's Minimap and World Map only
+python3 tools/install-recommended-mods.py --group helpers    # Jade and EMI only
 python3 tools/install-recommended-mods.py --dry-run          # show what would be downloaded
 python3 tools/install-recommended-mods.py --minecraft-dir "/path/to/.minecraft"
 ```
@@ -28,3 +33,10 @@ The script reads `manifest.json`, asks the Modrinth API for each pinned version,
 
 - **Checked (2026-11-28):** the pinned version names, file names and sizes exist on Modrinth for Minecraft 1.21.1 and NeoForge. The installer ran for real on Linux into a scratch folder: all four files downloaded and **their sha512 hashes matched Modrinth's**. Licences are from `docs/tech/optional-mods-and-shaders.md`.
 - **Not checked:** the script on Windows or macOS, any of these mods running with the Mars jar in the real game, and how the Mars sky and fog look under shaders. You are the first tester. Report what you see.
+
+## Finding your way (why Jade and the Xaero maps)
+
+- **Jade** answers "what is this block?" when you look at it, so the dome needs no signs.
+- **Xaero's Minimap and World Map** answer "where am I outside?". Add a waypoint for the Home Airlock first, then the Solar Array and the first sample site as the Landing checklist sends you there. Use the NeoForge 1.21.1 builds.
+- **Which room am I in?** The game itself should show a brief arrival label (Ops, Machine Bay, Greenhouse and so on) and the first checklist can show a small floor plan. Not built yet: it is in `BACKLOG.md` as an owner idea.
+- The quest list is the Landing checklist and journal that are already in the game. FTB Quests was considered and rejected earlier (owner decision: custom journal).

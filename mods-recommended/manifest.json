@@ -3,10 +3,66 @@
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "items": [
-    {"slug": "sodium", "kind": "mod", "version_number": "mc1.21.1-0.8.13-neoforge", "role": "Faster graphics; required by Iris", "licence": "PolyForm Shield 1.0.0", "group": "visuals"},
-    {"slug": "iris", "kind": "mod", "version_number": "1.8.14-beta.1+1.21.1-neoforge", "role": "Loads shader packs (needs Sodium 0.8.13)", "licence": "LGPL-3.0-only", "group": "visuals"},
-    {"slug": "emi", "kind": "mod", "version_number": "1.1.24+1.21.1+neoforge", "role": "Recipe viewer (useful for machine recipes)", "licence": "see Modrinth page", "group": "helpers"},
-    {"slug": "complementary-reimagined", "kind": "shader", "version_number": "r5.10", "role": "Shader pack (goes in shaderpacks, not mods)", "licence": "Complementary License Agreement 1.8", "group": "visuals"}
+    {
+      "slug": "sodium",
+      "kind": "mod",
+      "version_number": "mc1.21.1-0.8.13-neoforge",
+      "role": "Faster graphics; required by Iris",
+      "licence": "PolyForm Shield 1.0.0",
+      "group": "visuals"
+    },
+    {
+      "slug": "iris",
+      "kind": "mod",
+      "version_number": "1.8.14-beta.1+1.21.1-neoforge",
+      "role": "Loads shader packs (needs Sodium 0.8.13)",
+      "licence": "LGPL-3.0-only",
+      "group": "visuals"
+    },
+    {
+      "slug": "emi",
+      "kind": "mod",
+      "version_number": "1.1.24+1.21.1+neoforge",
+      "role": "Recipe viewer (useful for machine recipes)",
+      "licence": "see Modrinth page",
+      "group": "helpers"
+    },
+    {
+      "slug": "complementary-reimagined",
+      "kind": "shader",
+      "version_number": "r5.10",
+      "role": "Shader pack (goes in shaderpacks, not mods)",
+      "licence": "Complementary License Agreement 1.8",
+      "group": "visuals"
+    },
+    {
+      "slug": "jade",
+      "kind": "mod",
+      "version_number": "15.10.6+neoforge",
+      "role": "Hover over a block to see its name (works with Mars block names such as Water Reclaimer, Oxygen Tank)",
+      "licence": "CC-BY-NC-SA-4.0",
+      "group": "helpers"
+    },
+    {
+      "slug": "xaeros-minimap",
+      "kind": "mod",
+      "version_number": "neoforge-1.21.1-26.6.0",
+      "role": "Minimap for navigating outside the dome (waypoints)",
+      "licence": "All Rights Reserved (do not redistribute; download from Modrinth)",
+      "group": "navigation"
+    },
+    {
+      "slug": "xaeros-world-map",
+      "kind": "mod",
+      "version_number": "neoforge-1.21.1-1.47.0",
+      "role": "Full world map (pairs with the minimap)",
+      "licence": "All Rights Reserved (do not redistribute; download from Modrinth)",
+      "group": "navigation"
+    }
   ],
-  "fallback_pair": {"iris": "1.8.12+1.21.1-neoforge", "sodium": "mc1.21.1-0.6.13-neoforge", "use_if": "the newest pair misbehaves"}
+  "fallback_pair": {
+    "iris": "1.8.12+1.21.1-neoforge",
+    "sodium": "mc1.21.1-0.6.13-neoforge",
+    "use_if": "the newest pair misbehaves"
+  }
 }
