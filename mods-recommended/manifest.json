@@ -1,0 +1,12 @@
+{
+  "_note": "Optional extras for the Mars Terraforming playtest. Third-party files are NOT stored in this repository; tools/install-recommended-mods.py downloads the exact pinned versions from Modrinth and checks their hashes. Licences: see docs/tech/mod-licenses.md and docs/tech/optional-mods-and-shaders.md. Pins read from the Modrinth API on 2026-11-28; none of these was run or seen in the game by the team.",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "items": [
+    {"slug": "sodium", "kind": "mod", "version_number": "mc1.21.1-0.8.13-neoforge", "role": "Faster graphics; required by Iris", "licence": "PolyForm Shield 1.0.0", "group": "visuals"},
+    {"slug": "iris", "kind": "mod", "version_number": "1.8.14-beta.1+1.21.1-neoforge", "role": "Loads shader packs (needs Sodium 0.8.13)", "licence": "LGPL-3.0-only", "group": "visuals"},
+    {"slug": "emi", "kind": "mod", "version_number": "1.1.24+1.21.1+neoforge", "role": "Recipe viewer (useful for machine recipes)", "licence": "see Modrinth page", "group": "helpers"},
+    {"slug": "complementary-reimagined", "kind": "shader", "version_number": "r5.10", "role": "Shader pack (goes in shaderpacks, not mods)", "licence": "Complementary License Agreement 1.8", "group": "visuals"}
+  ],
+  "fallback_pair": {"iris": "1.8.12+1.21.1-neoforge", "sodium": "mc1.21.1-0.6.13-neoforge", "use_if": "the newest pair misbehaves"}
+}

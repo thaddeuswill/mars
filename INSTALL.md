@@ -88,6 +88,9 @@ More: [docs/tech/launch-guide.md](docs/tech/launch-guide.md).
 
 ## 6b. Optional: make it look better (shaders and extras)
 
+> **Shortcut:** instead of the manual steps below, run `python3 tools/install-recommended-mods.py` (see [mods-recommended/README.md](mods-recommended/README.md)). It downloads the pinned Sodium, Iris, EMI and Complementary Reimagined, checks their hashes, and puts them in the right folders. The third-party files themselves are not stored in this repository.
+
+
 These are **optional**. The game plays without them. We have **not yet checked how the Mars sky and fog look under shaders**, and shaders may change or hide the sky that shows rising air pressure. You are the first tester. All are free from Modrinth.
 
 Install the mods into the same `mods` folder. Download the **NeoForge 1.21.1** version of each:
