@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0l. UPDATE 2026-11-28 (Claude): integrated baseline re-verified
+
+On commit `ba8591e` (shared branch `claude/awesome-sagan-tb7mon`, which contains `claude/elegant-brown-anu1ci`): `./gradlew spotlessCheck build test --rerun --offline` BUILD SUCCESSFUL with **567 unit tests, 0 failures**, and `runGameTestServer` printed `MARS-SELFTEST RESULT PASS passed=240 failed=0`. Jar `mod/build/libs/mars-0.4.2-stage3-integration.jar`, sha256 `fd97bc87018ffe197c82df4363891526c66c242ec02a6e7ed4bce8cca9e8f141`. Not run: a dedicated server (EULA), a real client playtest of the merged build, Windows/macOS. Still pending owner decisions (BACKLOG, 2026-11-28 slice 5 note): short Monitor storm line vs wrap, max_storms 1 + flag clear + rollback fix, the Decision Log entry for "Why? on the result card" with F6/F10 hint holds, and a starting brush in the Ops locker. Open Stage 3 work: slice 5 steps E (storm look, HUD), F (Codex forecast engine), G (F1 card), then slices 6 to 10. Use this branch only; the old peer branch is merged.
+
 ## 0k. UPDATE 2026-11-28 (Codex): peer branches integrated
 
 The shared branch now contains Landing and the life-support dome, the Slice 5 hazard scheduler, and the later terrain, Phase 2 machines, and orbital-resupply work. The integrated build is `0.4.2-stage3-integration` with network protocol 3. See the [integration report](docs/team/reports/2026-11-28-codex-branch-integration.md) for the verification and save migration. CX-6 is tracked in [the sample-return brief](docs/team/codex-sample-return-brief.md).
