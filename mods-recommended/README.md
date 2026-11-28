@@ -26,5 +26,5 @@ The script reads `manifest.json`, asks the Modrinth API for each pinned version,
 
 ## What has and has not been checked
 
-- **Checked:** the pinned version names, file names and sizes exist on Modrinth for Minecraft 1.21.1 and NeoForge (read from the Modrinth API on 2026-11-28, `--dry-run` run). Licences are from `docs/tech/optional-mods-and-shaders.md`.
-- **Not checked:** the actual download and hash check (the build sandbox cannot reach `cdn.modrinth.com`), any of these mods running with the Mars jar, and how the Mars sky and fog look under shaders. You are the first tester. Report what you see.
+- **Checked (2026-11-28):** the pinned version names, file names and sizes exist on Modrinth for Minecraft 1.21.1 and NeoForge. The installer ran for real on Linux into a scratch folder: all four files downloaded and **their sha512 hashes matched Modrinth's**. Licences are from `docs/tech/optional-mods-and-shaders.md`.
+- **Not checked:** the script on Windows or macOS, any of these mods running with the Mars jar in the real game, and how the Mars sky and fog look under shaders. You are the first tester. Report what you see.
