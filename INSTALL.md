@@ -4,6 +4,17 @@ This page tells you what to download and where to put it. No programming needed.
 
 > **Status:** a work-in-progress prototype. Tested so far only on Linux in the developers' sandbox (software rendering). **Not yet tested on Windows or macOS, and not yet tested from a real `mods` folder.** If something does not work, see [Troubleshooting](#7-if-something-goes-wrong) and tell us what you saw.
 
+## Quick version (the full experience in 6 steps)
+
+1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
+2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
+3. Install **NeoForge 21.1.267** with **Install client** (section 3).
+4. Download [`downloads/mars-terraforming-0.4.2-stage3-integration.jar`](downloads/mars-terraforming-0.4.2-stage3-integration.jar) and put it in your `mods` folder (sections 4 and 5).
+5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
+6. Optional: add Sodium, Iris, EMI and a shader pack for nicer visuals (section 6b). Not needed.
+
+**What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges.
+
 ## 1. What you need
 
 | Item | Notes |
@@ -32,16 +43,12 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The checked-in download below is the orbital-resupply build from before the branch integration. To try the integrated version, build the jar from this branch with Java 21 and `cd mod && ./gradlew build`. Use the jar in `mod/build/libs/`.
+The mod is one file: **`mars-terraforming-0.4.2-stage3-integration.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-The mod is one file: **`mars-terraforming-0.1.0-stage1.jar`** (the file name and version number change as we build; any name ending in `.jar` works).
-Get it in one of two ways:
-
-- **Easiest:** download `downloads/mars-terraforming-0.1.0-stage1.jar` from this repository (open the file and click the **Download raw file** button), or use the repository's **Releases** page if one exists.
-  Click the file, then click the **Download raw file** button.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.2-stage3-integration.jar`](downloads/mars-terraforming-0.4.2-stage3-integration.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
-Everything the game needs (the Mars world, textures, text, machines) is **inside that one jar**. There is no separate resource pack or datapack to install.
+Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
 
 ## 5. Put the mod in your `mods` folder
 
