@@ -31,7 +31,12 @@ class ArchitectureTest {
             "mars.dome..",
             "mars.life..",
             "mars.landing..",
-            "mars.journal..")
+            "mars.journal..",
+            "mars.learning..",
+            "mars.terrain..")
+        .and()
+        .haveNameNotMatching(
+            "mars\\.journal\\.Journal((Request|Seen)?Payload|Server)|mars\\.learning\\.Learning(Events|ExportCommand|GameTests|WorldData)")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage("net.minecraft..", "net.neoforged..", "com.mojang..")

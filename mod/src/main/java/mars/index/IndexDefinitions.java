@@ -28,6 +28,7 @@ public final class IndexDefinitions {
       java.util.List<mars.gates.GateDef> gates,
       mars.index.sim.FrostSink.Def frost,
       mars.life.LifeParams life,
+      mars.index.sim.PaceConfig pace,
       mars.hazards.storm.StormTuning storm) {
     public mars.hazards.HazardParams hazards() {
       return new mars.hazards.HazardParams(dust, storm);
@@ -87,6 +88,15 @@ public final class IndexDefinitions {
       } catch (java.io.IOException e) {
         throw new IllegalStateException("Cannot read data/mars/sinks/polar_frost.json", e);
       }
+      mars.index.sim.PaceConfig pace;
+      ResourceLocation paceFile = ResourceLocation.fromNamespaceAndPath("mars", "pace.json");
+      try (java.io.Reader r = manager.openAsReader(paceFile)) {
+        pace =
+            mars.index.sim.PaceConfig.parse(
+                GSON.fromJson(r, JsonObject.class), "data/mars/pace.json");
+      } catch (java.io.IOException e) {
+        throw new IllegalStateException("Cannot read data/mars/pace.json", e);
+      }
       mars.life.LifeParams life;
       ResourceLocation lifeFile =
           ResourceLocation.fromNamespaceAndPath("mars", "life_support.json");
@@ -106,7 +116,14 @@ public final class IndexDefinitions {
         throw new IllegalStateException("Cannot read data/mars/hazards/dust_storm.json", e);
       }
       return new Defs(
-          index, Map.copyOf(machines), dust, java.util.List.copyOf(gates), frost, life, storm);
+          index,
+          Map.copyOf(machines),
+          dust,
+          java.util.List.copyOf(gates),
+          frost,
+          life,
+          pace,
+          storm);
     }
 
     @Override

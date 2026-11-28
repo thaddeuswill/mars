@@ -430,7 +430,7 @@ public final class LandingService {
       return;
     }
     p.sendSystemMessage(
-        Component.translatable("journal.pointer", String.join(", ", titles))
+        Component.translatable("landing.journal.pointer", String.join(", ", titles))
             .withStyle(ChatFormatting.GRAY));
     titles.clear();
   }

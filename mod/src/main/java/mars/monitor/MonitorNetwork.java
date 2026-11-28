@@ -8,7 +8,7 @@ public final class MonitorNetwork {
   private MonitorNetwork() {}
 
   public static void register(RegisterPayloadHandlersEvent event) {
-    PayloadRegistrar registrar = event.registrar("2");
+    PayloadRegistrar registrar = event.registrar("3");
     // A lambda, not a method reference: a method reference loads the client class while the
     // registrar runs, which crashes a dedicated server ("invalid dist"). The lambda loads it only
     // when a payload arrives, and payloads only arrive on a client.
@@ -39,5 +39,20 @@ public final class MonitorNetwork {
                     mars.story.landing.LandingService.onChoice(
                         (net.minecraft.server.level.ServerPlayer) context.player(),
                         payload.start())));
+
+    // Keeper's Journal: the request and the "seen" note go to the server (server classes, so plain
+    // method references are fine); the list comes back to the client (lambda rule again).
+    registrar.playToServer(
+        mars.journal.JournalRequestPayload.TYPE,
+        mars.journal.JournalRequestPayload.CODEC,
+        mars.journal.JournalServer::onRequest);
+    registrar.playToServer(
+        mars.journal.JournalSeenPayload.TYPE,
+        mars.journal.JournalSeenPayload.CODEC,
+        mars.journal.JournalServer::onSeen);
+    registrar.playToClient(
+        mars.journal.JournalPayload.TYPE,
+        mars.journal.JournalPayload.CODEC,
+        (payload, context) -> mars.client.ClientPayloadHandlers.onJournal(payload, context));
   }
 }

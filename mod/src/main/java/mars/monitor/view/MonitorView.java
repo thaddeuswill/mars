@@ -33,15 +33,14 @@ public record MonitorView(double sols, List<Row> rows, History history) {
    */
   public record Marker(double sol, String labelKey, String argKey) {}
 
-  public record GoalLine(String nameKey, double value, boolean partial) {}
-
   /** The pressure plot: points in time order, markers, and the unit for the axis label. */
   public record History(List<Point> points, List<Marker> markers, String unit, GoalLine goalLine) {
+    public static final History EMPTY = new History(List.of(), List.of(), "kPa", null);
+
+    /** History without a goal line. */
     public History(List<Point> points, List<Marker> markers, String unit) {
       this(points, markers, unit, null);
     }
-
-    public static final History EMPTY = new History(List.of(), List.of(), "kPa");
 
     /** True when there are at least two points and they span a sol or more (else it says so). */
     public boolean drawable() {
@@ -71,7 +70,35 @@ public record MonitorView(double sols, List<Row> rows, History history) {
     NORMAL,
     GOOD,
     SHORT,
-    NONE
+    NONE,
+    /** The starved-machine alert only (its own colour and shape on the screen). */
+    ALERT
+  }
+
+  /** Label key of the starved-machine alert row (the only row with {@link Tone#ALERT}). */
+  public static final String ALERT_ROW = "monitor.row.alert";
+
+  /** True for the starved-machine alert row. */
+  public static boolean isAlert(Row row) {
+    return ALERT_ROW.equals(row.labelKey());
+  }
+
+  /**
+   * The alert's sentence key for the machine lines it carries: one type of one machine, one type of
+   * several, or several types ("3 machines starved", so the line never grows).
+   */
+  public static String alertKey(List<CauseLine> starved) {
+    if (starved.size() == 1) {
+      return starved.get(0).count() > 1
+          ? "monitor.alert.starved.many"
+          : "monitor.alert.starved.one";
+    }
+    return "monitor.alert.starved.mixed";
+  }
+
+  /** Total machines across the alert's lines. */
+  public static int alertTotal(List<CauseLine> starved) {
+    return starved.stream().mapToInt(CauseLine::count).sum();
   }
 
   /**
@@ -236,6 +263,11 @@ public record MonitorView(double sols, List<Row> rows, History history) {
           goal);
     }
 
+    /** The same row without its detail line. */
+    public Row withoutDetail() {
+      return withDetail(null);
+    }
+
     /** The same row with another list of cause lines. */
     public Row withCauses(List<CauseLine> newCauses) {
       return new Row(
@@ -255,6 +287,27 @@ public record MonitorView(double sols, List<Row> rows, History history) {
           bar,
           noteKey,
           goal);
+    }
+
+    /** The same row with another goal bar (null for none). */
+    public Row withGoal(Goal newGoal) {
+      return new Row(
+          labelKey,
+          value,
+          valueKey,
+          trend,
+          trendRate,
+          causes,
+          tone,
+          emphasis,
+          side,
+          detailKey,
+          detailArgs,
+          detailRightKey,
+          detailRight,
+          bar,
+          noteKey,
+          newGoal);
     }
 
     /** The same row with a wrapped note under its lines (two lines on the panel). */
@@ -386,6 +439,40 @@ public record MonitorView(double sols, List<Row> rows, History history) {
     return new MonitorView(sols, List.copyOf(out), history);
   }
 
+  /**
+   * A copy without the estimate lines this player may not see (CR-T8): a row note or a goal's time
+   * estimate whose language key {@code visible} rejects is removed, not blanked, and nothing says a
+   * line is missing. Returns this view unchanged when nothing is removed. Cost: one pass over the
+   * rows.
+   */
+  public MonitorView hidingLines(java.util.function.Predicate<String> visible) {
+    List<Row> out = new ArrayList<>(rows.size());
+    boolean changed = false;
+    for (Row r : rows) {
+      Row n = r;
+      if (n.noteKey() != null && !visible.test(n.noteKey())) {
+        n = n.withNote(null);
+      }
+      if (n.detailKey() != null && !visible.test(n.detailKey())) {
+        n = n.withoutDetail();
+      }
+      if (n.causes().stream().anyMatch(c -> !causeVisible(c, visible))) {
+        n = n.withCauses(n.causes().stream().filter(c -> causeVisible(c, visible)).toList());
+      }
+      if (n.goal() != null && n.goal().etaKey() != null && !visible.test(n.goal().etaKey())) {
+        Goal g = n.goal();
+        n = n.withGoal(new Goal(g.fraction(), g.percent(), null, null));
+      }
+      changed |= n != r;
+      out.add(n);
+    }
+    return changed ? new MonitorView(sols, List.copyOf(out), history) : this;
+  }
+
+  private static boolean causeVisible(CauseLine c, java.util.function.Predicate<String> visible) {
+    return visible.test(c.sourceKey()) && (c.reasonKey() == null || visible.test(c.reasonKey()));
+  }
+
   public static MonitorView of(PlanetSim sim) {
     PlanetaryIndexModel model = sim.model();
     var snap = model.snapshot();
@@ -396,21 +483,7 @@ public record MonitorView(double sols, List<Row> rows, History history) {
     double sources = model.netRatePerSol(pressure);
     double frostRate = sim.frostRatePerSol();
     double net = sources + frostRate;
-    List<CauseLine> causes = new ArrayList<>();
-    var powerState = sim.power().state(sim.stepSols());
-    for (PlanetaryIndexModel.Cause c : model.causes(pressure)) {
-      boolean needsPower = sim.machineDrawsPower(c.source());
-      String reason =
-          !needsPower
-              ? null
-              : switch (powerState) {
-                case UNPOWERED -> "monitor.cause.needs_power";
-                case SHORT -> "monitor.cause.low_power";
-                default -> null;
-              };
-      causes.add(
-          new CauseLine(sourceKey(c.source()), c.count(), rate(c.ratePerSol(), "kPa"), reason));
-    }
+    List<CauseLine> causes = machineCauses(sim, pressure, "kPa");
     // The polar frost is a cause line like any machine, but it is the planet pushing back: a sign
     // and a shape, no warning colour. Hidden while its rate rounds to 0.00 (at the baseline, and
     // until about 0.85 kPa).
@@ -445,14 +518,25 @@ public record MonitorView(double sols, List<Row> rows, History history) {
     rows.add(pressureRow);
 
     double t = snap.get(Ids.TEMPERATURE);
+    double warmSources = model.netRatePerSol(Ids.TEMPERATURE);
+    double leak = model.lossRatePerSol(Ids.TEMPERATURE);
+    double tempNet = warmSources + leak;
+    List<CauseLine> tempCauses = machineCauses(sim, Ids.TEMPERATURE, "°C");
+    // "Warming fades without emitters": shown only when the leak is the larger effect (the planet
+    // is cooling) and its rate does not round to 0.00.
+    if (-leak > warmSources && Math.round(Math.abs(leak) * 100) != 0) {
+      tempCauses.add(
+          new CauseLine(
+              "monitor.cause.temperature_leak", 0, Fmt.signed(leak, 2) + "\u00a0°C", null, -1));
+    }
     rows.add(
         new Row(
             "monitor.row.temperature",
             Fmt.withUnit(t, 0, "°C"),
             null,
-            trend(model.netRatePerSol(Ids.TEMPERATURE)),
-            rate(model.netRatePerSol(Ids.TEMPERATURE), "°C"),
-            List.of()));
+            trend(tempNet),
+            rate(tempNet, "°C"),
+            tempCauses));
 
     double boil = snap.get(Ids.BOILING_POINT);
     if (Double.isNaN(boil)) {
@@ -463,12 +547,54 @@ public record MonitorView(double sols, List<Row> rows, History history) {
           new Row(
               "monitor.row.water_boils", Fmt.withUnit(boil, 0, "°C"), null, null, null, List.of()));
     }
+    hydrosphereRow(sim, snap.get(Ids.HYDROSPHERE)).ifPresent(rows::add);
+    gasRow(sim, Ids.O2_PARTIAL, "monitor.row.oxygen").ifPresent(rows::add);
+    gasRow(sim, Ids.CO2_PARTIAL, "monitor.row.co2").ifPresent(rows::add);
     powerRow(sim).ifPresent(rows::add);
     airRow(sim).ifPresent(rows::add);
     waterRow(sim).ifPresent(rows::add);
     domeRow(sim).ifPresent(rows::add);
+    // The alert is the first row on the panel: rare, one line, only while a machine that feeds
+    // the Index is starved.
+    alertRow(sim).ifPresent(a -> rows.add(0, a));
     gateRows(sim, rows, net);
+    // One short tag, only in a classroom world, so a standard world adds no height.
+    if (sim.pace().classroom() && sim.pace().classroomShown()) {
+      rows.add(new Row("monitor.row.pace", "", null, null, null, List.of()));
+    }
     return new MonitorView(model.sols(), List.copyOf(rows), historyOf(sim));
+  }
+
+  /** The Thaw gate: the Surface water row appears from here on (and earlier if it is above 0). */
+  static final String THAW = "mars:thaw";
+
+  /**
+   * The Surface water row (the Hydrosphere: percent of the surface with liquid water). Shown once
+   * the Thaw has latched (the ice extractor unlocks there) or whenever the value is above 0 (an
+   * admin value or an older save is never hidden). Causes: one line per machine type and the loss
+   * line ("Water freezes or sinks back"). Cost: one pass over the cause list.
+   */
+  static java.util.Optional<Row> hydrosphereRow(PlanetSim sim, double h) {
+    if (Double.isNaN(h) || !(sim.gates().isLatched(THAW) || h > 0.0)) {
+      return java.util.Optional.empty();
+    }
+    double sources = sim.model().netRatePerSol(Ids.HYDROSPHERE);
+    double loss = sim.model().lossRatePerSol(Ids.HYDROSPHERE);
+    double net = sources + loss;
+    List<CauseLine> causes = machineCauses(sim, Ids.HYDROSPHERE, "%");
+    if (Math.round(Math.abs(loss) * 100) != 0) {
+      causes.add(
+          new CauseLine(
+              "monitor.cause.hydrosphere_loss", 0, Fmt.signed(loss, 2) + "\u00a0%", null, -1));
+    }
+    return java.util.Optional.of(
+        new Row(
+            "monitor.row.hydrosphere",
+            Fmt.withUnit(h, 1, "%"),
+            null,
+            trend(net),
+            rate(net, "%"),
+            causes));
   }
 
   /** True while a pressure goal (a gate that compares pressure) has not latched yet. */
@@ -524,36 +650,10 @@ public record MonitorView(double sols, List<Row> rows, History history) {
           });
     }
     return new History(
-        List.copyOf(pts), List.copyOf(marks), sim.model().unit(Ids.PRESSURE), pressureGoal(sim));
-  }
-
-  private static GoalLine pressureGoal(PlanetSim sim) {
-    GoalLine last = null;
-    for (var gate : sim.gates().defs()) {
-      double value = pressureMinimum(gate.condition());
-      if (value > 0) {
-        last =
-            new GoalLine(
-                gate.nameKey(), value, !(gate.condition() instanceof mars.gates.Condition.Compare));
-        if (!sim.gates().isLatched(gate.id())) {
-          return last;
-        }
-      }
-    }
-    return last;
-  }
-
-  /** A lower pressure bound required by the gate, including conjunctions. */
-  private static double pressureMinimum(mars.gates.Condition condition) {
-    if (condition instanceof mars.gates.Condition.Compare c
-        && c.parameter().equals(Ids.PRESSURE)
-        && (c.op() == mars.gates.Condition.Op.GE || c.op() == mars.gates.Condition.Op.GT)) {
-      return c.value();
-    }
-    if (condition instanceof mars.gates.Condition.All all) {
-      return all.parts().stream().mapToDouble(MonitorView::pressureMinimum).max().orElse(0);
-    }
-    return 0;
+        List.copyOf(pts),
+        List.copyOf(marks),
+        sim.model().unit(Ids.PRESSURE),
+        GoalLine.next(sim.gates().defs(), sim.gates()::isLatched));
   }
 
   /** Sols of air left under which the Air row asks for attention (balance sheet 2d.6, Low). */
@@ -700,6 +800,140 @@ public record MonitorView(double sols, List<Row> rows, History history) {
   }
 
   /**
+   * The Monitor's word for a powered machine, from the same {@link mars.power.MachineLook} that
+   * sets the block's {@code machine_state}: off is "needs power", idle is "low power", running is
+   * {@code whenRunning}.
+   */
+  static String powerReason(PowerGrid.State grid, String whenRunning) {
+    return switch (mars.power.MachineLook.of(grid)) {
+      case OFF -> "monitor.cause.needs_power";
+      case IDLE -> "monitor.cause.low_power";
+      case RUNNING -> whenRunning;
+    };
+  }
+
+  /**
+   * One cause line per machine type that contributes to {@code parameter}; a powered machine says
+   * why it is slow when the grid is short or empty.
+   */
+  private static List<CauseLine> machineCauses(PlanetSim sim, ParameterId parameter, String unit) {
+    List<CauseLine> causes = new ArrayList<>();
+    var powerState = sim.power().state(sim.stepSols());
+    for (PlanetaryIndexModel.Cause c : sim.model().causes(parameter)) {
+      boolean needsPower = sim.machineDrawsPower(c.source());
+      String reason = !needsPower ? null : powerReason(powerState, null);
+      reason = reason != null ? reason : unmetReason(sim, c.source());
+      causes.add(
+          new CauseLine(sourceKey(c.source()), c.count(), rate(c.ratePerSol(), unit), reason));
+    }
+    // Vats and scrubbers move gas between two values: they are causes of the O2 and CO2 rows.
+    for (PlanetaryIndexModel.Cause c : sim.conversionCauses(parameter)) {
+      String reason = powerReason(powerState, null);
+      reason = sim.machineDrawsPower(c.source()) ? reason : null;
+      reason = reason != null ? reason : unmetReason(sim, c.source());
+      if (reason == null && !sim.machineHasInput(c.source())) {
+        reason = "monitor.cause.no_input";
+      }
+      causes.add(
+          new CauseLine(sourceKey(c.source()), c.count(), rate(c.ratePerSol(), unit), reason));
+    }
+    return causes;
+  }
+
+  /**
+   * Why a machine with its own condition does nothing right now: "needs water" when the hydrosphere
+   * line fails, otherwise "too cold" (the ice extractor's and the vat's temperature line). Null
+   * when the condition holds or the machine has none.
+   */
+  private static String unmetReason(PlanetSim sim, String type) {
+    if (sim.machineRequirementMet(type)) {
+      return null;
+    }
+    ParameterId p = sim.machineRequirementShortfall(type);
+    return Ids.HYDROSPHERE.equals(p) ? "monitor.cause.needs_water" : "monitor.cause.too_cold";
+  }
+
+  /**
+   * The oxygen and carbon dioxide rows (partial pressures in kPa). Each shows once a vat or
+   * scrubber is placed, Phase 3 has begun, or the value has moved from its start (CO2 from the
+   * first Outgasser on). The net rate adds the machines that change the value directly and the gas
+   * converters; the polar frost counts for CO2 (it is CO2 ice). Cause lines show only a problem
+   * (needs power, needs water, too cold, nothing to use), like every machine line on the panel.
+   * Cost: one pass over the cause list per row.
+   */
+  static java.util.Optional<Row> gasRow(PlanetSim sim, ParameterId id, String labelKey) {
+    double now = sim.model().current(id);
+    if (Double.isNaN(now)) {
+      return java.util.Optional.empty();
+    }
+    // Not before Phase 2 begins: the first sols of Outgasser work already crowd the panel, and the
+    // CO2 of Phase 1 is read from the pressure row (all of the air is CO2 there).
+    boolean moved =
+        Math.abs(now - sim.model().start(id)) > 0.05
+            && sim.gates().isLatched("mars:phase_2_begins");
+    if (!(moved || sim.convertsGas() || sim.gates().isLatched("mars:phase_3_begins"))) {
+      return java.util.Optional.empty();
+    }
+    boolean co2 = id.equals(Ids.CO2_PARTIAL);
+    double net = sim.model().netRatePerSol(id);
+    for (PlanetaryIndexModel.Cause c : sim.conversionCauses(id)) {
+      net += c.ratePerSol();
+    }
+    if (co2 && now > 0) {
+      net += sim.frostRatePerSol();
+    }
+    List<CauseLine> causes = machineCauses(sim, id, "kPa");
+    return java.util.Optional.of(
+        new Row(
+            labelKey,
+            Fmt.withUnit(now, now < 10 ? 2 : 1, "kPa"),
+            null,
+            trend(net),
+            rate(net, "kPa"),
+            causes));
+  }
+
+  /**
+   * The starved-machine alert (BACKLOG #49; inspiration survey item 8): one row, shown only while
+   * the grid cannot meet demand AND a placed machine that changes an Index row draws power. Which
+   * machines are listed in its cause lines (type and count); the reason says "needs power" (no
+   * power at all) or "low power" (a share). Loads that change no Index row (the reclaimer) are not
+   * alerted: their state stays in the Power row. Cost: one pass over the placed machine types.
+   */
+  static java.util.Optional<Row> alertRow(PlanetSim sim) {
+    var state = sim.power().state(sim.stepSols());
+    if (state != PowerGrid.State.SHORT && state != PowerGrid.State.UNPOWERED) {
+      return java.util.Optional.empty();
+    }
+    List<CauseLine> starved = new ArrayList<>();
+    for (String type : sim.placedTypes()) {
+      if (sim.machineDrawsPower(type) && sim.contributionCount(type) > 0) {
+        String why = powerReason(state, null);
+        starved.add(new CauseLine(sourceKey(type), sim.machineCount(type), "", why));
+      }
+    }
+    if (starved.isEmpty()) {
+      return java.util.Optional.empty();
+    }
+    return java.util.Optional.of(
+        new Row(
+            ALERT_ROW,
+            "",
+            null,
+            null,
+            null,
+            starved,
+            Tone.ALERT,
+            false,
+            null,
+            null,
+            List.of(),
+            null,
+            null,
+            -1));
+  }
+
+  /**
    * The Power row: shows only when the planet has any power machine. The state word is the answer
    * to "why is my Outgasser slow?"; the cause lines give supply, demand and battery in power units
    * (1 unit = 1 kWh, balance sheet 2b).
@@ -738,6 +972,13 @@ public record MonitorView(double sols, List<Row> rows, History history) {
         }
       }
       default -> {}
+    }
+    // Powered machines that change no Index row (the water reclaimer): the only place they show.
+    for (String type : sim.placedTypes()) {
+      if (sim.machineDrawsPower(type) && sim.contributionCount(type) == 0) {
+        String why = powerReason(grid.state(sim.stepSols()), "monitor.cause.running");
+        lines.add(new CauseLine(sourceKey(type), sim.machineCount(type), "", why));
+      }
     }
     boolean problem =
         grid.state(sim.stepSols()) != PowerGrid.State.IDLE
@@ -793,7 +1034,11 @@ public record MonitorView(double sols, List<Row> rows, History history) {
       String detailKey = base + ".progress";
       Goal goal = null;
       var st = tracker.state(d.id());
-      if (d.hold() != null) {
+      // A hold gate whose counter has not started shows the first condition still unmet (what
+      // the player should work on); once it counts, or while it waits, the counter is the news.
+      mars.gates.Condition.Compare unmet =
+          d.hold() != null && st.heldSols() <= 0 ? unmetPart(d.condition(), sim) : null;
+      if (d.hold() != null && unmet == null) {
         double need = tracker.holdSols(d);
         side = Fmt.number(Math.min(st.heldSols(), need), 1) + " / " + Fmt.number(need, 0) + " sols";
         if (st.falseSols() > 0) {
@@ -805,13 +1050,26 @@ public record MonitorView(double sols, List<Row> rows, History history) {
         }
         double held = Math.min(st.heldSols(), need);
         goal = new Goal(held / need, GoalProgress.percent(held / need, false), null, null);
-      } else if (d.condition() instanceof mars.gates.Condition.Compare c) {
+      } else if ((unmet != null ? unmet : focus(d.condition(), sim))
+          instanceof mars.gates.Condition.Compare c) {
         String unit = sim.model().unit(c.parameter());
         double now = sim.model().current(c.parameter());
-        side = Fmt.number(now, 2) + " / " + Fmt.number(c.value(), 0) + " " + unit;
+        boolean upper =
+            c.op() == mars.gates.Condition.Op.LE || c.op() == mars.gates.Condition.Op.LT;
+        int places = c.value() == Math.rint(c.value()) ? 0 : 1;
+        side =
+            Fmt.number(now, 2)
+                + " / "
+                + Fmt.number(c.value(), places)
+                + " "
+                + unit
+                + (upper ? " or less" : "");
         boolean isPressure = c.parameter().equals(Ids.PRESSURE);
         double f =
-            GoalProgress.fraction(now, sim.model().start(c.parameter()), c.value(), isPressure);
+            upper
+                ? (now <= c.value() ? 1.0 : Math.max(0, Math.min(1, c.value() / now)))
+                : GoalProgress.fraction(
+                    now, sim.model().start(c.parameter()), c.value(), isPressure);
         String etaKey = null;
         String etaArg = null;
         if (isPressure) {
@@ -849,6 +1107,76 @@ public record MonitorView(double sols, List<Row> rows, History history) {
     if (reached > 0) {
       rows.add(new Row("monitor.row.goals_reached", count, null, null, null, List.of()));
     }
+  }
+
+  /**
+   * The first part of a gate's condition that is not met now, for a hold gate whose counter has not
+   * started: the condition itself or the first unmet comparison of an {@code all} (any direction).
+   * Null when the condition holds, when it has no comparison to show (the Dome stable stand-in), or
+   * when it is not a plain comparison list.
+   */
+  private static mars.gates.Condition.Compare unmetPart(mars.gates.Condition c, PlanetSim sim) {
+    mars.gates.Condition.Context ctx =
+        new mars.gates.Condition.Context() {
+          @Override
+          public double value(ParameterId id) {
+            return sim.model().current(id);
+          }
+
+          @Override
+          public boolean machineState(String name) {
+            return false;
+          }
+        };
+    if (c instanceof mars.gates.Condition.Compare cmp) {
+      return cmp.eval(ctx) ? null : cmp;
+    }
+    if (c instanceof mars.gates.Condition.All all) {
+      for (mars.gates.Condition part : all.parts()) {
+        if (!(part instanceof mars.gates.Condition.Compare)) {
+          return null;
+        }
+      }
+      for (mars.gates.Condition part : all.parts()) {
+        if (!part.eval(ctx)) {
+          return (mars.gates.Condition.Compare) part;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The comparison the next-goal row shows for a gate without a hold: the condition itself, or for
+   * an {@code all} the first "at least" part that is not met yet (pressure is listed first, so
+   * pressure leads and warmth follows). Null when there is none to show.
+   */
+  private static mars.gates.Condition focus(mars.gates.Condition c, PlanetSim sim) {
+    if (c instanceof mars.gates.Condition.Compare) {
+      return c;
+    }
+    if (c instanceof mars.gates.Condition.All all) {
+      mars.gates.Condition.Context ctx =
+          new mars.gates.Condition.Context() {
+            @Override
+            public double value(ParameterId id) {
+              return sim.model().current(id);
+            }
+
+            @Override
+            public boolean machineState(String name) {
+              return false;
+            }
+          };
+      for (mars.gates.Condition part : all.parts()) {
+        if (part instanceof mars.gates.Condition.Compare cmp
+            && (cmp.op() == mars.gates.Condition.Op.GE || cmp.op() == mars.gates.Condition.Op.GT)
+            && !cmp.eval(ctx)) {
+          return part;
+        }
+      }
+    }
+    return null;
   }
 
   /**

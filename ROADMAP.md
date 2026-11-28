@@ -128,7 +128,7 @@ All goals A1–D2 were analyzed across the whole domain in Stage 1 (LEARNING.md 
 - 🟡 **Redistribution permissions** checked for each mod: licenses done from primary sources (all MIT, LGPL, or MPL; Create assets All Rights Reserved; ProbeJS never shipped). Modrinth and CurseForge distribution flags still to check. Blocks release if skipped. [TL]
 - 🟡 Companion-mod scope: modules defined (ARCHITECTURE.md §1.2); KubeJS limited to recipes and gating [TL]
 - ⬜ **Which machines are in-house:** list every machine needed to learn the science (ours, simple, one interface pattern) and which third-party machines stay optional and late (DESIGN.md, Learning Mechanisms) [GD, TL]
-- ⬜ Oxygen, sealing, and suits: name a standalone mod that can read the Planetary Index, or record "build our own" [TL]
+- ✅ Oxygen, sealing, and suits: no standalone mod fits (Technical Lead research 2026-11-28, `docs/tech/optional-mods-and-shaders.md`); **build our own**, owner accepted 2026-11-28 [TL]
 - ⬜ Companion mod skeleton: builds, loads, and registers an empty Mars dimension [TL]
 - ✅ Software architecture drafted and reviewed by the Technical Lead ([ARCHITECTURE.md](ARCHITECTURE.md)): modules, APIs, session control, data and privacy, story system, admin API, performance budget
 - ✅ Class hosting: one server, one Mars dimension per group; one server per group as fallback (user decision)
@@ -207,15 +207,15 @@ All goals A1–D2 were analyzed across the whole domain in Stage 1 (LEARNING.md 
 
 - ⬜ **Stage 2a (scheduled first, owner decision):** paper and spreadsheet prototypes for the alternatives above, plus the `guidance` levels and the orbital mirror route as a B4 choice; findings filed by the Lead Game Designer before any Stage 2b code [GD, ID, A]
 - ⬜ **Face-validity review** of concept sketches (Monitor wireframe, sky strip, weather mast, thawling silhouettes, Outgasser; `docs/art/concepts/`): owner and SME, one sitting, during Stage 2a [A runs; owner, SME]
-- ✅ Planetary Index stored in world save data and readable by command [TL]
-- ✅ Simulation clock and sols (simulation time; sleeping never advances it) [TL]
-- 🟡 Pause and resume built and tested (slice 2); **GameTests confirming that pause stops third-party machines** (Mekanism, Create) still open; fallback "pause = stop the server" [TL]
-- ✅ One machine that raises one parameter (pressure): placeholder Regolith Outgasser [TL, A]
-- ✅ One visible world response to that parameter (sky tint or fog) [TL, A]
-- ✅ One regression source: polar-frost sink (slice 5) [TL]
-- ✅ Admin API and debug commands to set and inspect every Index value (slice 8) [TL]
-- ✅ Rollback restore approach chosen: in-game checkpoint plus world backup script (ARCHITECTURE.md 7.4a) [TL]
-- ✅ Invariant tests I-1 to I-3 (qa-plan.md §4) [TL]
+- ✅ Planetary Index stored in world save data and readable by command (`PlanetData`, `/mars index`; slice 1) [TL]
+- ✅ Simulation clock and sols (`SessionClock`, slice 2; unit tested) [TL]
+- 🟡 Pause and resume built and tested with a fake machine (slice 2). **Still open:** GameTest with Mekanism and Create (not on the build classpath: no match in `mod/build.gradle`); fallback "pause = stop the server" [TL]
+- ✅ One machine that raises one parameter (pressure): Regolith Outgasser, with power, Oven and gates (slices 1 to 5) [TL, A]
+- ✅ One visible world response: sky and fog follow pressure (slice 6, screenshots looked at) [TL, A]
+- ✅ One regression source: polar-frost sink built (slice 5); storm and machine wear tracked under Stage 3 [TL]
+- ✅ Admin API and debug commands (`/mars index|gate|machines|checkpoint|pause`; slice 8) [TL]
+- ✅ Rollback approach chosen: world backup by start script is the default; in-game planet checkpoints for values only (slice 8 report) [TL]
+- ✅ Invariant tests I-1 to I-3 exist (slice 2 and 4 reports; not re-run by the Producer) [TL]
 - ⬜ Prototype art minimum: E-01, E-02, T-01, M-08, U-01 (placeholders allowed) [A]
 - ⬜ User playtests P1 (standard) and P2 (classroom config) and reports [user, GD]
 
@@ -437,11 +437,11 @@ All goals A1–D2 were analyzed across the whole domain in Stage 1 (LEARNING.md 
 
 ## Where We Are Now
 
-**Stage 2 (Prototype), code slices 1 to 8 built.** Per-planet simulation, Regolith Outgasser and Oven, power, gates, polar-frost sink, sky response, Planetary Monitor with history plot and next-goal bar, pause and resume, operator commands and rollback. Latest verified run: 171 unit tests and 81 boot checks (slice 8 report). Slice 9 (pack config and classroom pacing), the paper prototype, art minimum and the owner's playtests P1 and P2 are still open. See [HANDOFF.md](HANDOFF.md) for the build and verification gaps.
+**Stage 3 (Vertical Slice) is in progress.** Stage 2 code slices 1–9 are built across the two development lines. The lines also added starting dome and life support, Landing, learning events, dust and storm work, terrain, and later-phase machinery. See [HANDOFF.md](HANDOFF.md) for branch-specific evidence and outstanding integration checks.
 
-1. **Finish slice 3** ([build plan](docs/tech/stage2-plan.md), [backlog](BACKLOG.md)). The Technical Lead owns solar and battery power and Outgasser throughput. The next planned slice adds the “Dome stable” unlock.
-2. **Before Stage 3**, hold the full-team story review and review the [UI specs](docs/design/ui-specs.md) against the settled interruption rules and [process](PROCESS.md). Apply any remaining consensus document or config updates.
-3. **Track release and platform work** using the Stage 1 checklist above and [owner actions](docs/production/owner-actions.md). Pack packaging, CI, platform checks, and external reviews have their own exit criteria.
-4. **Track the Phase 3 CO₂ budget** with Game Design and the SME (risk R-52), along with the remaining machine costing and sealing work.
+1. **Track Stage 2 close-out:** owner playtest evidence, disposition of the paper prototype and the deferred Mekanism/Create pause check. Slice 9 pace and classroom-switch code is present.
+2. **Stage 3:** reconcile the two lines of dust-storm work, finish the learning and gameplay slice, and verify the Phase 1 loop with the owner (see the [Stage 3 plan](docs/tech/stage3-plan.md)).
+3. **Track release and platform work** using the Stage 1 checklist above and [owner actions](docs/production/owner-actions.md): EULA, three external reviewers, real `mods` folder and Windows/macOS jar test remain open.
+4. **Track the Phase 3 CO₂ budget** with Game Design and the SME (risk R-52).
 
 Budget revision 2 remains the planning baseline (6,179 team-hours and about 89 owner-hours). See [budget.md](docs/production/budget.md) §4 for the Stage 4 cut list and buffer.

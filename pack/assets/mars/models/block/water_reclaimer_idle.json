@@ -1,0 +1,6 @@
+{
+  "parent": "mars:block/water_reclaimer",
+  "textures": {
+    "front": "mars:block/water_reclaimer_front"
+  }
+}

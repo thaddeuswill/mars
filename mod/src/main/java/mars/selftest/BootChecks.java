@@ -9,8 +9,10 @@ import java.util.UUID;
 import mars.dimension.MarsDimensions;
 import mars.dimension.ice.IceResult;
 import mars.dimension.ice.IceRule;
+import mars.hull.StarterDome;
 import mars.machines.MarsMachines;
 import mars.machines.SolarPanelBlock;
+import mars.planets.PlanetManager;
 import mars.planets.TravelCommands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -246,14 +248,18 @@ public final class BootChecks {
     var skyBuf =
         new net.minecraft.network.RegistryFriendlyByteBuf(
             io.netty.buffer.Unpooled.buffer(), server.registryAccess());
-    mars.sky.SkyPayload.CODEC.encode(skyBuf, new mars.sky.SkyPayload(12.5));
-    double back = mars.sky.SkyPayload.CODEC.decode(skyBuf).pressureKpa();
+    mars.sky.SkyPayload.CODEC.encode(skyBuf, new mars.sky.SkyPayload(12.5, 0.8f, 0.25f, 110f));
+    var backPayload = mars.sky.SkyPayload.CODEC.decode(skyBuf);
+    double back = backPayload.pressureKpa();
     ok &=
         SelfTest.check(
             "sky.payload_roundtrip",
-            "pressure 12.5 survives encode and decode",
-            "" + back,
-            back == 12.5);
+            "pressure, storm, haze and wind survive encode and decode",
+            backPayload.toString(),
+            back == 12.5
+                && backPayload.storm() == 0.8f
+                && backPayload.haze() == 0.25f
+                && backPayload.windDeg() == 110f);
 
     // Decode data/mars/dimension/planet_1.json with vanilla's own codec against the live
     // registries: proves the dimension file is valid even where the level isn't created.
@@ -325,14 +331,16 @@ public final class BootChecks {
       String where =
           fake.level().dimension().location()
               + String.format(" at %.1f %.1f %.1f", fake.getX(), fake.getY(), fake.getZ());
+      BlockPos arrival = StarterDome.ensure(mars, PlanetManager.pace(mars).groupSize());
       ok &=
           SelfTest.check(
               "travel.go",
-              "player in mars:planet_1 at 0.5 64.0 0.5 (the shelter of the starting dome)",
+              "player arrives at the starter shelter",
               "sent=" + sent + ", " + where,
               sent
                   && fake.level().dimension().equals(MarsDimensions.PLANET_1)
-                  && Math.abs(fake.getY() - 64.0) < 0.01);
+                  && arrival != null
+                  && fake.blockPosition().equals(arrival));
 
       String type =
           mars.dimensionTypeRegistration()
@@ -372,6 +380,9 @@ public final class BootChecks {
         java.util.List.of(
             "regolith_outgasser",
             "regolith_oven",
+            "water_reclaimer",
+            "atmospheric_processor",
+            "super_greenhouse_emitter",
             "solar_panel",
             "battery",
             "oxygen_maker",
@@ -385,8 +396,8 @@ public final class BootChecks {
     ok &=
         SelfTest.check(
             "machines.registered",
-            "6 machine blocks and items",
-            missing.isEmpty() ? "all 6 present" : "missing " + missing,
+            "9 machine blocks and items",
+            missing.isEmpty() ? "all 9 present" : "missing " + missing,
             missing.isEmpty());
     BlockState panel =
         MarsMachines.SOLAR_PANEL

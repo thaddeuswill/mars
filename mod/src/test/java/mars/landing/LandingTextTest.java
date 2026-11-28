@@ -45,7 +45,7 @@ class LandingTextTest {
             "landing.log.5",
             "landing.log.6",
             "landing.relay",
-            "journal.pointer",
+            "landing.journal.pointer",
             "tank.level",
             "seal_kit.patched",
             "seal_kit.no_target")) {

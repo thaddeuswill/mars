@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KC ",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "mars:heater_coil"
+    },
+    "C": {
+      "item": "mars:machine_core"
+    }
+  },
+  "result": {
+    "id": "mars:super_greenhouse_emitter"
+  }
+}

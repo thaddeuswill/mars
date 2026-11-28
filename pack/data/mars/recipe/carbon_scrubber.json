@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "ICI",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "mars:sorbent_bed"
+    },
+    "C": {
+      "item": "mars:machine_core"
+    }
+  },
+  "result": {
+    "id": "mars:carbon_scrubber"
+  }
+}

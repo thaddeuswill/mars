@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    " C ",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "mars:filter_cartridge"
+    },
+    "C": {
+      "item": "mars:machine_core"
+    }
+  },
+  "result": {
+    "id": "mars:atmospheric_processor"
+  }
+}

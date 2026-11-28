@@ -1,6 +1,7 @@
 package mars.monitor;
 
 import java.util.List;
+import mars.monitor.view.GoalLine;
 import mars.monitor.view.MonitorView;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -55,9 +56,8 @@ public record MonitorPayload(MonitorView view) implements CustomPacketPayload {
     double sols = buf.readDouble();
     List<MonitorView.Row> rows = buf.readList(MonitorPayload::readRow);
     String unit = buf.readUtf();
-    MonitorView.GoalLine goal =
-        buf.readNullable(
-            b -> new MonitorView.GoalLine(b.readUtf(), b.readDouble(), b.readBoolean()));
+    GoalLine goal =
+        buf.readNullable(b -> new GoalLine(b.readUtf(), b.readDouble(), b.readBoolean()));
     List<MonitorView.Point> points =
         buf.readList(b -> new MonitorView.Point(b.readDouble(), b.readDouble()));
     List<MonitorView.Marker> markers =

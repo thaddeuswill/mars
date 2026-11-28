@@ -3,6 +3,7 @@ package mars.client;
 import static mars.client.MonitorStyle.*;
 
 import mars.monitor.view.Fmt;
+import mars.monitor.view.GoalLine;
 import mars.monitor.view.MonitorView;
 import mars.monitor.view.PlotScale;
 import net.minecraft.client.gui.GuiGraphics;
@@ -40,6 +41,7 @@ public final class MonitorScreen extends Screen {
       case GOOD -> STATE_GOOD;
       case SHORT -> STATE_SHORT;
       case NONE -> STATE_NONE;
+      case ALERT -> ALARM;
       case NORMAL -> VALUE;
     };
   }
@@ -72,6 +74,10 @@ public final class MonitorScreen extends Screen {
     int y = y0 + HEADER_H;
     boolean first = true;
     for (MonitorView.Row row : view.rows()) {
+      if (MonitorView.isAlert(row)) {
+        y = drawAlert(g, row, x0, right, y) + ROW_GAP;
+        continue; // the plot still follows the pressure row
+      }
       y = drawRow(g, row, x0, right, y);
       y += ROW_GAP;
       if (first && plotH > 0) {
@@ -85,15 +91,18 @@ public final class MonitorScreen extends Screen {
   /** The pressure plot. Returns the y below it (after the Sol labels). */
   private int drawPlot(GuiGraphics g, int left, int right, int top, int h) {
     MonitorView.History hist = view.history();
-    MonitorView.GoalLine goal = hist.goalLine();
+    int headY = top; // the goal label's strip, above the plot area
+    top += PLOT_HEAD_H;
+    GoalLine goalLine = hist.goalLine();
     double max = hist.points().stream().mapToDouble(MonitorView.Point::value).max().orElse(0);
-    double topValue = PlotScale.topFor(goal == null ? 0 : goal.value(), max);
-    String tick =
-        goal == null
-            ? Fmt.number(topValue, 0)
-            : Fmt.number(goal.value(), goal.value() == Math.rint(goal.value()) ? 0 : 1);
-    String topLabel = goal == null ? tick + " " + hist.unit() : "";
-    int gutter = Math.max(font.width(tick), font.width(topLabel)) + 4;
+    double topValue = PlotScale.topFor(goalLine == null ? null : goalLine.value(), max);
+    String topLabel = goalLine == null ? Fmt.number(topValue, 0) + " " + hist.unit() : "";
+    String goalTick =
+        goalLine == null
+            ? ""
+            : Fmt.number(goalLine.value(), goalLine.value() == Math.rint(goalLine.value()) ? 0 : 1);
+    int gutter =
+        Math.max(font.width("0"), Math.max(font.width(topLabel), font.width(goalTick))) + 4;
     int px = left + gutter;
     int pw = right - px;
     if (pw < 20) {
@@ -103,14 +112,12 @@ public final class MonitorScreen extends Screen {
     g.fill(px - 1, top, px, top + h + 1, PLOT_AXIS);
     g.fill(px - 1, top + h, px + pw, top + h + 1, PLOT_AXIS);
     g.drawString(font, "0", px - 3 - font.width("0"), top + h - 8, LABEL, false);
-    if (goal != null) {
-      int goalY = top + PlotScale.y(goal.value(), topValue, h);
-      g.fill(px, goalY, right, goalY + 1, CAUSE);
-      g.drawString(font, tick, px - 3 - font.width(tick), goalY - 3, LABEL, false);
-    }
     if (!hist.drawable()) {
-      if (goal != null) {
-        drawPlotGoal(g, goal, hist.unit(), px, right, top, h, new int[0], new int[0]);
+      if (goalLine != null) {
+        int goalY = top + PlotScale.y(goalLine.value(), topValue, h);
+        g.fill(px, goalY, right, goalY + 1, CAUSE);
+        g.drawString(font, goalTick, px - 3 - font.width(goalTick), goalY - 4, CAUSE, false);
+        drawPlotGoal(g, goalLine, goalTick, hist.unit(), px, right, headY);
         return top + h + PLOT_LABEL_H;
       }
       String msg = Component.translatable("monitor.plot.empty").getString();
@@ -146,6 +153,14 @@ public final class MonitorScreen extends Screen {
         g.fill(mx, yy, mx + 1, Math.min(yy + 2, top + h), CAUSE);
       }
     }
+    // Goal line (solid; event lines are dashed). Its label is drawn last, over a backing, and the
+    // event labels keep out of its span.
+    int gy = -1;
+    if (goalLine != null && goalLine.value() <= topValue) {
+      gy = top + PlotScale.y(goalLine.value(), topValue, h);
+      g.fill(px, gy, px + pw, gy + 1, CAUSE);
+      g.drawString(font, goalTick, px - 3 - font.width(goalTick), gy - 4, CAUSE, false);
+    }
     boolean dots = n <= 24;
     for (int i = 0; i < n; i++) {
       if (i > 0) {
@@ -155,8 +170,6 @@ public final class MonitorScreen extends Screen {
         g.fill(sxs[i] - 1, sys[i] - 1, sxs[i] + 2, sys[i] + 2, PLOT_LINE);
       }
     }
-    int[] goalLabel =
-        goal == null ? null : drawPlotGoal(g, goal, hist.unit(), px, right, top, h, sxs, sys);
     // Event labels after the series. A machine event ("Outgasser placed") is labelled before a
     // goal when they sit at the same sol. A label goes on the top or bottom band, whichever the
     // series does not cross; if both are crossed it goes on top over a backing so it stays legible.
@@ -191,18 +204,15 @@ public final class MonitorScreen extends Screen {
         continue;
       }
       int ty = band == 0 ? top : top + h - 9;
-      if (goalLabel != null
-          && lx < goalLabel[1]
-          && lx + lw > goalLabel[0]
-          && ty < goalLabel[2] + 9
-          && ty + 9 > goalLabel[2]) {
-        continue;
-      }
-      if (band == 0 && !topFree || band == 1 && !bottomFree) {
+      boolean onGoalLine = gy >= ty && gy < ty + 9; // the label sits over the goal line
+      if (band == 0 && !topFree || band == 1 && !bottomFree || onGoalLine) {
         g.fill(lx - 1, ty, lx + lw + 1, ty + 9, BACKING);
       }
       g.drawString(font, label, lx, ty + 1, CAUSE, false);
       bandEnd[band] = lx + lw + 2;
+    }
+    if (gy >= 0) {
+      drawPlotGoal(g, goalLine, goalTick, hist.unit(), px, right, headY);
     }
     // Sol labels under the X axis: first, middle (when there is room), last.
     int ly = top + h + 2;
@@ -214,45 +224,21 @@ public final class MonitorScreen extends Screen {
     return top + h + PLOT_LABEL_H;
   }
 
-  private int[] drawPlotGoal(
-      GuiGraphics g,
-      MonitorView.GoalLine goal,
-      String unit,
-      int left,
-      int right,
-      int top,
-      int height,
-      int[] xs,
-      int[] ys) {
-    String value =
-        Fmt.number(goal.value(), goal.value() == Math.rint(goal.value()) ? 0 : 1) + " " + unit;
-    String label =
-        (goal.partial()
-                ? Component.translatable("monitor.plot.goal.partial", value)
-                : Component.translatable(
-                    "monitor.plot.goal", Component.translatable(goal.nameKey()), value))
-            .getString();
-    if (label.length() > 24 || font.width(label) > right - left - 4) {
-      label = Component.translatable("monitor.plot.goal.partial", value).getString();
+  private void drawPlotGoal(
+      GuiGraphics g, GoalLine goal, String tick, String unit, int left, int right, int headY) {
+    String value = tick + " " + unit;
+    Component label =
+        goal.partial()
+            ? Component.translatable("monitor.plot.goal.partial", value)
+            : Component.translatable(
+                "monitor.plot.goal", Component.translatable(goal.nameKey()), value);
+    if (font.width(label) > right - left - 2) {
+      label = Component.translatable("monitor.plot.goal.partial", value);
     }
-    int x = right - font.width(label) - 2;
-    if (x < left + 2) {
-      return null;
+    int x = right - font.width(label) - 1;
+    if (x > left) {
+      g.drawString(font, label, x, headY + 1, CAUSE, false);
     }
-    int labelWidth = font.width(label);
-    int bottom = top + height - 9;
-    int[] range = seriesRange(xs, ys, x, right);
-    int ty = range[1] < bottom ? bottom : top;
-    if (ty == top && range[0] <= top + 9) {
-      int leftEdge = left + 2;
-      int[] leftRange = seriesRange(xs, ys, leftEdge, leftEdge + labelWidth);
-      if (leftRange[0] > top + 9) {
-        x = leftEdge;
-      }
-    }
-    g.fill(x - 1, ty, x + labelWidth + 1, ty + 9, BACKING);
-    g.drawString(font, label, x, ty + 1, CAUSE, false);
-    return new int[] {x - 1, x + labelWidth + 1, ty};
   }
 
   /** Lowest and highest pixel row the series reaches between two x positions. */
@@ -297,6 +283,39 @@ public final class MonitorScreen extends Screen {
       int y = y1 + Math.round((y2 - y1) * i / (float) steps);
       g.fill(x, y, x + 1, y + 1, color);
     }
+  }
+
+  /**
+   * The starved-machine alert: a warning triangle (shape), then one sentence in the alarm colour,
+   * shrunk to fit. Returns the y below it.
+   */
+  private int drawAlert(GuiGraphics g, MonitorView.Row row, int x0, int right, int y) {
+    int ix = x0 + PAD;
+    for (int i = 0; i < 8; i++) {
+      g.fill(ix + 4 - (i + 1) / 2, y + 1 + i, ix + 5 + (i + 1) / 2, y + 2 + i, ALARM);
+    }
+    g.fill(ix + 4, y + 3, ix + 5, y + 6, BACKING);
+    g.fill(ix + 4, y + 7, ix + 5, y + 8, BACKING);
+    java.util.List<MonitorView.CauseLine> starved = row.causes();
+    String key = MonitorView.alertKey(starved);
+    Component text =
+        switch (key) {
+          case "monitor.alert.starved.mixed" ->
+              Component.translatable(key, MonitorView.alertTotal(starved));
+          case "monitor.alert.starved.many" ->
+              Component.translatable(
+                  key, Component.translatable(starved.get(0).sourceKey()), starved.get(0).count());
+          default ->
+              Component.translatable(key, Component.translatable(starved.get(0).sourceKey()));
+        };
+    int tx = ix + 12;
+    float fit = Math.min(1f, (right - tx) / (float) Math.max(1, font.width(text)));
+    g.pose().pushPose();
+    g.pose().translate(tx, y + (ALERT_ROW_H - 1 - 8 * fit) / 2f, 0);
+    g.pose().scale(fit, fit, 1f);
+    g.drawString(font, text, 0, 0, ALARM, false);
+    g.pose().popPose();
+    return y + ALERT_ROW_H;
   }
 
   private int drawRow(GuiGraphics g, MonitorView.Row row, int x0, int right, int y) {
@@ -351,7 +370,7 @@ public final class MonitorScreen extends Screen {
 
     Component value =
         row.valueKey() != null
-            ? Component.translatable(row.valueKey())
+            ? Component.translatable(row.valueKey(), row.value())
             : Component.literal(row.value());
     int valueX = x0 + PAD + LABEL_W;
     // A long phrase shrinks to fit the space left instead of running into the trend.
@@ -371,11 +390,16 @@ public final class MonitorScreen extends Screen {
       int leftEnd = x0 + PAD;
       if (row.detailKey() != null) {
         Component d = Component.translatable(row.detailKey(), row.detailArgs().toArray());
-        if (row.goal() != null && row.detailRight() != null) {
+        if (row.goal() != null) {
+          Component count =
+              row.detailRight() == null
+                  ? Component.empty()
+                  : Component.translatable(row.detailRightKey(), row.detailRight());
+          int pctW = font.width(row.goal().percent());
           d =
-              d.copy()
-                  .append(Component.literal(" \u00b7 "))
-                  .append(Component.translatable(row.detailRightKey(), row.detailRight()));
+              Component.literal(
+                  MonitorLayout.fitDetail(
+                      d.getString(), count.getString(), right - (x0 + PAD), pctW, font::width));
         }
         g.drawString(font, d, x0 + PAD, y, LABEL, false);
         leftEnd = x0 + PAD + font.width(d);
@@ -428,7 +452,10 @@ public final class MonitorScreen extends Screen {
       // The reason (or rate) is right-aligned so a long name can never push it off the panel.
       if (c.reasonKey() != null) {
         Component why = Component.translatable(c.reasonKey());
-        int color = "monitor.cause.needs_power".equals(c.reasonKey()) ? STATE_NONE : STATE_SHORT;
+        int color =
+            "monitor.cause.needs_power".equals(c.reasonKey())
+                ? STATE_NONE
+                : "monitor.cause.running".equals(c.reasonKey()) ? CAUSE : STATE_SHORT;
         g.drawString(font, why, right - font.width(why), y, color, false);
       } else if (!c.rate().isEmpty()) {
         g.drawString(font, c.rate(), right - font.width(c.rate()), y, CAUSE, false);

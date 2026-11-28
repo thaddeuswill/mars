@@ -280,7 +280,12 @@ public final class DomeGameTests {
     data.sim().domes().register(seed);
     CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
     PlanetData back =
-        PlanetData.load(level.dimension().location().toString(), tag, level.registryAccess());
+        PlanetData.load(
+            level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
+            tag,
+            level.registryAccess());
     boolean ok =
         SelfTest.check(
             "dome.save_round_trip",
@@ -294,7 +299,12 @@ public final class DomeGameTests {
     old.remove("domes");
     old.putInt("schema", 5);
     PlanetData oldBack =
-        PlanetData.load(level.dimension().location().toString(), old, level.registryAccess());
+        PlanetData.load(
+            level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
+            old,
+            level.registryAccess());
     ok &=
         SelfTest.check(
             "dome.schema5_save_loads",

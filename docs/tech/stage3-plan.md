@@ -146,3 +146,7 @@ Not for Codex: anything in `mod/src/main/java/mars/{hazards,learning,planets,mac
 - External reviewers and the owner's platform checks have no date. Both can move Stage 3 content after the fact.
 
 **Status update 2026-11-28 (Technical Lead):** slice 4 (Landing, seal kit, journal, Shift Briefing 1) is built and verified in part, see `docs/team/reports/2026-11-28-technical-lead-stage3-slice4-landing.md`. Not in it: "Useful now" lists, the Next goal row for an unmet temperature condition, learning-log event kinds (Codex).
+
+## Appendix: Peer branch storm-first implementation
+
+See the [peer branch storm-first plan](stage3-storm-first-plan.md) for its narrow S3-1 build and alternative sequencing. The broader vertical slice and learning plan above still defines the Stage 3 exit criteria.

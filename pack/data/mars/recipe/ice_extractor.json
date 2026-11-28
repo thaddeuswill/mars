@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "mars:machine_core"
+    },
+    "P": {
+      "item": "mars:pump_bearing"
+    }
+  },
+  "result": {
+    "id": "mars:ice_extractor"
+  }
+}

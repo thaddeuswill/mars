@@ -27,6 +27,8 @@ public final class MarsMod {
     mars.machines.MarsMachines.register(modBus);
     mars.hull.HullBlocks.register(modBus);
     mars.habitat.HabitatBlocks.register(modBus);
+    mars.world.MarsTerrainBlocks.register(modBus);
+    mars.dimension.MarsWorldgen.register(modBus);
     NeoForge.EVENT_BUS.addListener(TravelCommands::register);
     NeoForge.EVENT_BUS.addListener(mars.admin.IndexCommands::register);
     NeoForge.EVENT_BUS.addListener(mars.planets.PlanetEvents::addReloadListeners);
@@ -36,6 +38,9 @@ public final class MarsMod {
     NeoForge.EVENT_BUS.addListener(mars.admin.SessionCommands::register);
     NeoForge.EVENT_BUS.addListener(mars.admin.AdminCommands::register);
     NeoForge.EVENT_BUS.addListener(mars.admin.HazardCommands::register);
+    NeoForge.EVENT_BUS.addListener(mars.admin.LearningCommands::register);
+    NeoForge.EVENT_BUS.addListener(mars.planets.LearningService::onLoggedIn);
+    NeoForge.EVENT_BUS.addListener(mars.planets.LearningService::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.planets.GrantEvents::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.planets.GrantEvents::onLoggedIn);
     modBus.addListener(mars.monitor.MonitorNetwork::register);
@@ -48,6 +53,8 @@ public final class MarsMod {
     if (FMLEnvironment.dist.isClient()) {
       mars.client.sky.SkyClient.init(modBus);
       mars.client.LandingClient.init(modBus);
+      mars.client.atmosphere.DustClient.init();
+      mars.client.JournalClient.init(modBus);
     }
     // Dev-only screenshot helper: client only, and only with -Dmars.devtools=true.
     if (FMLEnvironment.dist.isClient() && Boolean.getBoolean("mars.devtools")) {

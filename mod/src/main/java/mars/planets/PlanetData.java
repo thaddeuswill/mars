@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import mars.index.IndexDefinitions;
+import mars.index.sim.Pace;
 import mars.index.sim.PlanetSim;
 import mars.index.sim.PlanetState;
 import net.minecraft.core.HolderLookup;
@@ -19,8 +20,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * One planet's Planetary Index, saved with its dimension (ARCHITECTURE.md 1.5, 7). The pure {@link
- * PlanetSim} does the work; this class only adds saving and loading. The pace comes from the server
- * config ({@code group.size}, {@code pace.classroom}), standard solo when it is not loaded.
+ * PlanetSim} does the work; this class only adds saving and loading. The pace (standard or
+ * classroom, from {@link PaceData}) is passed in; it is not saved with the planet.
  */
 public final class PlanetData extends SavedData {
   private static final Logger LOG = LoggerFactory.getLogger("mars");
@@ -37,21 +38,18 @@ public final class PlanetData extends SavedData {
   }
 
   /** {@code planetId} (the dimension, "mars:planet_1") picks the planet's frost baseline. */
-  public static SavedData.Factory<PlanetData> factory(String planetId) {
-    return new SavedData.Factory<>(() -> createNew(planetId), (t, r) -> load(planetId, t, r));
+  public static SavedData.Factory<PlanetData> factory(String planetId, Pace pace, long worldSeed) {
+    return new SavedData.Factory<>(
+        () -> createNew(planetId, pace, worldSeed),
+        (t, r) -> load(planetId, pace, worldSeed, t, r));
   }
 
-  private static PlanetData createNew(String planetId) {
+  private static PlanetData createNew(String planetId, Pace pace, long worldSeed) {
     IndexDefinitions.Defs d = IndexDefinitions.require();
     PlanetSim sim =
         new PlanetSim(
-            d.index(),
-            d.machines(),
-            d.gates(),
-            d.frost().forPlanet(planetId),
-            d.life(),
-            mars.MarsServerConfig.pace());
-    sim.configureHazards(d.hazards(), seedFor(planetId));
+            d.index(), d.machines(), d.gates(), d.frost().forPlanet(planetId), d.life(), pace);
+    sim.configureHazards(d.hazards(), seedFor(worldSeed, planetId));
     return new PlanetData(sim);
   }
 
@@ -60,9 +58,7 @@ public final class PlanetData extends SavedData {
    * worlds have different dust devils and later storms and two planets in one world differ. Saved
    * with the planet, so it never changes after the first save. 1 when no server is running.
    */
-  static long seedFor(String planetId) {
-    var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-    long world = server == null ? 0 : server.getWorldData().worldGenOptions().seed();
+  static long seedFor(long world, String planetId) {
     long h = world * 0x9E3779B97F4A7C15L + planetId.hashCode();
     h ^= h >>> 31;
     return h == 0 ? 1 : h;
@@ -70,12 +66,17 @@ public final class PlanetData extends SavedData {
 
   /** Read a saved planet. A save from a newer build is refused with an exception, not read. */
   public static PlanetData load(
-      String planetId, CompoundTag tag, HolderLookup.Provider registries) {
-    return fromState(planetId, fromNbt(tag));
+      String planetId,
+      Pace pace,
+      long worldSeed,
+      CompoundTag tag,
+      HolderLookup.Provider registries) {
+    return fromState(planetId, fromNbt(tag, pace), pace, worldSeed);
   }
 
   /** Build a planet from a saved state (used by load and by rollback). */
-  public static PlanetData fromState(String planetId, PlanetState state) {
+  public static PlanetData fromState(
+      String planetId, PlanetState state, Pace pace, long worldSeed) {
     IndexDefinitions.Defs d = IndexDefinitions.require();
     PlanetSim.Loaded loaded =
         PlanetSim.fromState(
@@ -85,7 +86,7 @@ public final class PlanetData extends SavedData {
             d.gates(),
             d.frost().forPlanet(planetId),
             d.life(),
-            mars.MarsServerConfig.pace());
+            pace);
     if (!loaded.report().ignored().isEmpty()) {
       LOG.warn(
           "Planet save has values this build doesn't know (kept out): {}",
@@ -100,13 +101,13 @@ public final class PlanetData extends SavedData {
           "Planet save has machines this build has no data for (kept, no effect): {}",
           loaded.unknownMachineTypes());
     }
-    loaded.sim().configureHazards(d.hazards(), seedFor(planetId));
+    loaded.sim().configureHazards(d.hazards(), seedFor(worldSeed, planetId));
     return new PlanetData(loaded.sim());
   }
 
   /** A brand-new planet at its start values (for rollback to the start). */
-  public static PlanetData fresh(String planetId) {
-    return createNew(planetId);
+  public static PlanetData fresh(String planetId, Pace pace, long worldSeed) {
+    return createNew(planetId, pace, worldSeed);
   }
 
   @Override
@@ -220,7 +221,7 @@ public final class PlanetData extends SavedData {
     return out;
   }
 
-  static PlanetState fromNbt(CompoundTag tag) {
+  static PlanetState fromNbt(CompoundTag tag, Pace pace) {
     int schema = tag.getInt("schema");
     CompoundTag values = tag.getCompound("values");
     Map<String, Double> vs = new LinkedHashMap<>();
@@ -336,6 +337,42 @@ public final class PlanetData extends SavedData {
         }
       }
       hazards = new mars.hazards.HazardState(h.getLong("seed"), dust, storm);
+    }
+    if (hazards == null && tag.contains("storm", Tag.TAG_COMPOUND)) {
+      // The other Stage 3 branch wrote its schema-6 schedule directly on the planet.
+      // Both schedulers use simulation time; map the current phase and keep panel stages
+      // from the saved efficiencies. Future scheduling follows the unified tuning.
+      CompoundTag legacy = tag.getCompound("storm");
+      var mode =
+          switch (legacy.getString("phase")) {
+            case "CALM" -> mars.hazards.storm.StormScheduler.Mode.SCHEDULED;
+            case "WARNING" -> mars.hazards.storm.StormScheduler.Mode.WARNED;
+            case "ACTIVE" -> mars.hazards.storm.StormScheduler.Mode.ACTIVE;
+            default -> mars.hazards.storm.StormScheduler.Mode.NONE;
+          };
+      long onset =
+          mode == mars.hazards.storm.StormScheduler.Mode.NONE
+              ? -1
+              : Math.round(legacy.getDouble("startSol") * pace.solTicks());
+      long end = Math.round(legacy.getDouble("endSol") * pace.solTicks());
+      double lastEnd = legacy.getDouble("lastEndSol");
+      long lastEndTick =
+          lastEnd < 0 || !Double.isFinite(lastEnd) ? -1 : Math.round(lastEnd * pace.solTicks());
+      int completed = Math.max(0, legacy.getInt("stormsEnded"));
+      hazards =
+          new mars.hazards.HazardState(
+              0,
+              Map.of(),
+              new mars.hazards.storm.StormScheduler.State(
+                  mode,
+                  completed,
+                  onset,
+                  Math.max(pace.stepTicks(), end - onset),
+                  lastEndTick,
+                  0,
+                  false,
+                  false,
+                  List.of(completed)));
     }
     return new PlanetState(
         schema,

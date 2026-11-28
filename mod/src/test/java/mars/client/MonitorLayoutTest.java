@@ -115,6 +115,23 @@ class MonitorLayoutTest {
     }
   }
 
+  /** The plot is about 8 px taller than the old 17 px, the panel stays at most 158 GUI px. */
+  @Test
+  void thePlotIsTallEnoughForTheGoalLabelStripAndThePanelStaysUnderTheBound() throws Exception {
+    final int h720Scale2 = 360;
+    for (MonitorView raw : new MonitorView[] {started(), powered()}) {
+      MonitorView v = MonitorLayout.fit(raw);
+      for (int screen : new int[] {H3, h720Scale2}) {
+        int plot = MonitorLayout.plotHeight(v, screen);
+        int total = MonitorLayout.panelHeight(v, screen);
+        System.out.println("screen " + screen + ": plot " + plot + " panel " + total);
+        assertTrue(plot >= 25, "plot " + plot);
+        assertTrue(total <= 158, "panel " + total);
+        assertTrue(total <= screen - 2 * MonitorStyle.MARGIN);
+      }
+    }
+  }
+
   @Test
   void aShortScreenDropsThePlotInsteadOfOverflowing() throws Exception {
     for (MonitorView raw : new MonitorView[] {started(), powered(), shortAndDusty()}) {
@@ -244,6 +261,283 @@ class MonitorLayoutTest {
           assertTrue(v.rows().stream().anyMatch(r -> r.labelKey().equals("monitor.row.dome")));
         }
         assertTrue(total <= H3 - 2 * MonitorStyle.MARGIN, e.getKey() + " fits the screen");
+      }
+    }
+  }
+
+  /**
+   * The pace tag shows only in a classroom world; standard adds no row; the panel stays in bound.
+   */
+  @Test
+  void theClassroomPaceTagAddsOneShortRowOnlyInClassroomAndStaysInBound() throws Exception {
+    MonitorView standard = started();
+    assertTrue(standard.rows().stream().noneMatch(r -> r.labelKey().equals("monitor.row.pace")));
+    PlanetSim cs = TestSims.sim(Pace.classroom(4));
+    MonitorView room = MonitorView.of(cs);
+    assertEquals(
+        1, room.rows().stream().filter(r -> r.labelKey().equals("monitor.row.pace")).count());
+    assertEquals(standard.rows().size() + 1, room.rows().size());
+    MonitorView v = MonitorLayout.fit(room);
+    int total = MonitorLayout.panelHeight(v, H3);
+    int plot = MonitorLayout.plotHeight(v, H3);
+    System.out.println("classroom: plot " + plot + " -> panel " + total + " GUI px");
+    assertTrue(plot >= MonitorStyle.PLOT_MIN_H, "the plot survives the extra row");
+    assertTrue(
+        total <= MonitorStyle.TARGET_H + 6 + MonitorStyle.GOAL_BAR_LINE_H, "panel is " + total);
+  }
+
+  /** Storm states fit on screen even when Power has several cause lines. */
+  @Test
+  void theStormLinesKeepThePanelInBound() throws Exception {
+    java.util.Map<String, MonitorView> states = new java.util.LinkedHashMap<>();
+    PlanetSim warn = TestSims.hazardSim(Pace.STANDARD, 1);
+    TestSims.withPanels(warn, 3);
+    warn.addMachine(TestSims.BATTERY, 5000L);
+    warn.addMachine(TestSims.OUTGASSER, 1L);
+    assertTrue(warn.scheduleStorm(0.2, 0.75));
+    warn.model().advanceSols(0.01);
+    states.put("warning", MonitorView.of(warn));
+    warn.model().advanceSols(0.3);
+    states.put("active", MonitorView.of(warn));
+
+    PlanetSim worst = TestSims.hazardSim(Pace.STANDARD, 1);
+    worst.addMachine(TestSims.PANEL, 1000L);
+    worst.setEfficiency(1000L, 0.6);
+    worst.addMachine(TestSims.BATTERY, 5000L);
+    worst.addMachine(TestSims.OUTGASSER, 1L);
+    worst.addMachine(TestSims.OVEN, 10L);
+    worst.addMachine(TestSims.OVEN, 11L);
+    assertTrue(worst.scheduleStorm(0.2, 0.75));
+    worst.model().advanceSols(0.31); // storm on, short, dusty
+    states.put("worst: storm+short+dusty+frost", MonitorView.of(worst));
+    for (var e : states.entrySet()) {
+      MonitorView v = MonitorLayout.fit(e.getValue());
+      int total = MonitorLayout.panelHeight(v, H3);
+      System.out.println(
+          e.getKey()
+              + ": plot "
+              + MonitorLayout.plotHeight(v, H3)
+              + " -> panel "
+              + total
+              + " GUI px");
+      assertTrue(
+          e.getValue().hasCause(MonitorView.STORM_EXPECTED)
+              || e.getValue().hasCause(MonitorView.STORM_ACTIVE),
+          e.getKey() + " has a storm line");
+      assertTrue(total <= H3 - 2 * MonitorStyle.MARGIN, e.getKey() + " is " + total);
+    }
+  }
+
+  // ---- Text width (the goal row's detail line and the cause lines) ----
+
+  /**
+   * An estimate of Minecraft's default font width in GUI px (glyph plus one px gap): narrow letters
+   * and punctuation are listed, everything else is 6. The game uses the real font; this keeps the
+   * test pure. Slightly generous for '(' and ')'.
+   */
+  static int width(String s) {
+    int w = 0;
+    for (char c : s.toCharArray()) {
+      w +=
+          switch (c) {
+            case 'i', '.', ',', ':', ';', '!', '\'', '|', '\u00b7' -> 2;
+            case 'l' -> 3;
+            case 't', 'I', ' ', '[', ']' -> 4;
+            case 'f', 'k', '(', ')', '*', '"', '<', '>' -> 5;
+            case '\u00a0' -> 4;
+            case '\u2026' -> 6;
+            default -> 6;
+          };
+    }
+    return w;
+  }
+
+  private static com.google.gson.JsonObject lang() throws Exception {
+    return com.google.gson.JsonParser.parseString(
+            java.nio.file.Files.readString(
+                mars.TestData.pack().resolve("assets/mars/lang/en_us.json"),
+                java.nio.charset.StandardCharsets.UTF_8))
+        .getAsJsonObject();
+  }
+
+  private static final int CONTENT_W = MonitorStyle.PANEL_W - 2 * MonitorStyle.PAD;
+  private static final String COUNT = "Goals 3 / 7";
+
+  @Test
+  void everyGateDetailTextFitsLeftOfThePercent() throws Exception {
+    for (var e : lang().entrySet()) {
+      String k = e.getKey();
+      if (!k.startsWith("monitor.gate.")) {
+        continue;
+      }
+      String text = e.getValue().getAsString();
+      for (String pct : new String[] {"7%", "87%", "100%"}) {
+        String drawn =
+            MonitorLayout.fitDetail(text, COUNT, CONTENT_W, width(pct), MonitorLayoutTest::width);
+        assertTrue(
+            width(drawn) + MonitorLayout.DETAIL_GAP + width(pct) <= CONTENT_W,
+            k + " at " + pct + " draws '" + drawn + "' into the percent");
+      }
+    }
+  }
+
+  @Test
+  void theNewGateDetailTextsKeepTheGoalsCountVisible() throws Exception {
+    // The longest new text and the widest percent: nothing is dropped, so the layout holds.
+    for (String k :
+        new String[] {
+          "monitor.gate.thaw.progress",
+          "monitor.gate.phase_3_begins.progress",
+          "monitor.gate.breathable.progress",
+          "monitor.gate.breathable.waiting",
+          "monitor.gate.equilibrium.progress",
+          "monitor.gate.equilibrium.waiting"
+        }) {
+      String text = lang().get(k).getAsString();
+      String drawn =
+          MonitorLayout.fitDetail(text, COUNT, CONTENT_W, width("100%"), MonitorLayoutTest::width);
+      assertEquals(text + " \u00b7 " + COUNT, drawn, k + " lost the goals count");
+    }
+  }
+
+  @Test
+  void aTooLongDetailDropsTheCountThenIsCutWithAnEllipsis() {
+    String longText =
+        "A very long line that cannot possibly fit beside a percent on a narrow panel";
+    String drawn =
+        MonitorLayout.fitDetail(longText, COUNT, CONTENT_W, width("87%"), MonitorLayoutTest::width);
+    assertTrue(drawn.endsWith("\u2026"));
+    assertTrue(width(drawn) + MonitorLayout.DETAIL_GAP + width("87%") <= CONTENT_W);
+    assertEquals(
+        "Short",
+        MonitorLayout.fitDetail("Short", "", CONTENT_W, width("87%"), MonitorLayoutTest::width));
+  }
+
+  @Test
+  void theTemperatureLeakCauseLineFitsThePanel() throws Exception {
+    // Drawn at CAUSE_INDENT + 10 (the shape), full width to the right edge.
+    String text = lang().get("monitor.cause.temperature_leak").getAsString();
+    int start = MonitorStyle.CAUSE_INDENT + 10;
+    assertTrue(start + width(text) <= CONTENT_W, text + " is " + width(text) + " px wide");
+  }
+
+  @Test
+  void theLongestMachineCauseLineFitsWithItsReason() throws Exception {
+    // Left: name and count; right: the reason. They must not meet.
+    for (String block :
+        new String[] {"block.mars.atmospheric_processor", "block.mars.super_greenhouse_emitter"}) {
+      String name = lang().get(block).getAsString() + " \u00d72";
+      for (String reason : new String[] {"monitor.cause.needs_power", "monitor.cause.low_power"}) {
+        String why = lang().get(reason).getAsString();
+        assertTrue(
+            MonitorStyle.CAUSE_INDENT + width(name) + 8 + width(why) <= CONTENT_W,
+            name + " and '" + why + "' collide");
+      }
+    }
+  }
+
+  /** The alert is one 12 px line; with the worst rows it keeps the panel inside the bound. */
+  @Test
+  void theAlertAddsOneLineAndTheBoundHolds() throws Exception {
+    PlanetSim s = TestSims.sim(Pace.STANDARD);
+    for (long i = 0; i < 12; i++) {
+      s.addMachine(i % 2 == 0 ? TestSims.OUTGASSER : TestSims.OVEN, i + 1);
+    }
+    MonitorView raw = MonitorView.of(s);
+    MonitorView.Row a = raw.rows().stream().filter(MonitorView::isAlert).findFirst().orElseThrow();
+    assertEquals(MonitorStyle.ALERT_ROW_H, MonitorLayout.rowHeight(a), "one line, 12 machines");
+    for (int screen : new int[] {H3, 360}) {
+      MonitorView v = MonitorLayout.fit(raw);
+      int total = MonitorLayout.panelHeight(v, screen);
+      System.out.println(
+          "alert, screen "
+              + screen
+              + ": plot "
+              + MonitorLayout.plotHeight(v, screen)
+              + " panel "
+              + total);
+      assertTrue(
+          total
+              <= MonitorStyle.TARGET_H + MonitorStyle.PLOT_OVERFLOW + MonitorStyle.GOAL_BAR_LINE_H,
+          "panel " + total);
+      assertTrue(total <= screen - 2 * MonitorStyle.MARGIN);
+    }
+    // The same planet with power: no alert row, so no extra height.
+    PlanetSim ok = TestSims.withPanels(TestSims.sim(Pace.STANDARD), 40);
+    ok.addMachine(TestSims.OUTGASSER, 1L);
+    assertTrue(MonitorView.of(ok).rows().stream().noneMatch(MonitorView::isAlert));
+  }
+
+  private static MonitorView airView(int panels) throws Exception {
+    PlanetSim s = TestSims.withPanels(TestSims.sim(Pace.STANDARD), panels);
+    s.addMachine(TestSims.BATTERY, 5000L);
+    for (int i = 0; i < 6; i++) {
+      s.addMachine("mars:algae_vat", 100L + i);
+    }
+    s.addMachine("mars:carbon_scrubber", 200L);
+    s.addMachine("mars:atmospheric_processor", 300L);
+    for (String g :
+        new String[] {"mars:dome_stable", "mars:phase_2_begins", "mars:thaw", "mars:hydrosphere"}) {
+      s.gates().latch(g, mars.gates.GateTracker.Cause.ADMIN, 0);
+    }
+    s.model().set(mars.core.Ids.CO2_PARTIAL, 12.0);
+    s.model().set(mars.core.Ids.PRESSURE, 40.0);
+    s.model().set(mars.core.Ids.TEMPERATURE, 4.0);
+    s.model().set(mars.core.Ids.HYDROSPHERE, 5.0); // no water for the vats: a problem line each
+    s.model().advanceSols(1);
+    return MonitorView.of(s);
+  }
+
+  /**
+   * Phase 3 with the Oxygen and Carbon dioxide rows and vats that have no water (a problem line on
+   * both rows), power fine: the panel stays inside the target bound. Worst case below: the grid is
+   * short as well (alert row, a problem line under pressure, water, oxygen and CO2): rows only, no
+   * plot, and still on the screen.
+   */
+  @Test
+  void theAirRowsKeepThePanelInBound() throws Exception {
+    MonitorView raw = airView(6);
+    assertTrue(raw.rows().stream().anyMatch(r -> r.labelKey().equals("monitor.row.oxygen")));
+    assertTrue(raw.rows().stream().anyMatch(r -> r.labelKey().equals("monitor.row.co2")));
+    for (int screen : new int[] {H3, 360}) {
+      MonitorView v = MonitorLayout.fit(raw);
+      int total = MonitorLayout.panelHeight(v, screen);
+      System.out.println(
+          "air, screen "
+              + screen
+              + ": plot "
+              + MonitorLayout.plotHeight(v, screen)
+              + " panel "
+              + total);
+      assertTrue(
+          total
+              <= MonitorStyle.TARGET_H + MonitorStyle.PLOT_OVERFLOW + MonitorStyle.GOAL_BAR_LINE_H,
+          "panel " + total);
+      assertTrue(total <= screen - 2 * MonitorStyle.MARGIN);
+    }
+    MonitorView worst = MonitorLayout.fit(airView(1));
+    int total = MonitorLayout.panelHeight(worst, H3);
+    System.out.println("air, short grid, screen " + H3 + ": panel " + total);
+    assertEquals(0, MonitorLayout.plotHeight(worst, H3), "rows only");
+    assertTrue(total <= H3 - 2 * MonitorStyle.MARGIN, "still on a 240 px screen: " + total);
+  }
+
+  @Test
+  void theNewCauseLinesFitWithTheirReasons() throws Exception {
+    for (String block : new String[] {"block.mars.algae_vat", "block.mars.carbon_scrubber"}) {
+      String name = lang().get(block).getAsString() + " \u00d76";
+      for (String reason :
+          new String[] {
+            "monitor.cause.needs_power",
+            "monitor.cause.low_power",
+            "monitor.cause.needs_water",
+            "monitor.cause.too_cold",
+            "monitor.cause.no_input"
+          }) {
+        String why = lang().get(reason).getAsString();
+        assertTrue(
+            MonitorStyle.CAUSE_INDENT + width(name) + 8 + width(why) <= CONTENT_W,
+            name + " and '" + why + "' collide");
       }
     }
   }

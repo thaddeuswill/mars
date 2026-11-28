@@ -12,6 +12,7 @@ public final class PlanetEvents {
   public static void addReloadListeners(AddReloadListenerEvent event) {
     event.addListener(new IndexDefinitions.Listener());
     event.addListener(new mars.story.StoryDefinitions.Listener());
+    event.addListener(new LearningDefinitions.Listener());
   }
 
   /**
@@ -37,6 +38,7 @@ public final class PlanetEvents {
     }
     if (data.sim().onServerTick(SessionData.get(level.getServer()).clock())) {
       data.setDirty();
+      MachineStateSync.sync(level, data.sim());
       PlanetManager.announceGates(level, data);
       PlanetManager.announceStorm(level, data);
     }

@@ -24,15 +24,13 @@ final class MonitorLayout {
   }
 
   /**
-   * The view as drawn. When the rows alone would leave the plot less than {@link
-   * MonitorStyle#PLOT_MIN_H} inside {@link MonitorStyle#TARGET_H}, the lowest-priority line goes
-   * first: the goal's detail line (what it needs, the percent, the time estimate and the goals
-   * count; the bar stays), then, when the plot is gone anyway, the good-news "Dome Sealed" row.
-   * Problem lines (a stalled machine, a dusty panel, an active storm, a leaking dome) never drop;
-   * the storm forecast line is the last information line to go.
+   * The view as drawn. Give the plot room for its goal strip and event labels by trimming the
+   * static Outside air line and ordinary goal detail first. When the minimum plot still does not
+   * fit, routine running confirmations and "Dome Sealed" give way. Keep problem lines and the
+   * pinned Landing instruction; the storm warning is the last information line to go.
    */
   static MonitorView fit(MonitorView view) {
-    if (fixedHeight(view) + PLOT_MIN_H + PLOT_LABEL_H + 2 <= TARGET_H) {
+    if (fixedHeight(view) + PLOT_PREFERRED_H + PLOT_EXTRA_H <= TARGET_H) {
       return view;
     }
     // Static information goes first: the Outside air line (it is also in the journal).
@@ -41,7 +39,7 @@ final class MonitorLayout {
       lean.add(OUTSIDE_AIR.equals(r.detailKey()) ? r.withDetail(null) : r);
     }
     view = new MonitorView(view.sols(), List.copyOf(lean), view.history());
-    if (fixedHeight(view) + PLOT_MIN_H + PLOT_LABEL_H + 2 <= TARGET_H) {
+    if (fixedHeight(view) + PLOT_PREFERRED_H + PLOT_EXTRA_H <= TARGET_H) {
       return view;
     }
     List<MonitorView.Row> rows = new java.util.ArrayList<>();
@@ -73,24 +71,65 @@ final class MonitorLayout {
                   r.goal()));
     }
     MonitorView trimmed = new MonitorView(view.sols(), List.copyOf(rows), view.history());
-    if (fixedHeight(trimmed) + PLOT_MIN_H + PLOT_LABEL_H + 2 <= TARGET_H + PLOT_OVERFLOW) {
-      return trimmed; // the plot still fits
+    if (plotFits(trimmed)) {
+      return trimmed;
     }
-    // Still too tall: the plot is already gone, so the next line to give way is the good news
-    // "Dome Sealed". A leaking dome is a problem line and never drops.
-    List<MonitorView.Row> kept = new java.util.ArrayList<>();
+    List<MonitorView.Row> quiet = new java.util.ArrayList<>();
     for (MonitorView.Row r : trimmed.rows()) {
-      if (!"monitor.dome.sealed".equals(r.valueKey())) {
-        kept.add(r);
-      }
+      List<MonitorView.CauseLine> causes =
+          r.causes().stream().filter(c -> !"monitor.cause.running".equals(c.reasonKey())).toList();
+      quiet.add(causes.size() == r.causes().size() ? r : r.withCauses(causes));
     }
-    MonitorView noDome = new MonitorView(trimmed.sols(), List.copyOf(kept), trimmed.history());
+    trimmed = new MonitorView(trimmed.sols(), List.copyOf(quiet), trimmed.history());
+    if (plotFits(trimmed)) {
+      return trimmed;
+    }
+    List<MonitorView.Row> kept =
+        trimmed.rows().stream().filter(r -> !"monitor.dome.sealed".equals(r.valueKey())).toList();
+    MonitorView noDome = new MonitorView(trimmed.sols(), kept, trimmed.history());
     if (fixedHeight(noDome) <= TARGET_H + PLOT_OVERFLOW) {
       return noDome;
     }
     // Last of all the storm FORECAST line goes: it is information, not a problem. An active storm
     // line, the dust line, a stalled machine, "Waiting" and a leaking dome never drop.
     return noDome.withoutCause(MonitorView.STORM_EXPECTED);
+  }
+
+  private static boolean plotFits(MonitorView view) {
+    return fixedHeight(view) + PLOT_MIN_H + PLOT_EXTRA_H <= TARGET_H + PLOT_OVERFLOW;
+  }
+
+  /** Gap between the left detail text and the percent (and the estimate), GUI px. */
+  static final int DETAIL_GAP = 8;
+
+  /**
+   * The left text of a goal row's detail line. It is "detail · count" when that fits left of the
+   * percent; otherwise the goals count goes first (the lowest priority), and if the detail alone is
+   * still too wide it is cut with an ellipsis. So the text can never run under the percent.
+   *
+   * @param width text width in GUI px (the font in the game, an estimate in tests)
+   * @param available px between the left edge of the text and the right edge of the panel content
+   * @param percentWidth px of the percent text on the right
+   */
+  static String fitDetail(
+      String detail,
+      String count,
+      int available,
+      int percentWidth,
+      java.util.function.ToIntFunction<String> width) {
+    int budget = available - percentWidth - DETAIL_GAP;
+    String both = count == null || count.isEmpty() ? detail : detail + " \u00b7 " + count;
+    if (width.applyAsInt(both) <= budget) {
+      return both;
+    }
+    if (width.applyAsInt(detail) <= budget) {
+      return detail;
+    }
+    String cut = detail;
+    while (cut.length() > 1 && width.applyAsInt(cut + "\u2026") > budget) {
+      cut = cut.substring(0, cut.length() - 1).stripTrailing();
+    }
+    return cut + "\u2026";
   }
 
   /** Height of everything except the plot block, in GUI px. */
@@ -110,18 +149,18 @@ final class MonitorLayout {
    */
   static int plotHeight(MonitorView view, int screenHeight) {
     int fixed = fixedHeight(view);
-    if (fixed + PLOT_MIN_H + PLOT_LABEL_H + 2 > TARGET_H + PLOT_OVERFLOW) {
+    if (!plotFits(view)) {
       return 0; // many problem lines: rows only, no history
     }
-    int wanted = Math.max(PLOT_MIN_H, Math.min(PLOT_MAX_H, TARGET_H - fixed - PLOT_LABEL_H - 2));
-    int room = screenHeight - 2 * MARGIN - fixed - PLOT_LABEL_H - 2;
+    int wanted = Math.max(PLOT_MIN_H, Math.min(PLOT_MAX_H, TARGET_H - fixed - PLOT_EXTRA_H));
+    int room = screenHeight - 2 * MARGIN - fixed - PLOT_EXTRA_H;
     return room < PLOT_MIN_H ? 0 : Math.min(wanted, room);
   }
 
   /** Total height in GUI px; also used by the layout so the two never disagree. */
   static int panelHeight(MonitorView view, int screenHeight) {
     int ph = plotHeight(view, screenHeight);
-    return fixedHeight(view) + (ph > 0 ? ph + PLOT_LABEL_H + 2 : 0);
+    return fixedHeight(view) + (ph > 0 ? ph + PLOT_EXTRA_H : 0);
   }
 
   /**
@@ -133,6 +172,9 @@ final class MonitorLayout {
   }
 
   static int rowHeight(MonitorView.Row row) {
+    if (MonitorView.isAlert(row)) {
+      return ALERT_ROW_H; // one line, whatever the number of machines
+    }
     int h = row.emphasis() ? ROW_H_EMPHASIS : ROW_H;
     if (row.goal() != null) {
       h += GOAL_BAR_LINE_H;

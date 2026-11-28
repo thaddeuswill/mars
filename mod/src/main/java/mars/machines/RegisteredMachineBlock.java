@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Used by the life-support machines (oxygen maker, water reclaimer, oxygen tank), whose numbers
  * live in {@code data/mars/machines/<name>.json}. Cost: one map update on place or remove.
  */
-public class RegisteredMachineBlock extends MachineBlock {
+public class RegisteredMachineBlock extends PoweredMachineBlock {
   private final String type;
 
   public RegisteredMachineBlock(Properties properties, VoxelShape shape, String type) {

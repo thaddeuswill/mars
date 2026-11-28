@@ -198,7 +198,12 @@ public final class PlanetGameTests {
     data.sim().model().advanceSols(2); // under the 3 sol Dome stable hold, so no gate latches here
     CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
     PlanetData back =
-        PlanetData.load(level.dimension().location().toString(), tag, level.registryAccess());
+        PlanetData.load(
+            level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
+            tag,
+            level.registryAccess());
     boolean same = data.sim().toState().equals(back.sim().toState());
     boolean ok =
         SelfTest.check(
@@ -240,7 +245,12 @@ public final class PlanetGameTests {
     future.putInt("schema", 99);
     String refused;
     try {
-      PlanetData.load(level.dimension().location().toString(), future, level.registryAccess());
+      PlanetData.load(
+          level.dimension().location().toString(),
+          PlanetManager.pace(level),
+          PlanetManager.seed(level),
+          future,
+          level.registryAccess());
       refused = "loaded (wrong)";
     } catch (IllegalStateException e) {
       refused = "refused: " + e.getMessage();
@@ -321,7 +331,7 @@ public final class PlanetGameTests {
                     new MonitorView.Marker(6.0, "monitor.event.placed.regolith_outgasser", null),
                     new MonitorView.Marker(9.0, "gate.reached", "gate.mars.dome_stable")),
                 "kPa",
-                new MonitorView.GoalLine("gate.mars.phase_2_begins", 5.0, false)));
+                new mars.monitor.view.GoalLine("gate.mars.phase_2_begins", 5.0, false)));
     RegistryFriendlyByteBuf plotBuf =
         new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
     MonitorPayload.CODEC.encode(plotBuf, new MonitorPayload(withPlot));
@@ -339,7 +349,8 @@ public final class PlanetGameTests {
                 + plotBuf.readableBytes(),
             gotPlot.view().equals(withPlot)
                 && plotBuf.readableBytes() == 0
-                && gotPlot.view().history().markers().size() == 2);
+                && gotPlot.view().history().markers().size() == 2
+                && gotPlot.view().history().goalLine().value() == 5.0);
 
     FakePlayer player =
         FakePlayerFactory.get(
@@ -721,6 +732,135 @@ public final class PlanetGameTests {
   }
 
   /**
+   * The water reclaimer as a real block: it places, registers with the planet, adds its 1.0 unit
+   * draw from data, changes no Index row, and the Monitor's Power row lists it with the grid state.
+   */
+  @GameTest(template = "empty", batch = "mars_reclaimer", timeoutTicks = 100)
+  public static void waterReclaimerPlacesAndDrawsPower(GameTestHelper h) {
+    ServerLevel level = h.getLevel();
+    PlanetData data = PlanetManager.resetForSelfTest(level);
+    var sim = data.sim();
+    h.setBlock(new BlockPos(0, 1, 0), MarsMachines.WATER_RECLAIMER.get());
+    boolean ok =
+        SelfTest.check(
+            "reclaimer.places_and_draws",
+            "a placed Water Reclaimer registers, draws 1.0 unit from data, and adds 0 kPa/sol",
+            "count="
+                + sim.machineCount("mars:water_reclaimer")
+                + " demand="
+                + sim.power().demandPerSol()
+                + " rate="
+                + sim.model().netRatePerSol(Ids.PRESSURE),
+            sim.machineCount("mars:water_reclaimer") == 1
+                && Math.abs(sim.power().demandPerSol() - 1.0) < TOL
+                && Math.abs(sim.model().netRatePerSol(Ids.PRESSURE)) < TOL);
+    var view = MonitorSender.viewFor(level);
+    var power =
+        view.rows().stream()
+            .filter(r -> r.labelKey().equals("monitor.row.power"))
+            .findFirst()
+            .orElse(null);
+    String reason =
+        power == null || power.causes().isEmpty() ? "none" : power.causes().get(0).reasonKey();
+    ok &=
+        SelfTest.check(
+            "reclaimer.monitor_unpowered",
+            "with no panel the Monitor lists the reclaimer as needing power",
+            "reason=" + reason,
+            "monitor.cause.needs_power".equals(reason));
+    h.setBlock(new BlockPos(4, 1, 0), MarsMachines.SOLAR_PANEL.get());
+    var power2 =
+        MonitorSender.viewFor(level).rows().stream()
+            .filter(r -> r.labelKey().equals("monitor.row.power"))
+            .findFirst()
+            .orElse(null);
+    String reason2 =
+        power2 == null || power2.causes().isEmpty() ? "none" : power2.causes().get(0).reasonKey();
+    ok &=
+        SelfTest.check(
+            "reclaimer.monitor_powered",
+            "with a clean panel the Monitor lists the reclaimer as running",
+            "reason=" + reason2,
+            "monitor.cause.running".equals(reason2));
+    ok &= phaseTwoMachinesAreGatedLoads(h);
+    finish(h, ok, "waterReclaimerPlacesAndDrawsPower");
+  }
+
+  /**
+   * (Run from the reclaimer test, which owns the shared-planet slot: tests that reset the planet
+   * must not overlap.) The atmospheric processor and the super-greenhouse emitter: locked for a
+   * survival player until "Phase 2 begins" latches, then placeable; once placed each registers,
+   * draws 3 units from data and adds its balance-sheet rate only while powered.
+   */
+  private static boolean phaseTwoMachinesAreGatedLoads(GameTestHelper h) {
+    ServerLevel level = h.getLevel();
+    PlanetData data = PlanetManager.resetForSelfTest(level);
+    var sim = data.sim();
+    FakePlayer player =
+        FakePlayerFactory.get(
+            level,
+            new GameProfile(UUID.fromString("6d617273-0000-4000-8000-00000000000a"), "[Phase2]"));
+    player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+    boolean lockedBefore =
+        !PlanetManager.placementAllowed(level, player, "mars:atmospheric_processor")
+            && !PlanetManager.placementAllowed(level, player, "mars:super_greenhouse_emitter");
+    sim.gates().latch("mars:phase_2_begins", mars.gates.GateTracker.Cause.ADMIN, 0);
+    boolean openAfter =
+        PlanetManager.placementAllowed(level, player, "mars:atmospheric_processor")
+            && PlanetManager.placementAllowed(level, player, "mars:super_greenhouse_emitter");
+    boolean ok =
+        SelfTest.check(
+            "phase2.machines_gated",
+            "processor and emitter are refused to survival players before Phase 2 begins and"
+                + " allowed after",
+            "lockedBefore=" + lockedBefore + " openAfter=" + openAfter,
+            lockedBefore && openAfter);
+    h.setBlock(new BlockPos(0, 1, 0), MarsMachines.ATMOSPHERIC_PROCESSOR.get());
+    h.setBlock(new BlockPos(2, 1, 0), MarsMachines.SUPER_GREENHOUSE_EMITTER.get());
+    ok &=
+        SelfTest.check(
+            "phase2.machines_place_and_draw",
+            "both register, draw 3 units each from data, and add nothing while there is no power",
+            "p="
+                + sim.machineCount("mars:atmospheric_processor")
+                + " e="
+                + sim.machineCount("mars:super_greenhouse_emitter")
+                + " demand="
+                + sim.power().demandPerSol()
+                + " rate="
+                + sim.model().netRatePerSol(Ids.PRESSURE),
+            sim.machineCount("mars:atmospheric_processor") == 1
+                && sim.machineCount("mars:super_greenhouse_emitter") == 1
+                && Math.abs(sim.power().demandPerSol() - 6.0) < TOL
+                && Math.abs(sim.model().netRatePerSol(Ids.PRESSURE)) < TOL
+                && Math.abs(sim.model().netRatePerSol(Ids.TEMPERATURE)) < TOL);
+    power(data, 2);
+    sim.model().advanceTicks(100); // one step so the grid share reaches the machines
+    ok &=
+        SelfTest.check(
+            "phase2.machines_contribute_powered",
+            "with power each adds its data rate: processor +0.15 kPa/sol, emitter +0.275 C/sol",
+            "kPa/sol="
+                + sim.model().netRatePerSol(Ids.PRESSURE)
+                + " C/sol="
+                + sim.model().netRatePerSol(Ids.TEMPERATURE),
+            Math.abs(sim.model().netRatePerSol(Ids.PRESSURE) - 0.15) < TOL
+                && Math.abs(sim.model().netRatePerSol(Ids.TEMPERATURE) - 0.275) < TOL);
+    unpower(data, 2);
+    sim.model().set(Ids.TEMPERATURE, 5.0);
+    double leak = sim.model().lossRatePerSol(Ids.TEMPERATURE);
+    sim.model().set(Ids.TEMPERATURE, -60.0);
+    ok &=
+        SelfTest.check(
+            "phase2.temperature_loss_from_data",
+            "the loaded temperature file leaks 0.4 percent of the distance above -60 C per sol:"
+                + " -0.26 C/sol at 5 C",
+            "leak=" + leak,
+            Math.abs(leak + 0.26) < 1e-9);
+    return ok;
+  }
+
+  /**
    * Slice 5 with real blocks: two Regolith Ovens and a panel on the grid, the frost sink acting on
    * real ticks, the Monitor's frost line and "Levelling off" note surviving the wire, and the
    * reservoir surviving an NBT save and load.
@@ -835,7 +975,12 @@ public final class PlanetGameTests {
                       && MonitorPayload.CODEC.decode(buf2).view().equals(notePayload));
           CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
           PlanetData back =
-              PlanetData.load(level.dimension().location().toString(), tag, level.registryAccess());
+              PlanetData.load(
+                  level.dimension().location().toString(),
+                  PlanetManager.pace(level),
+                  PlanetManager.seed(level),
+                  tag,
+                  level.registryAccess());
           ok2 &=
               SelfTest.check(
                   "frost.reservoir_nbt_round_trip",
@@ -892,6 +1037,52 @@ public final class PlanetGameTests {
             "the first player on a planet gets exactly two Regolith Ovens",
             "granted=" + g1 + " ovens=" + count1,
             g1 && count1 == 2);
+    // The lander's supply chest comes with the Ovens: a chest holding 4 copper and 8 redstone.
+    int chests = first.getInventory().countItem(net.minecraft.world.item.Items.CHEST);
+    int copper = 0;
+    int redstone = 0;
+    int seeds = 0;
+    int[] lander = new int[4];
+    for (net.minecraft.world.item.ItemStack st : first.getInventory().items) {
+      if (st.is(net.minecraft.world.item.Items.CHEST)) {
+        var contents = st.get(net.minecraft.core.component.DataComponents.CONTAINER);
+        if (contents != null) {
+          for (net.minecraft.world.item.ItemStack in : contents.nonEmptyItems()) {
+            if (in.is(net.minecraft.world.item.Items.COPPER_INGOT)) {
+              copper += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.REDSTONE)) {
+              redstone += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.WHEAT_SEEDS)) {
+              seeds += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.CRAFTING_TABLE)) {
+              lander[0] += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.FURNACE)) {
+              lander[1] += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.BUCKET)) {
+              lander[2] += in.getCount();
+            } else if (in.is(net.minecraft.world.item.Items.COAL)) {
+              lander[3] += in.getCount();
+            }
+          }
+        }
+      }
+    }
+    String stock = lander[0] + "/" + lander[1] + "/" + lander[2] + "/" + lander[3];
+    ok &=
+        SelfTest.check(
+            "grant.starter_chest",
+            "the first player also gets one chest holding 4 copper ingots, 10 redstone dust, the seed packet and the lander stock (1 table, 2 furnaces, 2 buckets, 16 coal)",
+            "chests="
+                + chests
+                + " copper="
+                + copper
+                + " redstone="
+                + redstone
+                + " seeds="
+                + seeds
+                + " stock="
+                + stock,
+            chests == 1 && copper == 4 && redstone == 10 && seeds == 6 && stock.equals("1/2/2/16"));
     boolean again = mars.planets.GrantEvents.maybeGrant(first);
     boolean g2 = mars.planets.GrantEvents.maybeGrant(second);
     ok &=
@@ -907,6 +1098,7 @@ public final class PlanetGameTests {
             !again
                 && !g2
                 && second.getInventory().countItem(oven) == 0
+                && second.getInventory().countItem(net.minecraft.world.item.Items.CHEST) == 0
                 && first.getInventory().countItem(oven) == 2);
     // Dying: the player loses the items, the world flag stays set, nothing is handed out again.
     first.getInventory().clearContent();
@@ -931,6 +1123,171 @@ public final class PlanetGameTests {
   }
 
   /**
+   * Slice 9: {@code /mars pace} switches the world between standard and classroom. The pace file is
+   * loaded by the reload listener; the command (run as an operator) changes the pace, the group
+   * size is validated, the creative gate bypass goes off, classroom guidance rules see classroom
+   * mode, the thresholds do not move, the choice is saved, and the planet's numbers survive the
+   * switch.
+   */
+  @GameTest(template = "empty", batch = "mars_pace")
+  public static void paceCommandSwitchesClassroomMode(GameTestHelper h) {
+    ServerLevel level = h.getLevel();
+    var server = level.getServer();
+    PlanetData data = PlanetManager.resetForSelfTest(level);
+    boolean ok = true;
+    try {
+      var cfg = IndexDefinitions.require().pace();
+      ok &=
+          SelfTest.check(
+              "pace.file_loaded",
+              "pace.json read by the reload listener: standard x1, classroom x4",
+              "standard=" + cfg.standard() + " classroom=" + cfg.classroom(),
+              cfg.standard().rateMultiplier() == 1.0 && cfg.classroom().rateMultiplier() == 4.0);
+      var before = PlanetManager.pace(level);
+      ok &=
+          SelfTest.check(
+              "pace.default_standard",
+              "a world that never ran /mars pace is standard with the creative bypass on",
+              "pace=" + before,
+              !before.classroom()
+                  && before.creativeGateBypass()
+                  && !mars.planets.LearningService.classroom(level));
+      data.sim().model().advanceSols(1.5);
+      var valuesBefore = data.sim().toState().values();
+      var source = server.createCommandSourceStack().withLevel(level);
+      // Classroom pace is switched off by default (owner decision 2026-11-28): the command refuses,
+      // takes no checkpoint and changes nothing. The rest of this test uses setPace directly, which
+      // is the code that comes back when classroom_enabled is set to true.
+      int cpOff =
+          mars.planets.CheckpointData.get(server)
+              .of(level.dimension().location().toString())
+              .list()
+              .size();
+      server.getCommands().performPrefixedCommand(source, "mars pace classroom 3");
+      ok &=
+          SelfTest.check(
+              "pace.classroom_off",
+              "/mars pace classroom is refused while classroom_enabled is false: still standard, no"
+                  + " checkpoint",
+              "cfgEnabled=" + cfg.classroomOffered() + " pace=" + PlanetManager.pace(level),
+              !cfg.classroomOffered()
+                  && !PlanetManager.pace(level).classroom()
+                  && mars.planets.CheckpointData.get(server)
+                          .of(level.dimension().location().toString())
+                          .list()
+                          .size()
+                      == cpOff);
+      PlanetManager.setPace(server, mars.index.sim.PaceConfig.Mode.CLASSROOM, 3);
+      var room = PlanetManager.pace(level);
+      var saved =
+          mars.planets.CheckpointData.get(server).of(level.dimension().location().toString());
+      ok &=
+          SelfTest.check(
+              "pace.auto_checkpoint",
+              "changing the pace first takes a before_pace_<time> checkpoint of the planet",
+              "list=" + saved.list().stream().map(e -> e.name()).toList(),
+              saved.list().stream().anyMatch(e -> e.name().startsWith("before_pace_")));
+      PlanetData after = PlanetManager.data(level);
+      ok &=
+          SelfTest.check(
+              "pace.command_classroom",
+              "/mars pace classroom 3 sets classroom, rates x4, group 3, creative bypass off",
+              "pace=" + room,
+              room.classroom()
+                  && room.rateMultiplier() == 4.0
+                  && room.groupSize() == 3
+                  && !room.creativeGateBypass()
+                  && after.sim().pace().equals(room));
+      ok &=
+          SelfTest.check(
+              "pace.planet_kept",
+              "switching the pace keeps the planet's numbers",
+              "before="
+                  + valuesBefore.get("mars:pressure")
+                  + " after="
+                  + after.sim().toState().values().get("mars:pressure"),
+              valuesBefore.equals(after.sim().toState().values()));
+      FakePlayer player =
+          FakePlayerFactory.get(
+              level,
+              new GameProfile(
+                  UUID.fromString("6d617273-0000-4000-8000-000000000009"), "[PaceTest]"));
+      player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+      boolean creativeRoom =
+          PlanetManager.placementAllowed(level, player, "mars:regolith_outgasser");
+      ok &=
+          SelfTest.check(
+              "pace.classroom_bypass_off",
+              "in classroom a creative player is refused a gated machine",
+              "allowed=" + creativeRoom,
+              !creativeRoom);
+      ok &=
+          SelfTest.check(
+              "pace.guidance_classroom",
+              "LearningService sees classroom mode (teacher-only guidance rules apply)",
+              "classroom=" + mars.planets.LearningService.classroom(level),
+              mars.planets.LearningService.classroom(level));
+      // The saved choice reads back.
+      CompoundTag tag =
+          mars.planets.PaceData.get(server).save(new CompoundTag(), level.registryAccess());
+      var back = mars.planets.PaceData.load(tag, level.registryAccess());
+      ok &=
+          SelfTest.check(
+              "pace.saved",
+              "the pace choice survives an NBT save and load",
+              "nbt=" + tag,
+              back.pace(cfg).equals(room));
+      // A group size outside 1 to 5 is refused and changes nothing.
+      boolean refused = false;
+      try {
+        PlanetManager.setPace(server, mars.index.sim.PaceConfig.Mode.CLASSROOM, 9);
+      } catch (IllegalArgumentException e) {
+        refused = true;
+      }
+      ok &=
+          SelfTest.check(
+              "pace.group_range",
+              "group size 9 is refused and the pace is unchanged",
+              "refused=" + refused,
+              refused && PlanetManager.pace(level).equals(room));
+      // Classroom needs 3 to 5: the command refuses 1 and 2, changes nothing, takes no checkpoint.
+      String planetId = level.dimension().location().toString();
+      int cpBefore = mars.planets.CheckpointData.get(server).of(planetId).list().size();
+      refused = false;
+      try {
+        PlanetManager.setPace(server, mars.index.sim.PaceConfig.Mode.CLASSROOM, 2);
+      } catch (IllegalArgumentException e) {
+        refused = e.getMessage().contains("3 to 5");
+      }
+      server.getCommands().performPrefixedCommand(source, "mars pace classroom 1");
+      ok &=
+          SelfTest.check(
+              "pace.classroom_group_range",
+              "classroom group size 1 or 2 is refused with a clear message, nothing changes, no"
+                  + " checkpoint",
+              "refused=" + refused,
+              refused
+                  && PlanetManager.pace(level).equals(room)
+                  && mars.planets.CheckpointData.get(server).of(planetId).list().size()
+                      == cpBefore);
+      server.getCommands().performPrefixedCommand(source, "mars pace standard");
+      var std = PlanetManager.pace(level);
+      player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+      ok &=
+          SelfTest.check(
+              "pace.command_standard",
+              "/mars pace standard returns to standard, creative bypass on",
+              "pace=" + std,
+              !std.classroom()
+                  && std.rateMultiplier() == 1.0
+                  && PlanetManager.placementAllowed(level, player, "mars:regolith_outgasser"));
+    } finally {
+      PlanetManager.setPace(server, mars.index.sim.PaceConfig.Mode.STANDARD, null);
+    }
+    finish(h, ok, "paceCommandSwitchesClassroomMode");
+  }
+
+  /**
    * Slice 4 with real blocks and the real reload path: the gate files are loaded; a survival player
    * cannot place the Regolith Outgasser before "Dome stable"; a creative player can (admin route);
    * after the gate latches (real power for 3 sols) a survival player can; the gate stays latched
@@ -948,9 +1305,10 @@ public final class PlanetGameTests {
     boolean ok =
         SelfTest.check(
             "gate.files_loaded",
-            "two gate files read by the reload listener: dome_stable and phase_2_begins",
+            "seven gate files read by the reload listener: dome_stable, phase_2_begins, thaw, hydrosphere,"
+                + " phase_3_begins, breathable and equilibrium",
             "gates=" + defs.stream().map(mars.gates.GateDef::id).toList(),
-            defs.size() == 2 && !sim.gates().isLatched("mars:dome_stable"));
+            defs.size() == 7 && !sim.gates().isLatched("mars:dome_stable"));
     FakePlayer player =
         FakePlayerFactory.get(
             level,
@@ -1022,6 +1380,8 @@ public final class PlanetGameTests {
     PlanetData back =
         PlanetData.load(
             level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
             data.save(new CompoundTag(), level.registryAccess()),
             level.registryAccess());
     ok &=

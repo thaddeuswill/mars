@@ -4,7 +4,7 @@
 
 **2026-11-27 update (proposed):** Landing (§1), Shift Briefing 1 (§2), `journal.sky.stylized` (§12) and `earth.gate.dome_stable` (§9) are superseded in detail by [../landing-spec.md](../landing-spec.md), which is the build-ready spec (per-step triggers, detection, keys, events). Where the two differ, the spec wins; the changed lines are marked below.
 
-Order of first play: opening card → Landing checklist → Shift Briefing 1 → first storm (F1) → first solar event (warnings, F2) → ice near a heater (F4a, any time) → Dome stable → Hana's worked example → first Outgasser (F3) → Phase 2 begins (Keeper's Report 1, Mensah's reply).
+Order of first play: opening card → Landing checklist → Shift Briefing 1 → Dome stable → Hana's worked example → first Outgasser (F3) → first storm (F1, sol 14 standard, sol 4.5 classroom before readiness delays) → first solar event (F2) → Phase 2 begins (Keeper's Report 1, Mensah's reply). Ice near a heater can trigger F4a any time after Landing. The storm in the opening card is backstory. The playable storm schedule is in [the first storm spec](../f1-storm-spec.md) and the balance sheet §2.
 
 ---
 
@@ -78,7 +78,7 @@ Log lines and HUD only, never a pop-up (except the first-ever exposure warning, 
 |---|---|
 | `id` | `log.solar.*` |
 | `type` | colony log lines + HUD warning |
-| `trigger` | Solar event scheduled; lines fire at T−1 sol, T−0.25 sol, onset, and end |
+| `trigger` | Solar event scheduled; lines fire at T−1 sol, T−0.25 sol, onset, and end. The first solar event is scheduled after the first dust storm's F1 result has been shown (proposed, **invented** ordering rule), so two forecast cards never queue together. Solar-event warnings keep 1 sol of lead in both modes (`ui-specs.md` §4); the dust-storm lead is shorter in classroom mode |
 | `delivery` | Colony log; HUD sun-burst icon with countdown; Monitor "Space weather" line |
 | `goal_ids` | A4, C1 |
 | `instructional_purpose` | Gives time to predict (F2/F7) before the shelter advice reveals the answer; then a clear safety action |
@@ -148,10 +148,10 @@ The note never states the result (it would give away F3). It shows where to look
 |---|---|
 | `id` | `forecast.f1.storm_power` |
 | `type` | forecast |
-| `trigger` | First dust storm scheduled; issued with `log.storm.warn` at T−1 sol |
-| `lock` | Storm onset (solar output starts falling) |
+| `trigger` | First dust storm scheduled (sol 14 standard, sol 4 classroom; after Dome stable and the first Outgasser); issued with `log.storm.warn` at T−`{lead}` (1 sol standard, 0.25 sol classroom) |
+| `lock` | Storm onset (solar output starts falling). No natural pause before onset: the forecast expires unanswered (logged as unanswered, never wrong). `reveals`: `log.storm.onset` cause line "Storm: less sunlight" and the F1 result; neither is delivered before lock. The warning (`log.storm.warn`, Monitor storm row, HUD icon, hazy sky) never mentions power, sunlight, or panels (`ui-specs.md` §10) |
 | `delivery` | BELL forecast card at the next natural pause; result first in the queue at the next natural pause after onset + 0.25 sol |
-| `prompt.ms` | A dust storm reaches the dome in about 1 sol. What will happen to your solar power? |
+| `prompt.ms` | A dust storm reaches the dome in about {lead}. What will happen to your solar power? |
 | `prompt.hs` | Same as MS |
 | `check.ms` (Phase 1 scaffold, both bands; hidden once the player's own accuracy is ≥ 1 in 3 after 3 forecasts, LEARNING.md §4.8) | Check: solar power on the Monitor's Dome tab. |
 | `choices` | It drops · It rises · It stays the same |
@@ -287,6 +287,7 @@ The note never states the result (it would give away F3). It shows where to look
 | `science_claims` | Mars surface pressure about 0.6 kPa, under 1 % of Earth's 101.3 kPa; CO2 95.1 %, O2 0.145 % (SME Part A, sourced) |
 | `fiction_note` | None |
 | `status` | draft |
+| `sme_note` (2026-11-27) | Replacement "On Earth" line, SME-corrected: "Earth's air pushes on you with more than 100 times the force of Mars's air. You never notice, because the air and fluids inside your body push back with the same pressure." Correction: "about 100 times" is too low (101.3 / 0.636 is about 160); say "more than 100 times". Body claim: accurate as pressure balance, **not verified** (search summaries only, no source opened). Wording avoids "crush" and "free". See `docs/team/reports/2026-11-27-sme-on-earth-and-goal-label.md` |
 
 ---
 
@@ -335,6 +336,15 @@ Mensah's first message. Voice: kind teacher, curious about the data, never quizz
 | `journal.sound.thin_air` | First trip outside after Landing | Thin air carries sound poorly. Sounds are quiet, and high pitches fade fast. As the air thickens, sound gets louder and fuller. | §4, accurate |
 | `journal.mast.balloon` | First look at the weather mast (or Landing step 7) | The lift balloon floats higher as the air gets thicker, because thicker air pushes up on it harder. | §2.7, acceptable simplification |
 | `journal.sky.stylized` | **Proposed:** latch of `mars:dome_stable` or first Outgasser placed (before any sky change); repeated at Phase 2 begins | More air scatters more blue light, so the sky slowly loses its dusty tan. Nobody has seen a thickened Mars sky. These in-between colors are our best guess, made stronger so you can see them. (SME-required wording, verbatim: `docs/science/round2-review.md` §2.1) | §6 note 8 |
+| `journal.band.made_up` | First block with the purple dashed band enters the inventory or is placed. Delivery: journal page at the next natural pause. Goals: D2, A1 | A purple dashed stripe marks a machine from our game. Some are made up. Others are small copies of a real idea. Hold your pointer over the machine to see which one. | Game design, no science claim. `reveals`: none. Shape (dashes) carries the meaning, not color alone. Band spec: `docs/art/made-up-band-spec.md` |
+| `tooltip.band.invention` (wording A, appended to each A machine tooltip) | Hover | Game invention, not real. | `reveals`: none. Machines listed in `seed-kit-recipes.md` section 4 |
+| `tooltip.band.game_sized` (wording B) | Hover | Game-sized version of a real idea. | `reveals`: none. Resolves R8 (one band, two wordings) |
+| `block.mars.water_reclaimer.tooltip` | Hover on the water reclaimer | Water reclaimer. Cleans used water so the dome can drink it again. Game-sized version of a real idea. Space stations recycle their water too. | ISS Water Recovery System (Artist source NTRS 20170008948): the "stations recycle water" line is **SME to confirm** before ship. Moves no Index row; `reveals`: none (no forecast asks about dome water) |
+| `journal.compost.bone_meal` | First bone meal collected from a composter (Phase 1 greenhouse). Goals: A5, C1 | Game-sized. Real growers on Mars would recycle plant waste to feed the soil. We use the Minecraft compost recipe. Real bone meal is ground bone, and Mars has no animals. A real garden would need more than compost. | SME `mars-conductor-and-carbonate-ores.md` section 5; regolith nutrient claim **NOT VERIFIED**, so none is made. `reveals`: none |
+| `journal.ore.invented` | First time the player mines `sulfide_vein`, `magnetic_ore` or `carbonate_rock`. Goals: D2, A2 | Some rocks here are made up so you can build machines. The copper rock and the magnetic rock are game inventions. Carbonate is real, but we make small veins easy to find. Each block's tooltip says which is which. | SME rulings: copper and redstone ore **INVENTED**; carbonate REAL, SIMPLIFIED. `reveals`: none |
+| `block.mars.sulfide_vein.tooltip` (SME label, already in `en_us.json`) | Hover | Game invention. Mars rocks may hold a little copper, but we do not know of copper veins. We add rare ones so you can build machines. | SME section 3. Kept as built |
+| `block.mars.magnetic_ore.tooltip` (SME label, already in `en_us.json`) | Hover | Game invention. Mars crust is strongly magnetic in places. No one has found ore to make electronics from. Redstone here stands for wiring and magnet material. | SME section 3; magnetized crust VERIFIED (NASA Mars Facts) |
+| `block.mars.carbonate_rock.tooltip` (SME label, already in `en_us.json`) | Hover | Real, but game-sized. Real Mars has carbonate rock in a few places, in craters like Jezero. We make small veins easy to find. Scrubbers making carbonate is a game idea. | SME section 4 (NTRS 20240000510). Carbonate at Jezero VERIFIED; share NOT VERIFIED |
 
 ## 13. Shift log (optional end-of-session mini-review, classroom)
 

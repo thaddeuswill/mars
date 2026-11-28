@@ -242,7 +242,9 @@ The frost line is a cause line like any other (Phase 1: open by default, re-scaf
 
 **Monitor option A keys (2026-11-27, straw-man, BACKLOG #38).** `monitor.event.placed.regolith_outgasser` "Outgasser placed" (one key per pressure-making machine; add one with each new machine); `monitor.plot.empty` "History starts after sol 1."; the plot reuses `monitor.sol` ("Sol %s") for the X axis and `gate.reached` ("Goal reached: %s") for goal markers; the Y axis shows the unit from the Index (kPa). The Instructional Designer should check "History starts after sol 1." and whether goal markers should read "Goal reached: Dome stable" or shorter. Pa appears only in the journal (not built).
 
-### 9.1 Monitor pressure plot: scale and goal line (**option D adopted by the owner**, goal line from sol 0, no taller plot; wording reviewed in §9.2; first pass built)
+### 9.1 Monitor pressure plot: scale and goal line (**option D adopted by the owner**, goal line from sol 0, original height retained at first; wording reviewed in §9.2; built 2026-11-27 except the one-shot rescale line)
+
+**Update 2026-11-27 (owner approved, peer coordinator lane):** the plot is about 8 px taller (25 px in the powered state, from 17) and the goal label now sits in a 9 px strip above the plot, right-aligned over the goal line, so it never touches the data line. Event labels that cross the goal line get a backing. Panel 155 GUI px in the powered state (test bound at most 158; fits 240 px at scale 3 and 360 px at 720p scale 2). `MonitorStyle.TARGET_H` 155, `PLOT_HEAD_H` 9.
 
 Goals: C3 (read data to decide), B3 (predict from a trend), B1 (see cause and effect). Pillars: the planet is the quest log, every change is visible, compact before wide. Full comparison and reasoning: `docs/team/reports/2026-11-27-game-designer-plot-scale.md`.
 
@@ -307,7 +309,7 @@ Source: `docs/team/reports/2026-11-27-instructional-designer-monitor-wording.md`
 | Key | Final text | Change and why |
 |---|---|---|
 | `monitor.plot.goal` | "%s: %s" ("Phase 2 begins: 5 kPa") | Keep, **only when pressure is the gate's only condition** (Phase 2 begins) |
-| `monitor.plot.goal.partial` (new) | "Pressure goal: %s" ("Pressure goal: 30 kPa") | For gates with other conditions (Phase 3 begins also needs 0 °C; Breathable): the plain label would say pressure alone opens the gate. When the line is above the goal and the gate is still open, the Next goal row must show the unmet condition (handoff) |
+| `monitor.plot.goal.partial` (new) | "Pressure goal: %s" ("Pressure goal: 30 kPa" for Phase 3 begins; "Pressure goal: 75 kPa" for Breathable) | The goal value is per gate, taken from that gate's pressure condition (Phase 3 begins 30 kPa, Breathable 75 kPa; SME, `docs/team/reports/2026-11-27-sme-on-earth-and-goal-label.md`). For gates with other conditions (Phase 3 begins also needs 0 °C; Breathable): the plain label would say pressure alone opens the gate. When the line is above the goal and the gate is still open, the Next goal row must show the unmet condition (handoff) |
 | `monitor.plot.rescaled` | "The graph now goes up to %s. The line looks lower, but the pressure did not drop." | "squashed" reads as damage and does not say that nothing was lost; the second sentence answers the misreading directly (C3) |
 | `monitor.plot.caption` | "Air pressure over time" | Keep, if room. Matches the row label "Air pressure" (§9 table) |
 | `monitor.goal.eta` / `eta_one` / `eta_soon` | "about %s sols" / "about 1 sol" / "under 1 sol" | Words instead of "~" and "<" (CR-T7b). If the panel is too narrow, keep "~" and add a tooltip "about"; Game Designer decides |
@@ -324,8 +326,44 @@ Source: `docs/team/reports/2026-11-27-instructional-designer-monitor-wording.md`
 
 **Time-to-goal estimate and forecasts (CR-T8).** An "about N sols" line hands a player the answer to "when will the pressure reach 5 kPa?", which is what B3 asks them to work out from the slope and the goal line. It is shown under `guidance` gentle and standard, hidden under expert, and hidden for the value of any forecast that is open.
 
+**Sky label wording (2026-11-27, SME-recommended, owner accepted; SME to confirm).** `journal.sky.stylized`: "...so the sky slowly turns less tan and more blue. The dust is still there. Nobody has seen..." replaces "loses its dusty tan", so the air is not read as removing the dust. The hedge sentences are unchanged.
+
 **Open items from this review.** Sky label and Dome stable entry: see the report, sections 4a and 4b.
+
+**Game Designer answers (coordinator, 2026-11-27, proposed, owner may change; no code touched).**
+1. `monitor.plot.goal.partial` "Pressure goal: %s": approved for every gate with a condition besides pressure (Phase 3 begins, Breathable). Not testable yet: only the two Phase 2 gates exist in `pack/data/mars/gates/`.
+2. "Polar CO2 frost" against "Polar frost": keep "Polar frost" until the panel width is measured in a screenshot; switch to "Polar CO2 frost" if the label plus number fit inside the 232 px panel. Needs a real-client check (not run).
+3. Next goal row with an unmet condition (new keys, wording invented, grade 6-7 screen not run): when pressure is at or above the gate's pressure condition but another condition is open, the row keeps the gate name and the detail line names the open condition with its number, for example `monitor.gate.phase_3_begins.waiting` "Pressure is high enough. Temperature: %s of 0 °C needed." The bar shows the open condition, not 100 %. The gate stays unlatched (gates latch only when all conditions hold). Do not show a time-to-goal estimate on this line (CR-T8: temperature never changes by itself yet, so any estimate would be a guess).
+4. Landing step 6 and the sky-label trigger: applied in `docs/design/messages/phase-1.md` (commit `ef25f0e`).
 
 ### Pause design (one line; **not built yet**)
 
 When the colony is paused, every player sees a **"Colony paused" chip** (two vertical bars plus the words, never colour only) at the top centre of the HUD, the sky and dust stay frozen, the Monitor shows "Sol N (paused)" and still opens read-only, and any action that would change the planet (place or break a machine, switch one on, craft) is **blocked with one log line**: "The colony is paused. Your teacher will resume it." (standard play: "The server owner paused the colony."). Movement, looking, the journal and the Monitor stay available so a paused class can still discuss what is on screen. Goals: C1 (nothing to fix while paused is honest), B1 (read the Monitor while time is stopped). The Technical Lead lists the HUD line and the blocked actions as not built (slice 2 report); they are slice 9 (classroom) work unless the owner wants them earlier.
+
+---
+
+## 10. Storm line wording (first dust storm; 2026-11-27, proposed, grade 6-7 screen not run)
+
+**Owner:** Lead Game Designer · **Goals:** C1 (plan for a power cut), B3 (F1 stays a real prediction), C3 (read the Monitor) · **Numbers** (all *invented*, `balance-sheet.md` §2): first storm sol 14 (classroom sol 4); warning lead 1 sol (classroom 0.25 sol); length 2 sols (classroom 0.5 sol). Tokens: `%s` / `{lead}` / `{len}` come from one formatting helper: "1 sol", "a quarter sol", "about 5 min" under 1 sol (same switch to minutes as the solar HUD, §4). The row appears at the first warning (progressive disclosure, §2). Rules checked: CR-T7 (US spelling, no "~" or "<", plot and row labels 24 characters or fewer), CR-T5 (positive wording), CR-T1 (no banned words), CR-F9 and CR-T8 (see below).
+
+| Key | Text | Chars | Stage / note |
+|---|---|---|---|
+| `monitor.storm.label.warn` | "Storm arrives in" | 16 | Row label, warning. Value on the right: `monitor.storm.value.warn` "about %s" (for example "about 1 sol") |
+| `monitor.storm.label.active` | "Storm in progress" | 17 | Row label, active. Value: `monitor.storm.value.active` "about %s left" |
+| `monitor.storm.label.over` | "Storm is over" | 13 | Row label, over; stays until the next warning. Value: `monitor.storm.value.over` "Sky is clearing" |
+| `monitor.storm.label.clear` | "No storm expected" | 17 | After the first storm only, between storms. Never shown before the first warning |
+| `monitor.storm.warn.tip` | "A dust storm is building. Use the time to get ready." | tooltip | Hint level 1 (C1). Says nothing about power, sunlight, or panels |
+| `monitor.storm.over.detail` | "Check your panels for dust." | detail line | Shown only after the storm ends (after F1 locked); points to the panel dust cause line (§1, row 61) |
+| `hud.storm.warn` | "Storm in %s" | 14 | HUD countdown next to the storm icon (icon shape distinct from the sun-burst hexagon: Lead Artist) |
+| `hud.storm.active` | "Storm: %s left" | 15 | HUD countdown while active |
+| `log.storm.warn` | "Dust storm forming. It reaches the dome in about {lead}. It should last about {len}." | 17 words | At T-`{lead}`; same line as `beat.04.storm_warning` (`story-beats.md`). Length stated so the player can size a battery plan (C1) |
+| `log.storm.onset` | "The dust storm has reached the dome." | 7 words | After F1 locks. Neutral; the sunlight cause line carries the science |
+| `log.storm.end` | "The dust storm is over. The sky is clearing." | 9 words | End. The panel dust change shows on the Power row, not in this line |
+
+**What must not reveal the F1 answer (CR-F9, CR-T8).** Until F1 locks at onset, none of these may name power, solar, sunlight, panels, dimming, or "less": every key above that is delivered before onset (`*.warn`, `*.warn.tip`, `hud.storm.warn`, `log.storm.warn`, the hazy sky, the HUD icon) declares `reveals: none`. These keys declare `reveals: forecast.f1.storm_power` and must not be delivered while F1 is open: the cause line "Storm: less sunlight -{n} %" (`ui-specs.md` §1, row 61), `monitor.storm.over.detail`, and the F1 result. The row's time estimate is the storm's arrival, not a value F1 asks about, so CR-T8 does not hide it; it is still hidden under `guidance` expert like other estimates. A hazy sky is fog only: solar output stays unchanged until onset (paper prototype lock check).
+
+**Open points.** (1) Classroom lead 0.25 sol is about 5 minutes of play, so a first storm could arrive before a class reaches a natural pause for F1; it then expires unanswered (never wrong). Playtest to see how often. (2) "Sky is clearing" and "Check your panels for dust" are *invented* wording; Instructional Designer to run the readability screen. (3) Whether the first storm's panel dust can read as unfair at +1 stage (or +2 if cap 0.8 or more) is covered by `journal.dust.storm_timing`.
+
+## 11. Paged Monitor (pointer, 2026-11-28)
+
+The Monitor is proposed to become four pages (Overview, Air and water, Power, Goals) under a fixed header (title, Sol, Pressure, starved/storm alert) with a tab bar and attention dots. Full design, row-to-page table, mockups, height bound, text keys, tests and slices: `docs/design/monitor-pages.md`. Not built. Sections 9 and 9.1 wording and the plot rules stay valid; the plot moves to the Overview page.

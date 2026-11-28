@@ -4,13 +4,44 @@
   "order": 1,
   "condition": {
     "all": [
-      { "machine_state": "sealed" },
-      { "machine_state": "air_ok" },
-      { "machine_state": "water_ok" },
-      { "machine_state": "power_ok" }
+      {
+        "machine_state": "sealed"
+      },
+      {
+        "machine_state": "air_ok"
+      },
+      {
+        "machine_state": "water_ok"
+      },
+      {
+        "machine_state": "power_ok"
+      }
     ]
   },
-  "hold": { "standard_sols": 3, "classroom_sols": 1, "reset_after_sols": { "standard": 1.0, "classroom": 0.5 } },
-  "unlocks": ["mars:regolith_outgasser"],
-  "source": "DESIGN.md gate table; docs/design/balance-sheet.md section 4 (hold 3 sols standard, 1 classroom), section 2c decision 7 (hold rule) and section 2d.5 (the four machine states: sealed AND air_ok AND water_ok AND power_ok, then the hold). The spec's key all_of is the existing condition key 'all'. The Stage 2 stand-in 'life_support_ok' is kept in code only for planets saved before schema 7 and for bare test planets (PlanetSim.lifeSupportOk)."
+  "hold": {
+    "standard_sols": 3,
+    "classroom_sols": 1,
+    "reset_after_sols": {
+      "standard": 1.0,
+      "classroom": 0.5
+    }
+  },
+  "unlocks": [
+    "mars:regolith_outgasser"
+  ],
+  "source": "DESIGN.md gate table; docs/design/balance-sheet.md section 4 (hold 3 sols standard, 1 classroom), section 2c decision 7 (hold rule) and section 2d.5 (the four machine states: sealed AND air_ok AND water_ok AND power_ok, then the hold). The spec's key all_of is the existing condition key 'all'. The Stage 2 stand-in 'life_support_ok' is kept in code only for planets saved before schema 7 and for bare test planets (PlanetSim.lifeSupportOk). Supply cache (docs/design/gate-input-items.md 3.1): 4 heater coils, once per player per planet; the Outgasser and the emitter recipes need one each. Amount INVENTED. Orbital resupply (docs/design/recipe-inputs-ruling.md section 5, owner-accepted 2026-11-28): the drop below is sent by the Relay Orbiter (game design, labelled 'Sent from orbit'); all counts INVENTED; it carries parts, cores and fuel only, never anything that moves an Index row.",
+  "cache": [
+    {
+      "item": "mars:heater_coil",
+      "count": 4
+    },
+    {
+      "item": "minecraft:furnace",
+      "count": 2
+    },
+    {
+      "item": "minecraft:coal",
+      "count": 16
+    }
+  ]
 }

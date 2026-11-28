@@ -90,7 +90,12 @@ public final class HazardGameTests {
     // The planet's NBT round trip keeps the dust, and the planet seed.
     CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
     PlanetData back =
-        PlanetData.load(level.dimension().location().toString(), tag, level.registryAccess());
+        PlanetData.load(
+            level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
+            tag,
+            level.registryAccess());
     ok &=
         SelfTest.check(
             "dust.nbt_round_trip",
@@ -328,10 +333,44 @@ public final class HazardGameTests {
     // A save and load in the middle of the storm.
     CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
     PlanetData back =
-        PlanetData.load(level.dimension().location().toString(), tag, level.registryAccess());
+        PlanetData.load(
+            level.dimension().location().toString(),
+            PlanetManager.pace(level),
+            PlanetManager.seed(level),
+            tag,
+            level.registryAccess());
     boolean mid =
         back.sim().stormMode() == mars.hazards.storm.StormScheduler.Mode.ACTIVE
             && back.sim().toState().equals(sim.toState());
+    // The peer branch stored its schema-6 storm at the top level, with times in sols.
+    CompoundTag previous = tag.copy();
+    previous.putInt("schema", 6);
+    previous.remove("hazards");
+    previous.remove("domes");
+    previous.remove("life");
+    CompoundTag schedule = new CompoundTag();
+    schedule.putString("phase", "ACTIVE");
+    schedule.putDouble("startSol", 0.2);
+    schedule.putDouble("endSol", 0.95);
+    schedule.putDouble("lastEndSol", -1);
+    previous.put("storm", schedule);
+    var migrated =
+        PlanetData.load(
+                level.dimension().location().toString(),
+                PlanetManager.pace(level),
+                PlanetManager.seed(level),
+                previous,
+                level.registryAccess())
+            .sim();
+    ok &=
+        SelfTest.check(
+            "storm.peer_schema_six_migrates",
+            "active phase and timing survive migration from the peer branch",
+            "phase=" + migrated.stormMode() + " end=" + migrated.stormEndTick(),
+            migrated.stormMode() == mars.hazards.storm.StormScheduler.Mode.ACTIVE
+                && migrated.stormOnsetTick() == Math.round(0.2 * migrated.pace().solTicks())
+                && migrated.stormEndTick() == Math.round(0.95 * migrated.pace().solTicks())
+                && migrated.life() == null);
     sim.model().advanceSols(0.7); // past the end (0.2 + 0.75 = 0.95 sol)
     PlanetManager.announceStorm(level, data);
     PlanetManager.syncPanels(level, data);

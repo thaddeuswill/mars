@@ -52,6 +52,8 @@ Dust storms cut solar output by 60 % × storm cap (*invented* balance number; re
 
 **Storm caps scale gameplay and look (decided, answers the Technical Lead).** The storm cap (Phase 1: 1.0, Phase 2: 0.8, Phase 3: 0.5, Equilibrium: 0.25; Artist's values, ARCHITECTURE.md §2.5; real anchors, **calc** (storm-dust-review §3.5): cap 1.0 = −60 % ≈ optical depth (tau) 2.4, a strong regional storm; cap 0.5 = −30 % ≈ InSight's regional storm (−35 %); cap 0.8 and 0.25 have no direct analogue) multiplies the solar cut and the dust wear as well as the visuals, so "storms weaken as the air thickens" is true in the mechanics (B2). At cap 0.25 a storm cuts solar by 15 %. *Invented.* Revisit if late storms stop mattering as drift events (then raise the Phase 3 floor). Unmaintained Outgassers lose output (mechanical wear).
 
+**Storm schedule (owner-accepted 2026-11-28; [first storm spec](f1-storm-spec.md) §2, all timings *invented*).** The first storm starts at sol 14 in standard and sol 4.5 in classroom, lasts 0.75 and 0.5 sol respectively, and warns one sol before onset in both presets. Later storms are 0.5–1 sol in standard and 0.5 sol in classroom, with seeded gaps of 8–14 and 2–3.5 sols after the last storm. Maximum solar cut is 60 % × storm cap in both presets. The Phase 1 storm is shorter than real storms: the 2019 storm at InSight ran about 20 sols and the effects of the 2018 global storm at Gale lasted at least 55 sols (verified sources and context in [the SME storm report](../team/reports/2026-11-27-sme-storm-figures.md)). See `pack/data/mars/hazards/dust_storm.json` for the schedule and readiness guard.
+
 **Standard solo curve** (assumed build order: first Outgasser at Dome stable on sol 9, then 2 by sol 11, 3 by sol 13, 4 by sol 16; one **0.75-sol** first storm at sol 14, per the owner-accepted [f1-storm-spec](f1-storm-spec.md) §2.3; the earlier 2-sol assumption is retired):
 
 | Sol | 1 | 5 | 9 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 25 |
@@ -328,6 +330,22 @@ The journal entry for each of these carries the words **"Game rule"** and says w
 
 Learning goals: A1, C1, C2 (the label itself teaches the difference between a model and the real thing, a transfer guard for C1). The Instructional Designer owns the reading-level pass and the misconception item "oxygen is easy to make on Mars".
 
+## 2e. Phase 2 machine rates (proposal 2026-11-28, solo standard; full arithmetic in [phase2-machine-rates.md](phase2-machine-rates.md))
+
+| Machine | Effect at full power | Draw (units/sol) | Tag |
+|---|---|---|---|
+| Atmospheric processor | pressure +0.15 kPa/sol each | 3 | **INVENTED** rate; draw existing INVENTED. Twice the Outgasser's kPa per power unit |
+| Super-greenhouse emitter | temperature +0.275 C/sol each (was 0.25 before the loss term) | 3 | **INVENTED** |
+| Temperature loss term (all temperature) | temperature falls 0.4 % of its distance above -60 C per sol (k = 0.004/sol); about -0.24 C/sol at 0 C | none | **INVENTED** k; direction real physics; SME `docs/science/temperature-loss-term.md` |
+
+| Ice extractor (built, slice A) | hydrosphere +0.30 %/sol each, only when temperature ≥ −20 °C | 2 | **INVENTED** rate and draw; 0.15 % per unit. Label: game-sized version of a real idea |
+| Hydrosphere loss term | hydrosphere falls 1 % of itself per sol (k = 0.01/sol, `form: restore`, baseline 0); one extractor settles at 30 % | none | **INVENTED** k; direction real (SME verified: freezing, vapor loss, soaking in). Hydrosphere target label: "Game design, based on real ice". See [phase3-hydrosphere-and-drift.md](phase3-hydrosphere-and-drift.md) |
+| Algae vat (Slice B) | CO2 down 0.1 kPa/sol, O2 up the same kPa (rule A, one for one, total pressure kept); biomass +100 BU per kPa moved; needs hydrosphere ≥ 10 % and temperature ≥ 0 C; never more than the air has | 2 | **INVENTED** rate, draw and biomass yield (the design's "+20 BU per vat" would need 75 vats for 1,500 BU; see the Slice B report) |
+| Carbon scrubber (Slice B) | CO2 down 0.2 kPa/sol into carbonate rock (tally kept), no O2; the air loses the same kPa of total pressure | 2.5 | **INVENTED** rate and draw; direction rule A; carbonate abundance NOT VERIFIED |
+| CO2 from outgassing (Slice B) | Outgasser CO2 +0.1 kPa/sol (all of its gas); processor CO2 +0.08 of its 0.15 kPa/sol until Phase 3 begins, then filler only; polar frost takes and returns CO2 | (as machine) | **INVENTED** 0.08 (52 % of 0.15, phase2-machine-rates.md C-5) |
+
+Standard build (INVENTED): processors 1 / 2 / 3 at Phase 2 sols 0 / 14 / 34; emitters 2 / 3 / 4 / 5 / 6 at sols 0 / 6 / 14 / 24 / 34. Result (calc, scratch model, not run in game; with the loss term and 0.275 per emitter): 30 kPa at sol 44, Thaw at about sol 38, 0 C at about sol 52. Emitters set the Phase 2 clock. Power peaks at 45 units/sol (10 panels, 3 batteries) in Phase 2 and 54 (12 panels) in Phase 3 with 10 processors. Tune: processor and emitter rate first, then panel supply.
+
 ---
 
 ## 3. Required net rates per phase (standard, solo)
@@ -355,8 +373,8 @@ Assumed build-up; *invented*. Real hours: Phase 2 starts at 8.3 h; 3 sols per ho
 | CO2 partial pressure (kPa) | 4.9 | 5.6 | 6.7 | 8.1 | 9.7 | 11.6 | 13.5 | 15.2 | 16.5 | **18.0** |
 | Filler gas (kPa, untracked in play; shown here for the budget) | 0.1 | 0.8 | 1.8 | 3.1 | 4.6 | 6.2 | 8.1 | 9.7 | 10.8 | 12.0 |
 | Temperature (°C) | −60 | −56 | −50 | −42 | −35 | −27 | **−20** | −13 | −6 | **0** |
-| Hydrosphere (%) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 12 | 16 |
-| Events | Phase 2; F5 | Armstrong line (6.3) | | Frost slows (−40 °C) | | | **Thaw**; F4b; polar release starts (+0.5 kPa/sol bump) | **Hydrosphere** (~sol 46); F6 | Ground collapse risk peaks | **Phase 3** |
+| Hydrosphere (%) (proposal 2026-11-28, calc, [phase3-hydrosphere-and-drift.md](phase3-hydrosphere-and-drift.md) 2.3) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2.5 | 7.1 | 12.8 |
+| Events | Phase 2; F5 | Armstrong line (6.3) | | Frost slows (−40 °C) | | | **Thaw**; F4b; polar release starts (+0.5 kPa/sol bump) | **Hydrosphere** (~sol 51); F6 | Ground collapse risk peaks | **Phase 3** |
 | Real hours | 8.3 | 10.3 | 12.3 | 14.3 | 16.3 | 18.3 | 20.3 | 22.3 | 24.3 | 26.3 |
 
 **Phase 3** (42 sols)
@@ -368,6 +386,7 @@ Assumed build-up; *invented*. Real hours: Phase 2 starts at 8.3 h; 3 sols per ho
 | O2 partial pressure (kPa) | 0.2 | 2.2 | 5.4 | 9.2 | 13.1 | **16.1** | 16.6 | 16.7 | 16.8 |
 | O2 fraction (%) | 0.7 | 5.6 | 11 | 16 | 20 | 21.5 | 22.1 | 22.3 (drift ±) | 22.1 |
 | CO2 + O2 (kPa; falls only by scrubbing) | 18.2 | 18.2 | 18.2 | 18.2 | 18.1 | 17.7 | 17.1 | 17.1 | 17.2 |
+| Hydrosphere (%) (4 extractors kept running; surplus is margin; calc) | 12.8 | 18.0 | 22.9 | 27.6 | 32.2 | 36.4 | 38.8 | 44.3 | 49.3 |
 | Biomass (BU) | 0 | 100 | 300 | 600 | 900 | 1,200 | 1,500 | 1,700 | 1,800 |
 | Events | Phase 3; F8 | Everest (33.7) passed | | | O2 window opens (69.6 kPa) | O2 push ≥ 16 kPa; CO2 still 1.6 (not yet breathable) | CO2 ≤ 0.5: holds start (all in band) | **Breathable** (7 sols) | **Equilibrium** (14 sols) → beacon |
 | Real hours | 26.3 | 28.0 | 29.6 | 31.3 | 33.0 | 34.6 | 35.6 | 38.0 | 40.3 |
@@ -390,10 +409,10 @@ Assumed build-up; *invented*. Real hours: Phase 2 starts at 8.3 h; 3 sols per ho
 
 | Event | What happens | Effect if ignored | Answer | Goals |
 |---|---|---|---|---|
-| Dust storm | Solar −60 % for 0.5–1 sol (*invented*; real storms last about 3 days for a local one to months for a global one, so the game compresses them, journal note) | Algae vats and scrubbers slow: CO2 +0.15 kPa/sol | Battery reserve, temporary vat shutdown plan | C1, B1 |
+| Dust storm | Solar −60 % × storm cap for 1 sol (classroom 0.25 sol). For the first Phase 1 storm, see the separate schedule in §2 | Algae vats and scrubbers slow: CO2 +0.15 kPa/sol | Battery reserve, temporary vat shutdown plan | C1, B1 |
 | Flora bloom | A biome grows fast | O2 +0.6 %/sol → fire band | Prune, add CO2 source, slow vats | A5, B4 |
 | Fauna grazing | Settled thawlings graze a patch | Biomass −5 %; O2 output dips | Move or widen the quiet zone, reseed | B2, D1 |
-| Emitter wear | One emitter fails | Temperature −1 °C/sol | Repair (failure report names it) | C2 |
+| Emitter wear (rewritten 2026-11-28; slow by design) | Half of the running emitters (rounded up) burn out their heater coil; guaranteed once per Equilibrium hold, in sols 2–10 | Temperature falls up to −0.26 °C/sol only if no emitter is left (leak k = 0.004); out of the 5 °C line in about 2 / 4 / 8 sols from 5.5 / 6 / 7 °C. **Exception to the 1-sol rule: heat has inertia.** All numbers *invented* | Fit a heater coil (1 per stopped emitter; failure report names it) | C2, B2, B4 |
 | Weather low (replaces "polar winter" in holds; SME round 3: at equilibrium, nitrogen and O2 can't freeze out at the poles) | A passing low-pressure system | Pressure −1.5 kPa over 2 sols, then recovers (*invented*; about 2 % of 75 kPa) | Run processors harder; accept a small dip | B2, A1, A2 (boiling point dips a little: FI-2) |
 | Decay pulse | Old biomass dies back | CO2 +0.1 kPa/sol **and O2 −0.1 kPa/sol** (one for one, rule A) | Reseed; keep the biome young-to-mature mix | A5, B2 |
 
