@@ -9,11 +9,11 @@ This page tells you what to download and where to put it. No programming needed.
 1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
 2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
 3. Install **NeoForge 21.1.267** with **Install client** (section 3).
-4. Download [`downloads/mars-terraforming-0.4.4-stage3-blockers.jar`](downloads/mars-terraforming-0.4.4-stage3-blockers.jar) and put it in your `mods` folder (sections 4 and 5).
+4. Download [`downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar`](downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar) and put it in your `mods` folder (sections 4 and 5).
 5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
 6. For block names, a minimap, and waypoints, add Jade and Xaero’s maps (section 6a).
 
-**What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges. **New in 0.4.4:** the Lander Supply Chest now holds a rock hammer (mines the ore blocks) and an Assembly Bench (builds the solar panel, battery, Oven, oxygen maker, Monitor and hull parts from counted stacks); the J screen is the one journal; the dome rows on the Monitor are called Dome air and Dome water.
+**What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges. **New in 0.4.4:** the Lander Supply Chest now holds a rock hammer (mines the ore blocks) and an Assembly Bench (builds the solar panel, battery, Oven, oxygen maker, Monitor and hull parts from counted stacks); the J screen is the one journal; the dome rows on the Monitor are called Dome air and Dome water. **New in 0.4.6:** the first sample-return job. Press the Field locker in the Suit Room for a scoop and sample tubes (it also refills your suit air; watch the air bar when you go out). Walk to Site A (the cairn with an orange flag, about 117 blocks from the airlock), scoop loose soil beside the dark rocks into a tube, and carry the survey sample to the Sample Bench in the Greenhouse for Hana's result card. Coring (the drill) is not in yet. Useful test commands: `/mars quest status`, `/mars quest kit`.
 
 ## 1. What you need
 
@@ -43,9 +43,9 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The mod is one file: **`mars-terraforming-0.4.4-stage3-blockers.jar`** (the version number changes as we build; any name ending in `.jar` works).
+The mod is one file: **`mars-terraforming-0.4.6-stage3-survey-s3.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-- **Easiest:** open [`downloads/mars-terraforming-0.4.4-stage3-blockers.jar`](downloads/mars-terraforming-0.4.4-stage3-blockers.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar`](downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
 Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
