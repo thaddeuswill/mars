@@ -970,6 +970,27 @@ Numbering: the Codex line had added a second "2.25" (lander palette); it is now 
 
 `mars.dome.LanderTemplate` describes the exterior independently of Minecraft. `mars.hull.CairnLander` maps those cells to the habitat and station blocks. The eight `mars:station_*` blocks register with `HullBlocks`, appear in the Mars creative tab, and drop themselves with a pickaxe. They follow the existing collision-shape rule for airtightness. The starter habitat also uses station frame, insignia, safety and tread blocks for its upper wall band, exterior badges and airlock thresholds. Existing habitats keep their placed blocks. The sample bench and field-water station share the frame texture and have color-coded instruments. Their art applies to pre-existing blocks as well.
 
+### 2.33 Shader pressure overlay (2026-11-29)
+
+**Problem.** Under Iris + Sodium + a shader pack the sky and fog look the same at every pressure (owner test T-1, 2026-11-29): the pack's overworld programs replace our sky and fog (`docs/tech/optional-mods-and-shaders.md`). The overlay carries the pressure cue in a layer the pack cannot override.
+
+**Pieces.**
+
+| Piece | Where | Notes |
+|---|---|---|
+| Maths and rules | `mars.visual.ShaderOverlay` (pure, no Minecraft) | Tint colour = middle of the sky gradient (zenith and horizon mixed in OKLab) faded to the night colour with `daylight`; haze colour = the fog colour; tint alpha 0.06 to 0.12 over the log pressure stage 0.6 to 75 kPa, plus up to 0.02 in a storm, capped 0.14; haze alpha = 0.35 x fog density (1 - mean of fog start and end, from the keyframes, so a storm raises it), capped 0.5. All strengths are INVENTED. `Mode.parse`, `shouldDraw` |
+| Detection | `mars.client.overlay.ShaderPackDetector` | Reflection on `net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()`; any failure or Iris absent gives false; cached, asked again once a second |
+| Option | `mars.client.overlay.ShaderOverlayConfig` | Client config `mars-client.toml`, `shaderOverlay = AUTO / ON / OFF` (default AUTO: only when a shader pack is detected). Changed in game with the client command `/mars_overlay auto|on|off` (simpler than a config screen; also saved to the file) |
+| Layer | `mars.client.overlay.ShaderOverlayClient` | A NeoForge GUI layer registered below all others. Draws one full-screen fill (tint) and two vertical gradients (haze: top 35 % of the screen, bottom 20 % at 60 % strength). Not drawn when a screen is open, off a Mars level (`SkyClient.onMars`), or before the first pressure arrives. Reads the same shown (smoothed) pressure, storm strength and look as the vanilla sky, so it matches it and follows it with the same 30 s smoothing |
+
+**Why a GUI layer is on top of the shader image (verified from Iris source, branch 1.21.1).** `MixinLevelRenderer.iris$endLevelRender` injects at `renderLevel` RETURN (shifted before) and calls `pipeline.finalizeLevelRendering()`, which runs `compositeRenderer.renderAll()` and `finalPassRenderer.renderFinalPass()` (`IrisRenderingPipeline`). NeoForge GUI layers are drawn by `Gui.render` after `GameRenderer.renderLevel` returns, so they land on the final image. Not verified: running it with a real pack.
+
+**No new dependency.** Iris is not on the compile or run classpath; the detector uses reflection. Cost: when the overlay is not active, one config read per frame; active, one `compute` (two OKLab mixes) and three fills; the detection is a reflective call about once a second.
+
+**Dedicated server.** Everything is under `mars.client..` and registered only inside the `isClient` branch of `MarsMod`; `ShaderOverlay` (`mars.visual`) imports no Minecraft class (the existing ArchUnit rules cover both).
+
+**Command name.** `/mars_overlay`, not `/mars overlay`: the `/mars` root belongs to the server commands and a client literal under it could shadow them (not tested).
+
 ## 3. Coding Practices
 
 | Area | Convention |

@@ -69,7 +69,7 @@ What we built (read in `mod/src/main/java/mars/client/sky/`): the dimension type
 | S-1 | **Owner test first** (section 4): load Complementary Reimagined on `mars:planet_1` and record what the sky, fog, sun, stars and storm look like at 0.6, 5, 30 and 75 kPa (`/mars index` or the pressure debug command). Decide from pictures | 30-60 min of the owner's time |
 | S-2 | Ship a **shader options file** (`shaderpacks/<pack>.zip.txt`) as a preset: turn off or reduce Earth features that clash (rain, aurora, blue-sky tint; names depend on the pack, **not verified**). It is user config, not a modified pack, so it does not touch the pack's licence | 0.5 day |
 | S-3 | If the pack ignores our sky: choose between (a) accept the pack's sky with the preset, and mark the sky-pressure cue as **shader-off only**; or (b) make the cue not depend on the sky (it already has fog, sun and sound channels, atmosphere-plan 1) | A decision, not code |
-| S-4 | Optionally detect a running shader pack on the client (an Iris API call; the method name `IrisApi#isShaderPackInUse` is **not verified**: my fetch of that file path returned 404) and add a one-line note to the Monitor or log. Needs a soft dependency, so no compile-time link | 0.5 day |
+| S-4 | Optionally detect a running shader pack on the client (an Iris API call; **verified 2026-11-29**: `net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()`, see section 9 below; the earlier 404 was a wrong path) and add a one-line note to the Monitor or log. Needs a soft dependency, so no compile-time link | 0.5 day |
 | S-5 | Write a dimension map for our own fork of a pack | **Not recommended**: needs a modified pack, so licence terms apply (Complementary's modification clauses not read; Photon and the ARR packs forbid it) |
 
 The artist's colour-step checks (OKLab) were done against vanilla rendering. Under a shader they no longer hold. That is the real cost of making shaders the default: the pressure-to-sky readout becomes pack-dependent.
@@ -143,3 +143,16 @@ Rule from the owner: **if a mod clearly does it better and can be tied to our In
 ## Revisit if
 
 Iris or Sodium drops 1.21.1 fixes; Complementary changes licence terms; a mod appears that reads a data-driven atmosphere value (then re-check sound and sky rows).
+
+
+## 9. Update 2026-11-29: owner's T-1 result and the pressure overlay
+
+**T-1 result (owner, own PC):** Iris + Sodium + a shader pack: "shaders look really good", and "all the pressures look the same". The pack replaces the sky and fog, as section 4 predicted (pack and versions, frame rate and OS were not recorded). So the sky-pressure cue is **lost under a shader**.
+
+**Response (owner accepted, built the same day):** a client-side screen overlay, ARCHITECTURE.md 2.33. A faint tint (sky-gradient middle colour, alpha 0.06 to 0.14, INVENTED) and an edge haze (from the fog keyframes) drawn as a GUI layer after the world render. Default `auto` = only when a shader pack is detected; `/mars_overlay auto|on|off`.
+
+**Detection, verified from source** (Iris branch 1.21.1, raw GitHub): the interface `net.irisshaders.iris.api.v0.IrisApi` is at `common/src/api/java/net/irisshaders/iris/api/v0/IrisApi.java`; it has `static IrisApi getInstance()` and `boolean isShaderPackInUse()` ("returns false if no pack is enabled or a pack failed to compile"). The implementation `apiimpl/IrisApiV0Impl.java` reads the pipeline manager. We call it by reflection: no compile-time dependency, no new dependency. Absent Iris: false.
+
+**Why a GUI layer lands on top of the shader image (verified from source):** `MixinLevelRenderer.iris$endLevelRender` runs inside `renderLevel` and calls `pipeline.finalizeLevelRendering()` (composite and final pass, `IrisRenderingPipeline` line 1085 to 1089); GUI layers are drawn after `renderLevel` returns.
+
+**Not verified:** how the overlay looks over a real shader pack (Iris cannot be installed in our build environment); whether a pack's own post effects (bloom, colour grading) fight it; Sodium 0.8.x with the layer; the strengths, which are invented and need the owner's eye. S-4 is done; S-2 (a preset file) is still open.

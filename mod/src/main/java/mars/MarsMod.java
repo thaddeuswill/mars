@@ -59,6 +59,8 @@ public final class MarsMod {
     // Client-only sky and fog (slice 6). The class is only touched on a client.
     if (FMLEnvironment.dist.isClient()) {
       mars.client.sky.SkyClient.init(modBus);
+      container.registerConfig(ModConfig.Type.CLIENT, mars.client.overlay.ShaderOverlayConfig.SPEC);
+      mars.client.overlay.ShaderOverlayClient.init(modBus);
       mars.client.LandingClient.init(modBus);
       mars.client.SuitAirClient.init(modBus);
       mars.client.atmosphere.DustClient.init();

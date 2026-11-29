@@ -102,7 +102,7 @@ From a copy of this repository, run `python3 tools/install-recommended-mods.py -
 > **Shortcut:** instead of the manual steps below, run `python3 tools/install-recommended-mods.py` (see [mods-recommended/README.md](mods-recommended/README.md)). It downloads the pinned navigation mods, Sodium, Iris, EMI and Complementary Reimagined, checks their hashes, and puts them in the right folders. The third-party files themselves are not stored in this repository.
 
 
-These are **optional**. The game plays without them. We have **not yet checked how the Mars sky and fog look under shaders**, and shaders may change or hide the sky that shows rising air pressure. You are the first tester. All are free from Modrinth.
+These are **optional**. The game plays without them. Shaders look good on Mars, but a shader pack replaces the sky and fog, so **the sky stops showing the air pressure** (the owner saw the same sky at every pressure under a shader). To keep that cue, the game adds a **pressure overlay**: a faint tint and edge haze in the colour the sky would have, drawn on top of the shader. It switches on by itself when it sees a shader pack running (Iris), only on Mars, and never over a menu. All are free from Modrinth.
 
 Install the mods into the same `mods` folder. Download the **NeoForge 1.21.1** version of each:
 
@@ -119,6 +119,8 @@ Use a **matching pair** of Iris and Sodium:
 Shader pack (goes in a different folder, **not** `mods`):
 - **Complementary Shaders – Reimagined:** <https://modrinth.com/shader/complementary-reimagined>
 - Put the `.zip` in the `shaderpacks` folder inside your Minecraft folder (Windows: `%APPDATA%\.minecraft\shaderpacks`; macOS: `~/Library/Application Support/minecraft/shaderpacks`; Linux: `~/.minecraft/shaderpacks`). In the game: **Options → Video Settings → Shader Packs**, pick it.
+
+**The overlay option.** In the game type `/mars_overlay auto` (default: only with a shader pack), `/mars_overlay on` (always, also without shaders) or `/mars_overlay off` (never). `/mars_overlay` alone shows the current choice. The choice is saved in `config/mars-client.toml` (`shaderOverlay`). If the tint is too strong or too weak for you, or does not appear with your shader pack, tell us the pack name, the Iris version and what you saw. How it looks on top of a real shader pack has **not** been checked by us yet.
 
 Please tell us what the Mars sky, fog and storms look like with and without the shader at low air pressure (about 0.6 kPa) and later at 5 and 30 kPa. Other extras (sound mods and Distant Horizons) are in [docs/tech/optional-mods-and-shaders.md](docs/tech/optional-mods-and-shaders.md). Some of them cannot be bundled into a published pack because of their licenses; installing them on your own computer is fine.
 

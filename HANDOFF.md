@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0p. STATUS 2026-11-29 (Technical Lead): shader pressure overlay built
+
+Client-only overlay so the pressure cue survives a shader pack (owner test: "all the pressures look the same"). `mars.visual.ShaderOverlay` (pure maths), `mars.client.overlay.*` (Iris detection by reflection, no new dependency; client config `shaderOverlay` auto/on/off; GUI layer; `/mars_overlay auto|on|off`). ARCHITECTURE 2.33; INSTALL 6b; `docs/tech/optional-mods-and-shaders.md` section 9; report `docs/team/reports/2026-11-29-technical-lead-shader-overlay.md`; screenshots `tools/screenshots/out/shader-overlay-20261129/` (script `shader_overlay.shots`, option on, no shader pack). **Unverified: how it looks over a real shader pack.** The dome code was not touched. No jar was released.
+
 ## 0o. MERGED LINE 2026-11-29 (Technical Lead): the Codex and Technical Lead lines in one (read this first)
 
 **What it is:** `merge/awesome-into-elegant` (local scratch branch, not pushed; the coordinator publishes to `claude/awesome-sagan-tb7mon` after verifying) = the Technical Lead line `claude/elegant-brown-anu1ci` (audit fixes D-1 to D-8, suit air, Field locker, pod-cluster design docs) merged with the Codex line `claude/awesome-sagan-tb7mon` (Cairn campaign: sample return, core survey, field water, mission explainer, cargo lander, station livery). Both lines had built a first sample return. **The Codex sample return is kept; the Technical Lead survey job (quest state machine, `mars:sample`, second bench, Site A, result card, scoop and tube items) was removed.** Kept from the Technical Lead line: all audit fixes (Rock Hammer without its sampling use, Assembly Bench, caches once per planet, one journal surface, "Dome air"/"Dome water", dead pace options removed, migration check), suit air with its HUD, and the Field locker (it now only fills the suit air; the scoop and drill come from Hana's Sample Bench).

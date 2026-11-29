@@ -1,0 +1,59 @@
+# Shader pressure overlay (no shader pack here; the option is set to on/off by hand). Per pressure: overlay off, then on, same view. 1280x720.
+# The client uses a 2 s smoothing constant in this run (build.gradle, dev only).
+wait 100
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 4500
+cmd /mars go
+wait 170
+closescreen
+cmd /mars landing skip
+cmd /gamemode creative
+# Dome placed at -3, 80, -4. A sand pad 40 blocks above it gives a clear sky and a distant horizon.
+cmd /fill -12 119 -12 12 119 12 minecraft:red_sand
+cmd /fill -12 120 -12 12 128 12 minecraft:air
+wait 10
+hud off
+cmd /mars_overlay off
+wait 20
+view 0 121 0 0 0
+wait 80
+shot ov_a_p0.6_off
+cmd /mars_overlay on
+wait 10
+shot ov_a_p0.6_on
+cmd /mars_overlay off
+cmd /mars index set pressure 5
+wait 200
+shot ov_b_p5_off
+cmd /mars_overlay on
+wait 10
+shot ov_b_p5_on
+cmd /mars_overlay off
+cmd /mars index set pressure 30
+wait 200
+shot ov_c_p30_off
+cmd /mars_overlay on
+wait 10
+shot ov_c_p30_on
+cmd /mars_overlay off
+cmd /mars index set pressure 75
+wait 200
+shot ov_d_p75_off
+cmd /mars_overlay on
+wait 10
+shot ov_d_p75_on
+cmd /mars_overlay off
+cmd /mars index set pressure 30
+wait 200
+cmd /mars storm schedule 0.01 2
+wait 2000
+shot ov_e_storm_off
+cmd /mars_overlay on
+wait 10
+shot ov_e_storm_on
+cmd /mars_overlay auto
+wait 10
+shot ov_f_auto_no_pack
+quit

@@ -126,6 +126,18 @@ public final class SkyClient {
     return state != null && level.effects() instanceof MarsSkyEffects;
   }
 
+  /**
+   * The shader overlay for the current shown look, or null before a value arrived. {@code
+   * timeOfDay} is the level's time of day fraction.
+   */
+  public static mars.visual.ShaderOverlay.Params overlayParams(float timeOfDay) {
+    if (state == null || !state.hasValue()) {
+      return null;
+    }
+    return mars.visual.ShaderOverlay.compute(
+        state.look(), state.shownKpa(), state.stormShown(), SkyKeyframes.daylight(timeOfDay));
+  }
+
   static SkyKeyframes keyframes() {
     return keyframes;
   }
