@@ -1,0 +1,38 @@
+# Sample return S2: Field locker kit, kit in the inventory, suit air bar with the warnings (mars:planet_1), 1280x720.
+# Dome corner (-3, 80, -4) on the terrain world; the Field locker is at (5, 81, 6) in the Suit Room, west end.
+wait 100
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /mars go
+wait 160
+closescreen
+cmd /gamemode survival
+cmd /mars landing skip
+wait 80
+view 8.5 82.6 5.5 90 15
+wait 20
+shot survey_0_suit_room_locker
+use 5 81 6
+wait 40
+hud on
+shot survey_1_locker_chat_note_and_kit
+inventory
+wait 20
+shot survey_2_kit_in_inventory
+closescreen
+cmd /mars quest air set 100
+cmd /effect give @s minecraft:slow_falling 120 0 true
+view 8.5 100 71.5 180 20
+wait 100
+hud on
+shot survey_3_suit_air_turn_back_soon
+cmd /mars quest air set 40
+wait 100
+hud on
+shot survey_4_suit_air_turn_back_now
+cmd /mars quest air set 300
+wait 40
+hud on
+shot survey_5_suit_air_plain_bar
+quit

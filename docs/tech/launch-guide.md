@@ -120,6 +120,22 @@ These commands require operator rights and work in a Mars dimension.
 | `/mars storm schedule <sols> [length]` | Schedule a storm for a test. The warning goes out immediately. During the storm, solar supply falls by 60% multiplied by the storm cap and the Monitor shows the sunlight loss. |
 | `/mars storm end` | Start clearing an active storm. |
 
+### Survey job commands (sample-return S1 and S2)
+
+The first survey job starts when any player has finished or skipped the Landing. The Field locker is in the Suit Room (west end). Right-click it: it fills your suit air, plays Hana's recorded note the first time (sneak-click plays it again) and gives you a scoop and four sample tubes. Reading a wall oxygen tank also refills your suit. The suit holds 6 minutes outside (10 after Dome stable); the HUD bar warns before you run out, and at 0 you are called back to the airlock with nothing lost. Taking samples, the bench and the drill are not built yet (S3 and S4).
+
+| Command | Use |
+|---|---|
+| `/mars quest status` | Any player: the eight steps (P pending, D done, A auto, S skipped), the active step, the core attempt, whether ice is confirmed. |
+| `/mars quest kit` | Any player: give the kit, or only the items you lost (one free re-issue per player per sol; operators are never made to wait). |
+| `/mars quest skip_step` | Any player: skip the active step. Skipping step 1 or 2 still gives the kit. Logged on the server without any player name. |
+| `/mars quest air` | Any player: show your suit air in seconds. |
+| `/mars quest set <1-8>`, `/mars quest reset` | Operator (level 2): put the job at a step (earlier open steps read skipped), or forget the job. Logged. |
+| `/mars quest event <kind> [material]` | Operator: post a quest event by hand (kinds: landing_done, note_read, kit_held, at_site_a, sampled, analysed, at_site_b, cored; materials: regolith_beside_basalt, loose_regolith, basalt_chip, duricrust_chip, ice_core, dry_core). For testing the state machine before S3 and S4 exist. |
+| `/mars quest air set <seconds>` | Operator: set your suit air (for testing the warnings). |
+
+Network protocol is now 5 (the suit air bar); clients and servers must both run this build.
+
 ### Landing and journal book commands
 
 | Command | Use |
