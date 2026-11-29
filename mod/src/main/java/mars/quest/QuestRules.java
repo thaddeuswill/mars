@@ -88,6 +88,14 @@ public final class QuestRules {
   }
 
   /**
+   * True when the bench may read a survey sample: the scoop step is complete (done, auto or
+   * skipped). Before that the bench takes nothing and says so (build spec 9, "fails if skipped").
+   */
+  public static boolean benchOpen(QuestState s) {
+    return s.status(QuestStep.SCOOP).complete();
+  }
+
+  /**
    * Which core a drill gives: ice when the column scan found ice, or when the ice patch has been
    * flagged and the core is taken at the flag (the guided attempt always finds ice). Else dry.
    */

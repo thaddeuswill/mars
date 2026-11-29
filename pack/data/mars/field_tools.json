@@ -11,7 +11,7 @@
     "uses": 60,
     "stack": 1,
     "real": "Apollo hand scoop, NTRS 20110007961 (VERIFIED in docs/science/field-tools.md)",
-    "use": "fills a sample tube from loose soil; sampling arrives in slice S3"
+    "use": "right-click loose soil with an empty sample tube in the pack: the tube becomes a survey sample (mars:sample) and the scoop wears one use (slice S3)"
   },
   "sample_tube": {
     "stack": 16,
@@ -21,6 +21,6 @@
     "tubes": 4,
     "scoop": 1,
     "hammer": "only if the player has none (the Lander stock already has one)",
-    "issued": "at step 1 of the survey job, once per player per planet; lost items re-issued free (one re-issue per sol per player)"
+    "issued": "at step 1 of the survey job, once per player per planet; lost items re-issued free (one re-issue per player every reissue_cooldown_seconds, 120 s in quests/first_sample.json)"
   }
 }

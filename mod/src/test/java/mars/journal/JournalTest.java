@@ -45,10 +45,10 @@ class JournalTest {
   }
 
   @Test
-  void theEightPhaseOneEntriesShipWithUniqueIds() throws Exception {
+  void theNineShippedEntriesHaveUniqueIds() throws Exception {
     Journal j = shipped();
-    assertEquals(8, j.entries().size());
-    assertEquals(8, j.entries().stream().map(JournalEntry::id).distinct().count());
+    assertEquals(9, j.entries().size());
+    assertEquals(9, j.entries().stream().map(JournalEntry::id).distinct().count());
     assertNotNull(j.get("briefing.shift1"));
     assertNotNull(j.get("journal.dome.stable"));
   }

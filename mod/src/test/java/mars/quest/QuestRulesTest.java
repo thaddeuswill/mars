@@ -266,6 +266,40 @@ class QuestRulesTest {
   }
 
   @Test
+  void theBenchOpensWhenTheScoopStepIsCompleteAndNotBefore() {
+    QuestState s = new QuestState();
+    assertFalse(QuestRules.benchOpen(s));
+    post(s, Kind.LANDING_DONE);
+    post(s, Kind.NOTE_READ);
+    assertFalse(QuestRules.benchOpen(s), "the note alone does not open the bench");
+    post(s, Kind.SAMPLED, "loose_regolith");
+    assertFalse(QuestRules.benchOpen(s), "a comparison sample is not the quest sample");
+    post(s, Kind.SAMPLED, "regolith_beside_basalt");
+    assertTrue(QuestRules.benchOpen(s));
+    // The kit and the walk to Site A come in any order (spec 1.1), so they never block the bench.
+    assertEquals(StepStatus.PENDING, s.status(QuestStep.KIT));
+    // A sample taken before the note is read is ignored: the job never reaches the bench.
+    QuestState early = new QuestState();
+    post(early, Kind.LANDING_DONE);
+    post(early, Kind.SAMPLED, "regolith_beside_basalt");
+    assertFalse(QuestRules.benchOpen(early));
+    post(early, Kind.ANALYSED, "regolith_beside_basalt");
+    assertEquals(StepStatus.PENDING, early.status(QuestStep.BENCH_A));
+  }
+
+  @Test
+  void aSecondSurfaceSampleAtTheBenchIsKeptAsAResultOnly() {
+    QuestState s = upTo(QuestStep.SCOOP);
+    post(s, Kind.ANALYSED, "regolith_beside_basalt");
+    assertEquals(StepStatus.DONE, s.status(QuestStep.BENCH_A));
+    int results = s.results().size();
+    post(s, Kind.ANALYSED, "basalt_chip");
+    assertEquals(results + 1, s.results().size());
+    assertEquals(StepStatus.DONE, s.status(QuestStep.BENCH_A));
+    assertEquals(QuestStep.SITE_B, s.active(), "the job moves on to the cold bank");
+  }
+
+  @Test
   void neverThrowsOnNullOrUnknown() {
     QuestState s = new QuestState();
     assertTrue(QuestRules.apply(s, null, def).isEmpty());

@@ -11,8 +11,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * The field kit: one sampling scoop and four sample tubes per player (data {@code
  * field_tools.json}, "kit"). It never includes a rock hammer: the Lander stock already has one and
  * the hammer can be crafted. Nothing is ever refused outright: a lost item is re-issued free, at
- * most once per cooldown (one sol) per player; the operator and skip commands give the kit at any
- * time. Items that do not fit are dropped at the player's feet.
+ * most once per cooldown (120 s, data) per player; the operator and skip commands give the kit at
+ * any time. Items that do not fit are dropped at the player's feet.
  */
 public final class FieldKit {
   private FieldKit() {}
@@ -98,7 +98,7 @@ public final class FieldKit {
               mars.story.landing.LandingService.bell(
                   Component.translatable("quest.bell.kit_complete")));
       case WAIT -> {
-        long left = Math.max(1, (cooldown - (now - rec.lastReissueTick)) / 20 / 60 + 1);
+        long left = Math.max(1, (cooldown - (now - rec.lastReissueTick) + 19) / 20);
         p.sendSystemMessage(
             mars.story.landing.LandingService.bell(
                 Component.translatable("quest.bell.kit_wait", left)));

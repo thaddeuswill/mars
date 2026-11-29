@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "basalt_radius": 6,
+  "max_carried": 8,
+  "rules": [
+    { "tool": "scoop", "target": "loose", "near": "basalt", "material": "regolith_beside_basalt" },
+    { "tool": "scoop", "target": "loose", "material": "loose_regolith" },
+    { "tool": "scoop", "target": "duricrust", "hint": "quest.bell.hint.scoop_hard" },
+    { "tool": "scoop", "target": "ice", "hint": "quest.bell.hint.scoop_ice" },
+    { "tool": "hammer", "target": "basalt", "open_face": true, "material": "basalt_chip" },
+    { "tool": "hammer", "target": "duricrust", "material": "duricrust_chip" }
+  ],
+  "about": "Which block gives which survey sample (docs/design/sample-return-build-spec.md 3.2). 'target' and 'near' are block categories; each is the block tag mars:sample_<category> (data/mars/tags/block). The first rule that matches wins, so the soil beside basalt comes before plain loose soil. A rule with 'hint' gives no sample and says why. basalt_radius 6 (how close a basalt block must be, in blocks) and max_carried 8 (survey samples in one pack before the bench must be used) are INVENTED. Real basis: Apollo crews scooped loose soil and documented each sample with a label and a catalogue entry (NTRS 20110007961 and 20240009312, VERIFIED in docs/science/field-tools.md); that soil beside basalt counts as its own sample type is a game rule; the Phoenix scoop could not cut ice-cemented ground (NTRS 20240006097, VERIFIED). The Java glue reads the same ids; a unit test checks every material and tag exists."
+}

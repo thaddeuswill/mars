@@ -73,6 +73,7 @@ public final class StarterDome {
           groupSize);
     }
     ensureFieldLocker(level, d.origin());
+    ensureSampleBench(level, d.origin());
     return spawnPos(d.origin());
   }
 
@@ -85,6 +86,15 @@ public final class StarterDome {
     if (level.getBlockState(pos).isAir()) {
       level.setBlock(
           pos, facing(MarsMachines.FIELD_LOCKER.get(), Direction.EAST), Block.UPDATE_CLIENTS);
+    }
+  }
+
+  /** The same for Hana's bench in the Greenhouse annex (a dome placed before slice S3). */
+  public static void ensureSampleBench(ServerLevel level, BlockPos origin) {
+    BlockPos pos = origin.offset(DomeTemplate.SAMPLE_BENCH_X, 1, DomeTemplate.SAMPLE_BENCH_Z);
+    if (level.getBlockState(pos).isAir()) {
+      level.setBlock(
+          pos, MarsMachines.SAMPLE_BENCH.get().defaultBlockState(), Block.UPDATE_CLIENTS);
     }
   }
 
@@ -229,6 +239,7 @@ public final class StarterDome {
               .setValue(net.minecraft.world.level.block.LecternBlock.FACING, f);
       case BENCH -> Blocks.CRAFTING_TABLE.defaultBlockState();
       case FIELD_LOCKER -> facing(MarsMachines.FIELD_LOCKER.get(), f);
+      case SAMPLE_BENCH -> MarsMachines.SAMPLE_BENCH.get().defaultBlockState();
       case CRATE, LOCKER ->
           mars.habitat.HabitatBlocks.STOWAGE_CRATE
               .get()

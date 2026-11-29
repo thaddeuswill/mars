@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mars:basaltic_sand",
+    "mars:spherule_sand",
+    "mars:ripple_sand",
+    "mars:washed_regolith",
+    "minecraft:red_sand",
+    "minecraft:sand"
+  ]
+}

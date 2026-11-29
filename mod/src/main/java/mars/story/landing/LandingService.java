@@ -52,7 +52,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * authority; the client draws what it is sent.
  *
  * <p>Cost: the hooks do one record lookup each. The once-a-second pass per player on a planet reads
- * a few blocks and one flood fill of Hab B (108 cells) only while step 5 is open.
+ * a few blocks and one flood fill of Hab B (107 cells: 108 less Hana's sample bench) only while
+ * step 5 is open.
  */
 public final class LandingService {
   private LandingService() {}
@@ -464,7 +465,7 @@ public final class LandingService {
   }
 
   /** Every player on the planet gets planet-scope entries; others are caught up on join. */
-  static void firePlanet(ServerLevel level, String token) {
+  public static void firePlanet(ServerLevel level, String token) {
     if (!ready()) {
       return;
     }
@@ -484,7 +485,10 @@ public final class LandingService {
         boolean happened =
             t.startsWith("gate:")
                 ? sim.gates().isLatched(t.substring(5))
-                : t.startsWith("placed:") && sim.machineCount(t.substring(7)) > 0;
+                : t.startsWith("sample:")
+                    ? mars.story.quest.SurveyData.get(level).quest().results().stream()
+                        .anyMatch(res -> res.material().equals(t.substring(7)))
+                    : t.startsWith("placed:") && sim.machineCount(t.substring(7)) > 0;
         if (happened) {
           fire(p, r, t);
         }

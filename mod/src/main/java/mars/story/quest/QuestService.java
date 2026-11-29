@@ -125,6 +125,17 @@ public final class QuestService {
         && FieldKit.holdsKit(p)) {
       apply(level, QuestEvent.of(QuestEvent.Kind.KIT_HELD));
     }
+    // Site A is built the first time the job needs it, then the walk there is noticed.
+    if (q.status(QuestStep.ASK).complete()) {
+      SiteAService.ensure(level);
+      if (q.status(QuestStep.SITE_A) == mars.quest.StepStatus.PENDING) {
+        var site = def.site("site_a");
+        var c = SampleService.siteWorld(level, site);
+        if (Math.hypot(p.getX() - (c.getX() + 0.5), p.getZ() - (c.getZ() + 0.5)) <= site.radius()) {
+          apply(level, QuestEvent.of(QuestEvent.Kind.AT_SITE_A));
+        }
+      }
+    }
     SuitAirService.second(p);
   }
 
@@ -156,6 +167,9 @@ public final class QuestService {
               .withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
     }
     FieldKit.issue(p, false);
+    if (first || replayNote) {
+      SampleService.tellSiteA(p);
+    }
     if (q.status(QuestStep.ASK).complete()
         && !q.status(QuestStep.KIT).complete()
         && FieldKit.holdsKit(p)) {

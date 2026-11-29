@@ -7,7 +7,7 @@
   "quest_material": "regolith_beside_basalt",
   "max_attempts": 3,
   "guided_after_dry": 2,
-  "reissue_cooldown_seconds": 1200,
+  "reissue_cooldown_seconds": 120,
   "steps": [
     { "id": "ask", "key": "quest.step.1" },
     { "id": "kit", "key": "quest.step.2" },
@@ -23,5 +23,5 @@
     { "id": "site_b1", "dx": 140, "dz": 250, "radius": 40 },
     { "id": "site_b2", "dx": -190, "dz": 60, "radius": 40 }
   ],
-  "about": "The first survey job (docs/design/sample-return-build-spec.md section 1). Hana is a recorded voice, not a person who is present. Site offsets are blocks from the starting dome's floor corner (the StarterDome origin) and are INVENTED: Site A is about 117 blocks from the home airlock, B1 about 270, B2 about 205. They are not built until slices S3 and S4; the job is run by the state machine and the operator commands until then. request_delay_seconds 30 (how long after the Landing the note is announced), the 8 steps, max_attempts 3, guided_after_dry 2 (the ice patch is flagged after two dry cores) and reissue_cooldown_seconds 1200 (one sol; one free re-issue per player per sol) are INVENTED. requires_greenhouse_repair stays false until a greenhouse repair state exists (spec C-3). Samples are evidence: nothing in this job changes a Planetary Index value."
+  "about": "The first survey job (docs/design/sample-return-build-spec.md section 1). Hana is a recorded voice, not a person who is present. Site offsets are blocks from the starting dome's floor corner (the StarterDome origin) and are INVENTED: Site A is about 117 blocks from the home airlock, B1 about 270, B2 about 205. Site A is built by slice S3 (mars.story.quest.SiteAService, shape in mars.sample.SiteALayout); Sites B1 and B2 wait for slice S4. request_delay_seconds 30 (how long after the Landing the note is announced), the 8 steps, max_attempts 3, guided_after_dry 2 (the ice patch is flagged after two dry cores) and reissue_cooldown_seconds 120 (two minutes between free re-issues for one player; the spec said one sol and the coordinator shortened it so a lost scoop is never a long wait) are INVENTED. requires_greenhouse_repair stays false until a greenhouse repair state exists (spec C-3). Samples are evidence: nothing in this job changes a Planetary Index value."
 }

@@ -170,9 +170,9 @@ public final class StarterDomeGameTests {
           ok &=
               SelfTest.check(
                   "dome.template_patch_seals_habb",
-                  "after the plate is replaced Hab B reads SEALED (108 air blocks, 6 x 6 x 3)",
+                  "after the plate is replaced Hab B reads SEALED (107 air blocks: 6 x 6 x 3 less Hana's bench)",
                   "status=" + patched.status() + " volume=" + patched.volume(),
-                  patched.status() == SealCheck.Status.SEALED && patched.volume() == 108);
+                  patched.status() == SealCheck.Status.SEALED && patched.volume() == 107);
           // A door opened by the player joins two rooms; the planet tick reports the change.
           BlockPos door = origin.offset(7, 1, 4);
           var open = level.getBlockState(door).setValue(DoorBlock.OPEN, true);

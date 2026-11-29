@@ -5,7 +5,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** The small payloads of the survey job's UI. Network protocol 5 added the suit air bar. */
+/**
+ * The small payloads of the survey job's UI. Network protocol 5 added the suit air bar; protocol 6
+ * the bench's result card.
+ */
 public final class QuestPayloads {
   private QuestPayloads() {}
 
@@ -44,6 +47,38 @@ public final class QuestPayloads {
 
     public static SuitAir hidden() {
       return new SuitAir(false, 0, 0, 0, 0, 0);
+    }
+  }
+
+  /**
+   * Server to client: show the bench's result card. All words come from the language file by the
+   * material id; the direction word and distance fill the "next" line. {@code again} is true when
+   * the card is the last result shown a second time.
+   */
+  public record ResultCard(String material, int sol, String dir, int dist, boolean again)
+      implements CustomPacketPayload {
+    public static final Type<ResultCard> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath("mars", "result_card"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ResultCard> CODEC =
+        StreamCodec.of(
+            (buf, p) -> {
+              buf.writeUtf(p.material(), 64);
+              buf.writeVarInt(p.sol());
+              buf.writeUtf(p.dir(), 16);
+              buf.writeVarInt(p.dist());
+              buf.writeBoolean(p.again());
+            },
+            buf ->
+                new ResultCard(
+                    buf.readUtf(64),
+                    buf.readVarInt(),
+                    buf.readUtf(16),
+                    buf.readVarInt(),
+                    buf.readBoolean()));
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+      return TYPE;
     }
   }
 }

@@ -58,6 +58,26 @@ public class RockHammerItem extends PickaxeItem {
     super(TIER, new Item.Properties().attributes(createAttributes(TIER, 1.0f, -2.8f)));
   }
 
+  /**
+   * Right-click bare basalt or crust with an empty sample tube in the pack: a chip goes in the tube
+   * (build spec 3.2). Breaking the block still drops the block as before; only this use makes a
+   * survey sample.
+   */
+  @Override
+  public net.minecraft.world.InteractionResult useOn(
+      net.minecraft.world.item.context.UseOnContext context) {
+    if (context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer p) {
+      return mars.story.quest.SampleService.useTool(
+          p,
+          context.getLevel(),
+          context.getClickedPos(),
+          context.getItemInHand(),
+          context.getHand(),
+          mars.sample.YieldRules.Tool.HAMMER);
+    }
+    return net.minecraft.world.InteractionResult.PASS;
+  }
+
   @Override
   public void appendHoverText(
       net.minecraft.world.item.ItemStack stack,
@@ -66,6 +86,9 @@ public class RockHammerItem extends PickaxeItem {
       net.minecraft.world.item.TooltipFlag flag) {
     tooltip.add(
         net.minecraft.network.chat.Component.translatable("item.mars.rock_hammer.tooltip")
+            .withStyle(net.minecraft.ChatFormatting.GRAY));
+    tooltip.add(
+        net.minecraft.network.chat.Component.translatable("item.mars.rock_hammer.sample")
             .withStyle(net.minecraft.ChatFormatting.GRAY));
   }
 }

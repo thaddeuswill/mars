@@ -21,7 +21,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  * per-player map is keyed by UUID like the Landing's; the learning log never sees it. Read and
  * written on the server thread only. Cost: one map lookup per use; a few hundred bytes per player.
  *
- * <p>Schema 1.
+ * <p>Schema 1. Slice S3 added three optional fields (siteAPlaced, a player's keeper number); an
+ * older save reads them as false and 0, so no migration is needed.
  */
 public final class SurveyData extends SavedData {
   static final String NAME = "mars_survey";
@@ -39,10 +40,14 @@ public final class SurveyData extends SavedData {
 
     /** Created on first use with the tier size; null until then. */
     public SuitAir suit;
+
+    /** The Keeper number on this planet (1, 2, 3 ...), or 0 until first needed. */
+    public int keeper;
   }
 
   private final QuestState quest = new QuestState();
   private long landingDoneTick = -1;
+  private boolean siteAPlaced;
   private final Map<UUID, PlayerRec> players = new LinkedHashMap<>();
 
   public static SurveyData get(ServerLevel level) {
@@ -71,6 +76,33 @@ public final class SurveyData extends SavedData {
     return players.computeIfAbsent(id, k -> new PlayerRec());
   }
 
+  /**
+   * The player's Keeper number on this planet: 1, 2, 3 in the order players first needed one. It is
+   * the only player mark on a survey sample and in the learning events; it says nothing about who
+   * the player is. Saved with the player's record.
+   */
+  public int keeperNumber(UUID id) {
+    PlayerRec r = rec(id);
+    if (r.keeper == 0) {
+      int max = 0;
+      for (PlayerRec o : players.values()) {
+        max = Math.max(max, o.keeper);
+      }
+      r.keeper = max + 1;
+    }
+    return r.keeper;
+  }
+
+  /** True once Site A has been built in the world (once per planet). */
+  public boolean siteAPlaced() {
+    return siteAPlaced;
+  }
+
+  public void setSiteAPlaced(boolean placed) {
+    siteAPlaced = placed;
+    setDirty();
+  }
+
   public int playerCount() {
     return players.size();
   }
@@ -85,6 +117,7 @@ public final class SurveyData extends SavedData {
   public void clearForTest() {
     quest.restore(new QuestState().toSaved());
     landingDoneTick = -1;
+    siteAPlaced = false;
     players.clear();
     setDirty();
   }
@@ -118,6 +151,7 @@ public final class SurveyData extends SavedData {
             q.getBoolean("iceConfirmed"),
             results));
     d.landingDoneTick = tag.contains("landingDoneTick") ? tag.getLong("landingDoneTick") : -1;
+    d.siteAPlaced = tag.getBoolean("siteAPlaced");
     CompoundTag all = tag.getCompound("players");
     for (String key : all.getAllKeys()) {
       UUID id;
@@ -131,6 +165,7 @@ public final class SurveyData extends SavedData {
       r.kitIssued = t.getBoolean("kitIssued");
       r.reissues = t.getInt("reissues");
       r.lastReissueTick = t.contains("lastReissue") ? t.getLong("lastReissue") : -1;
+      r.keeper = Math.max(0, t.getInt("keeper"));
       if (t.contains("airCapacity")) {
         r.suit =
             SuitAir.fromSaved(
@@ -172,6 +207,7 @@ public final class SurveyData extends SavedData {
     q.put("results", results);
     tag.put("quest", q);
     tag.putLong("landingDoneTick", landingDoneTick);
+    tag.putBoolean("siteAPlaced", siteAPlaced);
     CompoundTag all = new CompoundTag();
     players.forEach(
         (id, r) -> {
@@ -179,6 +215,7 @@ public final class SurveyData extends SavedData {
           t.putBoolean("kitIssued", r.kitIssued);
           t.putInt("reissues", r.reissues);
           t.putLong("lastReissue", r.lastReissueTick);
+          t.putInt("keeper", r.keeper);
           if (r.suit != null) {
             t.putDouble("airCapacity", r.suit.capacity());
             t.putDouble("airLeft", r.suit.secondsLeft());
