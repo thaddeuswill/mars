@@ -9,7 +9,7 @@ This page tells you what to download and where to put it. No programming needed.
 1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
 2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
 3. Install **NeoForge 21.1.267** with **Install client** (section 3).
-4. Download [`downloads/mars-terraforming-0.4.11-stage3-merge.jar`](downloads/mars-terraforming-0.4.11-stage3-merge.jar) and put it in your `mods` folder (sections 4 and 5).
+4. Download [`downloads/mars-terraforming-0.4.12-stage3-overlay.jar`](downloads/mars-terraforming-0.4.12-stage3-overlay.jar) and put it in your `mods` folder (sections 4 and 5).
 5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
 6. For block names, a minimap, and waypoints, add Jade and Xaero’s maps (section 6a).
 
@@ -43,9 +43,9 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The mod is one file: **`mars-terraforming-0.4.11-stage3-merge.jar`** (the version number changes as we build; any name ending in `.jar` works).
+The mod is one file: **`mars-terraforming-0.4.12-stage3-overlay.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-- **Easiest:** open [`downloads/mars-terraforming-0.4.11-stage3-merge.jar`](downloads/mars-terraforming-0.4.11-stage3-merge.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.12-stage3-overlay.jar`](downloads/mars-terraforming-0.4.12-stage3-overlay.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
 Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
