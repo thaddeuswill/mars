@@ -54,7 +54,7 @@ On Mars the **Regolith Outgasser is locked** for survival players until the goal
 3. Life support starts at the end of the Landing (sol 1.2). Standard, one player: Dome stable arrives about sol 9.2 (about 3.1 h at 20 min a sol), if you keep the dome sealed and powered. `/mars index advance 3` skips time for a test.
 4. Hab B (south-west annex) leaks on purpose through a **Cracked Hull Plate** in its west wall: break it and put a Hull Plate in. Hab B holds nothing required, so the leak costs no air.
 5. Break a wall plate in Ops (or any room with a tank, maker, reclaimer, battery or Monitor) and the air drains 10 units a sol faster. With empty tanks a survival player is slowed and after 2 minutes **blacks out** and wakes in the shelter, nothing lost (game rule).
-6. Config (server config file): `group.size` (1 to 5) and `pace.classroom`. Recipes: Hull Plate, Oxygen Tank and Hull Door can be crafted with iron, copper and glass stand-ins; the six machines cannot yet (they cost 10 to 24 items, the grid holds 9; see the slice 2 report). Lost machines come from the creative tab or `/give`.
+6. Pace and group size are one switch, `/mars pace` (see the commands table); the old `group.size` and `pace.classroom` config options were removed because nothing read them (audit D-8). The server config file `mars-server.toml` now has one option, `creativeGateBypass`. Crafting: Hull Plate, Oxygen Tank, Hull Door, Seal Kit, Panel Brush, Rock Hammer and Assembly Bench are crafting-table recipes. Every machine and the other hull parts are built at the **Assembly Bench** (right-click it, click the part; it takes the counted stacks from your inventory; costs are in `pack/data/mars/recipe_costs.json`). The starter chest holds one rock hammer and one bench. The hammer mines the six stone-tool ore blocks; magnetic ore waits for a later drill.
 7. Worlds saved before 0.3.1 keep the old stand-in for Dome stable (no air or water, no Air row) and are **not** given a starting dome: `/mars go` takes you to the old arrival point as before, so nothing you built is overwritten. To see the new loop, start a new world.
 
 ### Build a sealed room (Stage 3 slice 1)
@@ -101,7 +101,7 @@ Learning commands (journal and guidance; `/mars guidance` and `/mars journal` ne
 | `/mars guidance <level>` | Set your own level in standard play. Expert hides the time-to-goal estimate on the Monitor. |
 | `/mars guidance <level> <player>` | Operator: set another player's level. |
 | **J key** (rebindable in Controls, category Mars) | Open the Keeper's Journal screen: titles on the left (unread ones show a dot and "new"), the text on the right. Esc or J closes. |
-| `/mars journal` | List the journal entries unlocked on this planet ("(new)" marks unread). Entries unlock when their goal is reached (Dome stable gives three). A chat line "New journal entries: N" tells you once. |
+| `/mars journal` | List the journal entries unlocked on this planet ("(new)" marks unread). Entries unlock when their goal is reached (Dome stable gives three). One chat line "New journal entries: N" tells you once; the book's name also shows how many are new. |
 | `/mars journal <n>` | Read entry n in chat. |
 | `/mars debug forecast open\|close [value]` | Operator, debug only: pretend a forecast about a value (default `pressure`) is open for you, which hides the Monitor's time estimate and "Leveling off" for you only. Not a learning event; it is only logged. |
 
@@ -126,7 +126,7 @@ These commands require operator rights and work in a Mars dimension.
 |---|---|
 | `/mars landing status`, `start`, `skip`, `skip_step` | Show your Landing progress, start it, skip all of it, or skip the current step. Any player can use these (by design, `docs/design/landing-spec.md`). |
 | `/mars landing step <n>`, `/mars landing reset` | Operator: jump to a step, or reset your Landing. |
-| `/mars journal give` | Operator: hand you the Keeper's Journal written book (the Landing's step 8 gives it automatically). `/mars journal` and `/mars journal <n>` (no permission needed) list and read the J-screen entries. |
+| `/mars journal give` | Operator: hand you the Keeper's Journal book. The book is a prop: right-click it (or press J, or `/mars journal open`) and the J screen opens. The J screen is the one reading surface and shows both the gate entries and the Landing shift notes. `/mars journal` and `/mars journal <n>` list and read the same entries in chat. All four are under one command root (audit D-5). |
 
 The first storm is scheduled for sol 14 in standard pace and sol 4.5 in classroom pace. It warns one sol ahead and lasts 0.75 sol in standard pace or 0.5 sol in classroom pace. The warning can be deferred if Landing is unfinished or solar power is unavailable. Timing is defined in `pack/data/mars/hazards/dust_storm.json`. A chat line warns players and announces onset and clearing. Dust stays on the panels after the storm and can be removed with the Panel Brush.
 

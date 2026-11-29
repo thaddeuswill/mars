@@ -41,6 +41,35 @@ class LangWordingTest {
   }
 
   @Test
+  void domeRowsAreNamedForTheDomeAndRowLabelsAreShort() throws Exception {
+    JsonObject l = lang();
+    assertEquals("Dome air", l.get("monitor.row.air").getAsString());
+    assertEquals("Dome water", l.get("monitor.row.water").getAsString());
+    for (Map.Entry<String, com.google.gson.JsonElement> e : l.entrySet()) {
+      if (e.getKey().startsWith("monitor.row.")) {
+        assertTrue(e.getValue().getAsString().length() <= 24, e.getKey() + " over 24 characters");
+      }
+    }
+  }
+
+  @Test
+  void theVatScrubberAndMakerTooltipsDoNotNameTheGasesYet() throws Exception {
+    // Forecast F8 asks what happens to O2 and CO2 when a large field is seeded; these tooltips are
+    // readable at any time, so they stay quiet about the gases until the F8 forecast is re-keyed
+    // (audit D-7, CR-F9). The maker keeps its own product word in its name; it never names CO2.
+    JsonObject l = lang();
+    java.util.regex.Pattern gas =
+        java.util.regex.Pattern.compile(
+            "CO2|carbon dioxide|\\bO2\\b|oxygen", java.util.regex.Pattern.CASE_INSENSITIVE);
+    for (String k :
+        new String[] {"block.mars.algae_vat.tooltip", "block.mars.carbon_scrubber.tooltip"}) {
+      assertTrue(!gas.matcher(l.get(k).getAsString()).find(), k + " names a gas (F8 guard)");
+    }
+    String maker = l.get("block.mars.oxygen_maker.tooltip").getAsString();
+    assertTrue(!maker.contains("CO2") && !maker.toLowerCase().contains("carbon dioxide"), maker);
+  }
+
+  @Test
   void oneShotLinesAreAtMostTwentyWords() throws Exception {
     for (String k : new String[] {"grant.starting", "monitor.plot.rescaled"}) {
       String v = lang().get(k).getAsString();
