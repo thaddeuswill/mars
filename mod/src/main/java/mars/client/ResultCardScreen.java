@@ -57,23 +57,27 @@ public final class ResultCardScreen extends Screen {
     int top = (this.height - height) / 2;
     addRenderableWidget(
         Button.builder(Component.translatable("sample.card.close"), b -> onClose())
-            .bounds(width / 2 - 40, top + height - 26, 80, 20)
+            .bounds(width / 2 - 40, top + height - 30, 80, 20)
             .build());
   }
 
   private int layoutHeight() {
     int inner = WIDTH - 20;
-    int h = 12 + 12 + 14; // header, title, spacing
+    int h = 8 + 14 + 16; // top margin, header line, title
     h += lines(bodyText(), inner).size() * 10 + 6;
     h += lines(nextText(), inner).size() * 10 + 6;
     h += lines(Component.translatable("sample.bench.soon"), inner).size() * 10 + 4;
-    h += lines(Component.translatable("sample.card.real"), inner).size() * 10 + 8;
-    return h + 34;
+    h += lines(Component.translatable("sample.card.real"), inner).size() * 10 + 10;
+    return h + 20 + 10; // the Close button and the bottom margin
   }
 
+  /**
+   * The panel is drawn in the background hook, after the blur, so the text stays sharp (drawing it
+   * in render() and then calling super.render() blurs it).
+   */
   @Override
-  public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-    renderTransparentBackground(g);
+  public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    super.renderBackground(g, mouseX, mouseY, partialTick);
     int height = layoutHeight();
     int left = (width - WIDTH) / 2;
     int top = (this.height - height) / 2;
@@ -102,7 +106,7 @@ public final class ResultCardScreen extends Screen {
     }
     y += 6;
     for (FormattedCharSequence l : lines(Component.translatable("sample.bench.soon"), inner)) {
-      g.drawString(font, l, x, y, 0xFF9A948C, false);
+      g.drawString(font, l, x, y, 0xFFB9B2A8, false);
       y += 10;
     }
     y += 4;
@@ -110,7 +114,6 @@ public final class ResultCardScreen extends Screen {
       g.drawString(font, l, x, y, 0xFF8FB8D0, false);
       y += 10;
     }
-    super.render(g, mouseX, mouseY, partialTick);
   }
 
   @Override

@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
  * sets blocks at or one block under the ground surface (never inside the dome and never under what
  * a player built), and only once per planet ({@link SurveyData#siteAPlaced()}).
  *
- * <p>Cost: once per planet, about 170 columns, at most four chunks loaded or generated, a few
- * milliseconds to tens of milliseconds; then nothing.
+ * <p>Cost: once per planet, about 170 columns, a few chunks loaded or generated, a few milliseconds
+ * to tens of milliseconds; then nothing.
  */
 public final class SiteAService {
   private static final Logger LOG = LoggerFactory.getLogger("mars");
@@ -89,7 +89,18 @@ public final class SiteAService {
         }
       }
     }
-    LOG.info("Survey Site A placed at {} in {}", c.toShortString(), level.dimension().location());
+    int cairnGround = c.getY();
+    for (int i = 0; i < cols.size(); i++) {
+      if (cols.get(i).part() == SiteALayout.Part.CAIRN) {
+        cairnGround = tops.get(i);
+      }
+    }
+    LOG.info(
+        "Survey Site A placed at x {} z {} (cairn ground y {}) in {}",
+        c.getX(),
+        c.getZ(),
+        cairnGround,
+        level.dimension().location());
   }
 
   /** Where the marker cairn stands, for a test or a command: x and z of the world. */

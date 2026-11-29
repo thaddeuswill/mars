@@ -1,0 +1,46 @@
+# Sample return S3: Site A, the scoop making a survey sample, the sample tooltip, Hana's bench and its result card (mars:planet_1), 1280x720.
+# Dome corner (-3, 80, -4) on the terrain world (read it from "Starting dome placed at" in the client log). Site A is at x -73, z 96:
+# the cairn at (-73, 91, 94), sand at (-73, 90, 95). Hana's bench is at (1, 81, 6) in the Greenhouse annex.
+wait 100
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /mars go
+wait 160
+closescreen
+cmd /gamemode survival
+cmd /mars landing skip
+wait 60
+cmd /mars quest set 3
+cmd /mars quest kit
+wait 100
+cmd /effect give @s minecraft:slow_falling 200 0 true
+cmd /tp @s -60.5 110 100.5
+wait 140
+view -73.5 99 80.5 0 16
+wait 20
+hud on
+shot sample_0_site_a_outcrops_and_cairn
+view -68.5 92.6 93.5 78 28
+slot 2
+wait 20
+use -73 90 95
+wait 8
+hud on
+shot sample_1_scoop_makes_survey_sample
+slot 4
+inventory
+wait 20
+mouse 641 561
+wait 20
+shot sample_2_sample_tooltip
+closescreen
+cmd /tp @s 3.5 81 8.5
+wait 60
+view 3.5 82.6 8.5 120 20
+wait 20
+shot sample_3_bench_in_greenhouse
+use 1 81 6
+wait 30
+shot sample_4_bench_result_card
+quit

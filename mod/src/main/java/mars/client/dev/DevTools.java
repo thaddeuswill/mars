@@ -260,6 +260,24 @@ public final class DevTools {
             mc.player);
         log("menuclick " + p[1]);
       }
+      case "mouse" -> {
+        // Move the pointer to window pixel (x, y), so a slot under it shows its tooltip: "mouse x
+        // y".
+        String[] v = p[1].split(" ");
+        double mx = Double.parseDouble(v[0]);
+        double my = Double.parseDouble(v[1]);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), mx, my);
+        // Under a virtual display the move event may not arrive, so set the handler's position too.
+        try {
+          for (String name : new String[] {"xpos", "ypos"}) {
+            var f = net.minecraft.client.MouseHandler.class.getDeclaredField(name);
+            f.setAccessible(true);
+            f.setDouble(mc.mouseHandler, name.equals("xpos") ? mx : my);
+          }
+        } catch (ReflectiveOperationException e) {
+          log("mouse: " + e);
+        }
+      }
       case "closescreen" -> mc.setScreen(null);
       case "hud" -> mc.options.hideGui = !"on".equals(p[1]);
       case "fps" ->
