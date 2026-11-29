@@ -41,7 +41,7 @@
       "version_number": "15.10.6+neoforge",
       "role": "Hover over a block to see its name (works with Mars block names such as Water Reclaimer, Oxygen Tank)",
       "licence": "CC-BY-NC-SA-4.0",
-      "group": "helpers"
+      "group": "navigation"
     },
     {
       "slug": "xaeros-minimap",

@@ -65,7 +65,7 @@ def main():
         with open(dest, "wb") as out:
             out.write(data)
         print("  ok, sha512 verified")
-    print("Done. Start the NeoForge installation from the Launcher. Iris needs Sodium: both were installed together.")
+    print("Done. Start the NeoForge installation from the Launcher.")
 
 
 if __name__ == "__main__":

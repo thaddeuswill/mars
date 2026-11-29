@@ -66,6 +66,7 @@ public final class LandingService {
 
   private static final Map<UUID, List<String>> POINTERS = new HashMap<>();
   private static final Map<UUID, Step> HINT_SENT = new HashMap<>();
+  private static final Map<UUID, DomeTemplate.Room> LAST_ROOM = new HashMap<>();
   private static final Map<UUID, String> LAST_PANEL = new HashMap<>();
   private static final java.util.Set<UUID> REFRESH_BOOK = new java.util.HashSet<>();
 
@@ -123,8 +124,14 @@ public final class LandingService {
   @SubscribeEvent
   public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
     if (e.getEntity() instanceof ServerPlayer p) {
+      LAST_ROOM.remove(p.getUUID());
       arrive(p);
     }
+  }
+
+  @SubscribeEvent
+  public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent e) {
+    LAST_ROOM.remove(e.getEntity().getUUID());
   }
 
   /** First join (or return) on a planet: journal grant, offer, panel. Idempotent. */
@@ -132,6 +139,7 @@ public final class LandingService {
     if (!onPlanet(p)) {
       return;
     }
+    showRoomBrief(p, false);
     ServerLevel level = p.serverLevel();
     var r = rec(p);
     fire(p, r, "join");
@@ -192,6 +200,7 @@ public final class LandingService {
       return;
     }
     var r = rec(p);
+    showRoomBrief(p, r.landing.phase() == Phase.OFFERED);
     apply(p, r, r.landing.start(now(p.serverLevel())));
     sendPanel(p, r, true);
   }
@@ -201,6 +210,7 @@ public final class LandingService {
       return;
     }
     var r = rec(p);
+    showRoomBrief(p, r.landing.phase() == Phase.OFFERED);
     apply(p, r, r.landing.skipAll());
   }
 
@@ -511,10 +521,42 @@ public final class LandingService {
 
   @SubscribeEvent
   public static void onPlayerTick(PlayerTickEvent.Post e) {
-    if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0 || !onPlanet(p)) {
+    if (!(e.getEntity() instanceof ServerPlayer p) || !onPlanet(p)) {
       return;
     }
-    secondFor(p);
+    if (p.tickCount % 5 == 0) {
+      showRoomBrief(p, false);
+    }
+    if (p.tickCount % 20 == 0) {
+      secondFor(p);
+    }
+  }
+
+  private static void showRoomBrief(ServerPlayer player, boolean repeat) {
+    BlockPos origin = StarterDome.data(player.serverLevel()).origin();
+    if (origin == null || player.isSpectator()) {
+      LAST_ROOM.remove(player.getUUID());
+      return;
+    }
+    BlockPos relative = player.blockPosition().subtract(origin);
+    var room = DomeTemplate.roomAt(relative.getX(), relative.getY(), relative.getZ());
+    if (room == null) {
+      // A step onto the threshold should not repeat the brief when stepping back.
+      if (relative.getX() < 0
+          || relative.getX() >= DomeTemplate.SIZE_X
+          || relative.getZ() < 0
+          || relative.getZ() >= DomeTemplate.SIZE_Z
+          || relative.getY() < 1
+          || relative.getY() >= DomeTemplate.SIZE_Y - 1) {
+        LAST_ROOM.remove(player.getUUID());
+      }
+      return;
+    }
+    if (LAST_ROOM.put(player.getUUID(), room) != room || repeat) {
+      player.displayClientMessage(
+          Component.translatable("landing.room." + room.name().toLowerCase(java.util.Locale.ROOT)),
+          true);
+    }
   }
 
   /** One second for one player; public so a GameTest can drive it. */

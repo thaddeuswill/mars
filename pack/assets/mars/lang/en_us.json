@@ -1,4 +1,11 @@
 {
+  "landing.room.shelter": "Bunks & Air Tanks",
+  "landing.room.ops": "Ops · Monitor & Supplies",
+  "landing.room.machine_bay": "Machine Bay · Ovens & Power",
+  "landing.room.greenhouse": "Greenhouse · Hab B",
+  "landing.room.storage": "Storage",
+  "landing.room.suit_room": "Suit Room",
+  "landing.room.airlock": "Airlock · Surface Exit",
   "commands.mars.go.success": "You are on Mars (planet 1).",
   "commands.mars.go.missing": "The Mars dimension isn't loaded. Check the server log for errors from the mars mod.",
   "commands.mars.back.success": "You are back at the world spawn.",

@@ -68,6 +68,8 @@ z15 ###########A###########   A = outer airlock door (x11)
 | **Airlock chamber** | x10 to 12, z12 to 14 | 9 | Dust-off station on the west wall. Two doors in series: inner (x11, z11) and outer (x11, z15) | Landing step 7; perchlorate dust-off (DESIGN.md hazards) |
 | Wings beside the chamber | x8 to 9 and x13 to 14, z12 to 14 | solid | Hull fill (pump spaces, not modelled) | Keeps the chamber 3 x 3 |
 
+**Room briefs.** When a player enters a room, its name briefly appears above the hotbar. The seven interiors use their template coordinates. Doorways, the roof, and the surface have no room brief. Jade can identify individual blocks and Xaero’s maps can guide the walk outside. See [INSTALL.md](../../INSTALL.md#6a-add-jade-and-xaeros-maps).
+
 Interior floor about 228 blocks, about 700 blocks of air volume with doors (calc from the plan: 235 non-wall cells x 3 high). Landing walk: shelter door (step 1), tank (2), Ops Monitor (3), locker (4), annex patch (5), machine bay battery and Ovens (6), airlock and dust-off (7), lectern (8). Longest leg about 25 blocks. The route crosses back through the shelter for step 5; an alternative is to move the annex door to Ops (decision for the Technical Lead if the walk feels long).
 
 ## 4. Where things go

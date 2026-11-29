@@ -21,8 +21,8 @@ You need Python 3.8 or newer and an internet connection.
 ```bash
 python3 tools/install-recommended-mods.py             # all optional items into your Minecraft folder
 python3 tools/install-recommended-mods.py --group visuals   # Sodium, Iris and the shader pack only
-python3 tools/install-recommended-mods.py --group navigation # Xaero's Minimap and World Map only
-python3 tools/install-recommended-mods.py --group helpers    # Jade and EMI only
+python3 tools/install-recommended-mods.py --group navigation # Jade and both Xaero maps
+python3 tools/install-recommended-mods.py --group helpers    # EMI only
 python3 tools/install-recommended-mods.py --dry-run          # show what would be downloaded
 python3 tools/install-recommended-mods.py --minecraft-dir "/path/to/.minecraft"
 ```
@@ -31,12 +31,14 @@ The script reads `manifest.json`, asks the Modrinth API for each pinned version,
 
 ## What has and has not been checked
 
-- **Checked (2026-11-28):** the pinned version names, file names and sizes exist on Modrinth for Minecraft 1.21.1 and NeoForge. The installer ran for real on Linux into a scratch folder: all four files downloaded and **their sha512 hashes matched Modrinth's**. Licences are from `docs/tech/optional-mods-and-shaders.md`.
-- **Not checked:** the script on Windows or macOS, any of these mods running with the Mars jar in the real game, and how the Mars sky and fog look under shaders. You are the first tester. Report what you see.
+- **Checked (2026-11-28):** the pinned version names, file names and sizes exist on Modrinth for Minecraft 1.21.1 and NeoForge. The installer ran for real on Linux into a scratch folder: all four original files and the three navigation jars downloaded and **their sha512 hashes matched Modrinth's**. Licences are from `docs/tech/optional-mods-and-shaders.md`.
+- **Not checked:** the script on Windows or macOS, how the Mars sky and fog look under shaders. You are the first tester. Report what you see.
+
+On Linux, Jade and both Xaero mods loaded together in the Mars development client. Jade identified a Mars hull door and the minimap displayed the planet.
 
 ## Finding your way (why Jade and the Xaero maps)
 
 - **Jade** answers "what is this block?" when you look at it, so the dome needs no signs.
 - **Xaero's Minimap and World Map** answer "where am I outside?". Add a waypoint for the Home Airlock first, then the Solar Array and the first sample site as the Landing checklist sends you there. Use the NeoForge 1.21.1 builds.
-- **Which room am I in?** The game itself should show a brief arrival label (Ops, Machine Bay, Greenhouse and so on) and the first checklist can show a small floor plan. Not built yet: it is in `BACKLOG.md` as an owner idea.
+- **Which room am I in?** The starter dome briefly names the room above the hotbar as you enter.
 - The quest list is the Landing checklist and journal that are already in the game. FTB Quests was considered and rejected earlier (owner decision: custom journal).

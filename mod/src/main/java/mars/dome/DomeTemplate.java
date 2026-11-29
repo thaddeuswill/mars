@@ -45,6 +45,42 @@ public final class DomeTemplate {
 
   public static final int LOCKER_Z = 7;
 
+  /** Interior footprints, in template coordinates. Doorways are between rooms. */
+  public enum Room {
+    SHELTER(1, 6, 1, 7),
+    OPS(8, 14, 1, 7),
+    MACHINE_BAY(16, 21, 1, 7),
+    GREENHOUSE(1, 6, 9, 14),
+    STORAGE(16, 21, 9, 14),
+    SUIT_ROOM(8, 14, 9, 10),
+    AIRLOCK(10, 12, 12, 14);
+
+    private final int minX;
+    private final int maxX;
+    private final int minZ;
+    private final int maxZ;
+
+    Room(int minX, int maxX, int minZ, int maxZ) {
+      this.minX = minX;
+      this.maxX = maxX;
+      this.minZ = minZ;
+      this.maxZ = maxZ;
+    }
+  }
+
+  /** Room at a position relative to the dome floor, or null outside an interior. */
+  public static Room roomAt(int x, int y, int z) {
+    if (y <= 0 || y >= SIZE_Y - 1) {
+      return null;
+    }
+    for (Room room : Room.values()) {
+      if (x >= room.minX && x <= room.maxX && z >= room.minZ && z <= room.maxZ) {
+        return room;
+      }
+    }
+    return null;
+  }
+
   /** What a cell holds. */
   public enum Kind {
     AIR,

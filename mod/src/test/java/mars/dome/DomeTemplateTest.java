@@ -15,6 +15,22 @@ class DomeTemplateTest {
   private static final int OY = 10;
   private static final int OZ = 10;
 
+  @Test
+  void roomBriefUsesInteriorsAndLeavesDoorwaysAndRoofUnlabelled() {
+    assertEquals(
+        DomeTemplate.Room.SHELTER,
+        DomeTemplate.roomAt(DomeTemplate.SPAWN_X, 1, DomeTemplate.SPAWN_Z));
+    assertEquals(DomeTemplate.Room.OPS, DomeTemplate.roomAt(11, 1, 4));
+    assertEquals(DomeTemplate.Room.MACHINE_BAY, DomeTemplate.roomAt(17, 1, 4));
+    assertEquals(DomeTemplate.Room.GREENHOUSE, DomeTemplate.roomAt(3, 1, 10));
+    assertEquals(DomeTemplate.Room.STORAGE, DomeTemplate.roomAt(18, 1, 10));
+    assertEquals(DomeTemplate.Room.SUIT_ROOM, DomeTemplate.roomAt(11, 1, 10));
+    assertEquals(DomeTemplate.Room.AIRLOCK, DomeTemplate.roomAt(11, 1, 13));
+    org.junit.jupiter.api.Assertions.assertNull(DomeTemplate.roomAt(11, 1, 11));
+    org.junit.jupiter.api.Assertions.assertNull(DomeTemplate.roomAt(11, 1, 16));
+    org.junit.jupiter.api.Assertions.assertNull(DomeTemplate.roomAt(11, 4, 4));
+  }
+
   private static Probe probe(List<DomeTemplate.Cell> cells) {
     Map<Long, DomeTemplate.Kind> by = new HashMap<>();
     for (var c : cells) {

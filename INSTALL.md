@@ -9,9 +9,9 @@ This page tells you what to download and where to put it. No programming needed.
 1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
 2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
 3. Install **NeoForge 21.1.267** with **Install client** (section 3).
-4. Download [`downloads/mars-terraforming-0.4.2-stage3-integration.jar`](downloads/mars-terraforming-0.4.2-stage3-integration.jar) and put it in your `mods` folder (sections 4 and 5).
+4. Download [`downloads/mars-terraforming-0.4.3-stage3-navigation.jar`](downloads/mars-terraforming-0.4.3-stage3-navigation.jar) and put it in your `mods` folder (sections 4 and 5).
 5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
-6. Optional: add Sodium, Iris, EMI and a shader pack for nicer visuals (section 6b). Not needed.
+6. For block names, a minimap, and waypoints, add Jade and Xaero’s maps (section 6a).
 
 **What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges.
 
@@ -43,9 +43,9 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The mod is one file: **`mars-terraforming-0.4.2-stage3-integration.jar`** (the version number changes as we build; any name ending in `.jar` works).
+The mod is one file: **`mars-terraforming-0.4.3-stage3-navigation.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-- **Easiest:** open [`downloads/mars-terraforming-0.4.2-stage3-integration.jar`](downloads/mars-terraforming-0.4.2-stage3-integration.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.3-stage3-navigation.jar`](downloads/mars-terraforming-0.4.3-stage3-navigation.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
 Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
@@ -86,9 +86,17 @@ Then start the **NeoForge** installation from the Launcher. On the title screen 
 
 More: [docs/tech/launch-guide.md](docs/tech/launch-guide.md).
 
+## 6a. Add Jade and Xaero’s maps
+
+From a copy of this repository, run `python3 tools/install-recommended-mods.py --group navigation` (on Windows use `py`). For a custom launcher instance add `--minecraft-dir "/path/to/instance"`. The [manual download links](mods-recommended/README.md) are also available.
+
+- **Jade** identifies the block you are looking at.
+- **Xaero’s Minimap and World Map** show explored terrain and let you save waypoints. Set a **Home Airlock** waypoint as soon as you step outside.
+- Mars briefly labels each starter-dome room above the hotbar as you enter. Look for **Ops · Monitor & Supplies** when you leave the bunk room.
+
 ## 6b. Optional: make it look better (shaders and extras)
 
-> **Shortcut:** instead of the manual steps below, run `python3 tools/install-recommended-mods.py` (see [mods-recommended/README.md](mods-recommended/README.md)). It downloads the pinned Sodium, Iris, EMI, Jade, Xaero's Minimap and World Map, and Complementary Reimagined, checks their hashes, and puts them in the right folders. The third-party files themselves are not stored in this repository.
+> **Shortcut:** instead of the manual steps below, run `python3 tools/install-recommended-mods.py` (see [mods-recommended/README.md](mods-recommended/README.md)). It downloads the pinned navigation mods, Sodium, Iris, EMI and Complementary Reimagined, checks their hashes, and puts them in the right folders. The third-party files themselves are not stored in this repository.
 
 
 These are **optional**. The game plays without them. We have **not yet checked how the Mars sky and fog look under shaders**, and shaders may change or hide the sky that shows rising air pressure. You are the first tester. All are free from Modrinth.
@@ -109,7 +117,7 @@ Shader pack (goes in a different folder, **not** `mods`):
 - **Complementary Shaders – Reimagined:** <https://modrinth.com/shader/complementary-reimagined>
 - Put the `.zip` in the `shaderpacks` folder inside your Minecraft folder (Windows: `%APPDATA%\.minecraft\shaderpacks`; macOS: `~/Library/Application Support/minecraft/shaderpacks`; Linux: `~/.minecraft/shaderpacks`). In the game: **Options → Video Settings → Shader Packs**, pick it.
 
-Please tell us what the Mars sky, fog and storms look like with and without the shader at low air pressure (about 0.6 kPa) and later at 5 and 30 kPa. Other mods (Jade, sound mods, Distant Horizons) are in [docs/tech/optional-mods-and-shaders.md](docs/tech/optional-mods-and-shaders.md). Some of them cannot be bundled into a published pack because of their licenses; installing them on your own computer is fine.
+Please tell us what the Mars sky, fog and storms look like with and without the shader at low air pressure (about 0.6 kPa) and later at 5 and 30 kPa. Other extras (sound mods and Distant Horizons) are in [docs/tech/optional-mods-and-shaders.md](docs/tech/optional-mods-and-shaders.md). Some of them cannot be bundled into a published pack because of their licenses; installing them on your own computer is fine.
 
 ## 7. If something goes wrong
 

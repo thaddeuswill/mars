@@ -4,10 +4,11 @@ The current playtest jar of the Mars Terraforming companion mod.
 
 | File | Built from | Verified |
 |---|---|---|
+| `mars-terraforming-0.4.3-stage3-navigation.jar` | Starter-dome room briefs | Linux build, 568 unit tests and 240 boot checks. SHA-256 `dd305faf177a375439369c65f5bad828768692b901e252e55ad8f2c2c4fb8e4c` |
 | `mars-terraforming-0.4.2-stage3-integration.jar` | commit `ba8591e` (integrated branch: Landing and dome, life support, dust and storms, terrain, Phase 2 machines, orbital resupply) | `./gradlew spotlessCheck build test --rerun --offline`: 567 unit tests, 0 failures; `runGameTestServer`: `MARS-SELFTEST RESULT PASS passed=240 failed=0` (run by Claude on 2026-11-28). sha256 `fd97bc87018ffe197c82df4363891526c66c242ec02a6e7ed4bce8cca9e8f141` |
 
 Put this one file in your Minecraft `mods` folder (see [INSTALL.md](../INSTALL.md) section 5). It needs NeoForge 21.1.x for Minecraft 1.21.1. Only one Mars jar may be in the `mods` folder: delete older ones.
 
 **Not tested:** loading this jar from a real `mods` folder in the Minecraft Launcher, Windows or macOS, a dedicated server, or real multiplayer. The jar was built and tested from the Gradle development environment on Linux.
 
-The mod's inner file name from the build is `mars-0.4.2-stage3-integration.jar`. If NeoForge complains about the file name, rename it back to that.
+The current mod's inner file name from the build is `mars-0.4.3-stage3-navigation.jar`. If NeoForge complains about the file name, rename it back to that.
