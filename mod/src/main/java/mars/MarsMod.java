@@ -27,6 +27,7 @@ public final class MarsMod {
     mars.machines.MarsMachines.register(modBus);
     mars.hull.HullBlocks.register(modBus);
     mars.habitat.HabitatBlocks.register(modBus);
+    mars.sample.SampleReturn.register(modBus);
     mars.world.MarsTerrainBlocks.register(modBus);
     mars.dimension.MarsWorldgen.register(modBus);
     NeoForge.EVENT_BUS.addListener(TravelCommands::register);
@@ -43,6 +44,9 @@ public final class MarsMod {
     NeoForge.EVENT_BUS.addListener(mars.planets.LearningService::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.planets.GrantEvents::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.planets.GrantEvents::onLoggedIn);
+    NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onLogin);
+    NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onChangedDimension);
+    NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onLanding);
     modBus.addListener(mars.monitor.MonitorNetwork::register);
     NeoForge.EVENT_BUS.register(mars.story.landing.LandingService.class);
     NeoForge.EVENT_BUS.addListener(mars.story.landing.LandingCommands::register);

@@ -16,9 +16,15 @@ The Keeper's first trip outside starts after Landing and the greenhouse repair. 
 - **Objective after collection:** “Bring the labeled sample to Hana’s bench in the Greenhouse.”
 - **Hana at the bench:** “That tells me what’s on the surface. The rover logged a colder spot farther along the bank. Take a core there and we can see what’s below.”
 
-## Prototype scope
+## Playable surface leg
 
-The replay script sets up a controlled site near Cairn, issues a charged scanner with a locked basalt module, and switches to Survival for the scan. A buried ice target is present in the same scene for comparison. Coordinates, charge, and target choice are playtest values. The standard beta still needs the automatic kit grant, suit stock and refill, scoop, labeled sample, bench, portable drill, and quest state. A missing or discharged scanner must leave the surface station reachable by following the visible rocks and BELL's directions. The kit and quest should work without Scannable through that route.
+Finish or skip Landing, patch the Greenhouse crack, and right-click Hana's Sample Bench in the Greenhouse. Take the issued hand scoop through the south airlock to the dark rock and right-click the loose soil beside it. Bring the sample back and right-click the bench to file it and read Hana’s saved note. If you lose the scoop, return to the bench for a replacement. The bench records completion for each player and can repeat the note. The note identifies the next core site for a later build.
+
+The bench and outcrop are placed only in clear space at Cairn. Scannable remains an optional navigation aid. The bench, scoop, and sample work in the base beta.
+
+## Scanner prototype scope
+
+The replay script sets up a controlled site near Cairn, issues a charged scanner with a locked basalt module, and switches to Survival for the scan. A buried ice target is present in the same scene for comparison. Coordinates, charge, and target choice are playtest values. The wider kit, suit stock and refill, and portable drilling are still pending. The playable surface leg uses the bench-issued scoop. A missing or discharged scanner must leave the surface station reachable by following the visible rocks and BELL's directions. The kit and quest should work without Scannable through that route.
 
 [Replay script](../../tools/screenshots/first-eva-surface-scan.shots) · [Previous basalt and ice comparison](../../mods-recommended/trials/README.md#scannable-survey-result)
 

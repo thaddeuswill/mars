@@ -314,5 +314,19 @@
   "grant.refill.wait": "The orbiter passes again in %s sols. Your request is kept.",
   "grant.refill.none": "No parts have been sent yet, so there is nothing to send again. Your request is kept.",
   "journal.sent_from_orbit.title": "Sent from orbit",
-  "journal.sent_from_orbit.ms": "Mars is far from Earth. Some parts are hard to make here, so the game sends them from a relay satellite. This is a story device: real spacecraft do not resupply Mars like this. The parts are tools. Your machines change the planet."
+  "journal.sent_from_orbit.ms": "Mars is far from Earth. Some parts are hard to make here, so the game sends them from a relay satellite. This is a story device: real spacecraft do not resupply Mars like this. The parts are tools. Your machines change the planet.",
+  "block.mars.sample_bench": "Hana's Sample Bench",
+  "item.mars.hand_scoop": "Hand Scoop",
+  "item.mars.surface_sample": "Surface Sample",
+  "sample_return.invite": "When the greenhouse is patched, use Hana's Sample Bench inside to start a field survey.",
+  "sample_return.finish_landing": "Finish or skip the first-shift checklist, then use this bench.",
+  "sample_return.repair_greenhouse": "Patch the crack in the Greenhouse, then use this bench.",
+  "sample_return.site_unavailable": "The marked soil is unavailable. Check back at this bench.",
+  "sample_return.briefing": "Check your air. Take the south airlock. Scoop marked soil beside the dark rock. Bring it back here.",
+  "sample_return.inventory_full": "Make room in your inventory and try again.",
+  "sample_return.wrong_material": "Use the scoop on the marked loose soil beside the dark rock.",
+  "sample_return.collected": "Sample labeled. Bring it to Hana's Sample Bench in the Greenhouse.",
+  "sample_return.result": "Hana's note: This is just the surface. The next core site is the shaded bank along the old rover route.",
+  "sample_return.tooltip": "%1$s · %2$s · Sol %3$s",
+  "sample_return.site_name": "Cairn Outcrop"
 }

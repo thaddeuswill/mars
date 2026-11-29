@@ -72,6 +72,7 @@ public final class StarterDome {
           level.dimension().location(),
           groupSize);
     }
+    mars.sample.SampleReturn.install(level, d.origin());
     return spawnPos(d.origin());
   }
 
