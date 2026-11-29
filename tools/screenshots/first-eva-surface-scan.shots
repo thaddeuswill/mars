@@ -1,0 +1,29 @@
+# First-EVA scanner proof. Fresh test world only. Install Scannable and Architectury.
+wait 100
+cmd /mars go
+wait 170
+closescreen
+cmd /mars landing skip
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+view 34.5 82.5 1.5 180 10
+wait 100
+cmd /setblock 31 81 -6 mars:vesicular_basalt
+cmd /setblock 38 81 -6 mars:vesicular_basalt
+cmd /fill 33 79 -10 36 81 -8 minecraft:red_sandstone
+cmd /setblock 34 79 -9 mars:ground_ice
+cmd /setblock 34 80 -9 minecraft:red_sandstone
+cmd /setblock 34 81 -9 minecraft:red_sandstone
+wait 210
+cmd /item replace entity @s hotbar.0 with scannable:scanner[scannable:energy=5000,scannable:modules=[{slot:0,item:{id:"scannable:block_module",count:1,components:{"scannable:blocks":["mars:vesicular_basalt"],"scannable:locked":true}}}]]
+slot 0
+cmd /gamemode survival
+wait 30
+hud on
+shot before_scan
+hold 45
+wait 8
+shot first_eva_surface_scan
+cmd /data get entity @s SelectedItem.components."scannable:energy"
+quit

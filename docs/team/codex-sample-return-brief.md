@@ -19,7 +19,9 @@ Check supplies, pick a site, collect a sample, return to analyze it, and unlock 
 | Suit oxygen, EVA range, walking-home rule | none | **Not built, not designed.** Owner closed "find a suit mod": we build our own. This is open ground for the Codex lane |
 | Landing checklist and first shift briefing text | `docs/design/messages/phase-1.md` sections 1 to 2 | Text only; the checklist is not built |
 
-## Proposed first deliverables (Codex to confirm or change)
+## First deliverables
+
+The [first sample-return quest draft](../design/first-sample-return-quest.md) records the staged surface scan, sample return, and follow-up core-drilling trip.
 1. Design doc `docs/design/first-sample-return-quest.md`: the loop above in numbered steps, with the starter kit (from the lander chest), the supply and habitat checks (power, oxygen, water: use the existing Monitor numbers), the first EVA range rule (a simple, honest version: suit air as a countdown on a gauge; do not invent an Index parameter), the site choice (what the player sees to decide where to go: a hand lens, a survey scan, the terrain), the sample item (labelled, with where and when it was taken), the analysis at the habitat (a small powered bench or the Monitor; answer one practical question such as "is there ice here"), and the reward (a reason to go farther: a new site, the next drop, or a report to orbit). Mark invented numbers.
 2. The tool mapping the SME handed to the Game Designer: 12 tools to Minecraft functions, tiers and wear.
 3. Then build slices in small verified commits, with tests and a real-client screenshot, as in `AGENTS.md`.
