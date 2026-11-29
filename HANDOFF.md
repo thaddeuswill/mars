@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0m. UPDATE 2026-11-29 (Codex): station livery
+
+Beta `0.4.9-stage3-station-livery` replaces the cargo lander palette with custom Mars blocks. Eight Station blocks are available in the Mars creative tab. A fresh generated world shows the new livery. The Linux build passed 568 unit tests and 256 boot checks. [Report and screenshots](docs/team/reports/2026-11-29-codex-station-livery.md).
+
 ## 0l. UPDATE 2026-11-28 (Claude): integrated baseline re-verified
 
 On commit `ba8591e` (shared branch `claude/awesome-sagan-tb7mon`, which contains `claude/elegant-brown-anu1ci`): `./gradlew spotlessCheck build test --rerun --offline` BUILD SUCCESSFUL with **567 unit tests, 0 failures**, and `runGameTestServer` printed `MARS-SELFTEST RESULT PASS passed=240 failed=0`. Jar `mod/build/libs/mars-0.4.2-stage3-integration.jar`, sha256 `fd97bc87018ffe197c82df4363891526c66c242ec02a6e7ed4bce8cca9e8f141`. Not run: a dedicated server (EULA), a real client playtest of the merged build, Windows/macOS. Still pending owner decisions (BACKLOG, 2026-11-28 slice 5 note): short Monitor storm line vs wrap, max_storms 1 + flag clear + rollback fix, the Decision Log entry for "Why? on the result card" with F6/F10 hint holds, and a starting brush in the Ops locker. Open Stage 3 work: slice 5 steps E (storm look, HUD), F (Codex forecast engine), G (F1 card), then slices 6 to 10. Use this branch only; the old peer branch is merged.

@@ -9,6 +9,14 @@
     "mars:gypsum_vein",
     "mars:sulfide_vein",
     "mars:magnetic_ore",
-    "mars:carbonate_rock"
+    "mars:carbonate_rock",
+    "mars:station_frame",
+    "mars:station_tread",
+    "mars:station_safety",
+    "mars:station_hatch",
+    "mars:station_cargo",
+    "mars:station_insignia",
+    "mars:station_mast",
+    "mars:station_ramp"
   ]
 }

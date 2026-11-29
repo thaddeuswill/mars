@@ -927,6 +927,10 @@ Source: `docs/design/recipe-inputs-ruling.md` v2 (owner-accepted). The rule: orb
 - **Not built:** the report-to-orbit release mechanic (a later slice), the "Sent from orbit" corner mark on item icons (Artist), the Monitor goal-line hint when the player holds no core (ruling section 10).
 Cost: one set lookup per gate on latch or arrival; a request is one map lookup and a few `ItemStack` adds. No per-tick work.
 
+### 2.25 Cairn cargo lander palette
+
+`mars.dome.LanderTemplate` describes the exterior independently of Minecraft. `mars.hull.CairnLander` maps those cells to the habitat and station blocks. The eight `mars:station_*` blocks register with `HullBlocks`, appear in the Mars creative tab, and drop themselves with a pickaxe. They follow the existing collision-shape rule for airtightness. Livery is applied when the lander is first generated.
+
 ## 3. Coding Practices
 
 | Area | Convention |

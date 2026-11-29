@@ -2,10 +2,13 @@ package mars.selftest;
 
 import mars.dome.LanderTemplate;
 import mars.hull.CairnLander;
+import mars.hull.HullBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -49,6 +52,22 @@ public final class CairnLanderGameTests {
             "the supported apron receives every template component",
             "placed=" + placed + " installed=" + installed,
             placed && installed == LanderTemplate.cells().size());
+    var ramp = level.getBlockState(origin.offset(7, 1, 16));
+    ok &=
+        SelfTest.check(
+            "cairn_lander.station_livery",
+            "the deployed ship uses the station shell, logos on both flanks and the hatch, and a ramp that rises north",
+            "ramp=" + ramp,
+            level.getBlockState(origin.offset(4, 6, 2)).is(HullBlocks.HULL_PLATE.get())
+                && level.getBlockState(origin.offset(3, 7, 8)).is(HullBlocks.STATION_INSIGNIA.get())
+                && level
+                    .getBlockState(origin.offset(11, 7, 8))
+                    .is(HullBlocks.STATION_INSIGNIA.get())
+                && level
+                    .getBlockState(origin.offset(7, 6, 12))
+                    .is(HullBlocks.STATION_INSIGNIA.get())
+                && ramp.is(HullBlocks.STATION_RAMP.get())
+                && ramp.getValue(StairBlock.FACING) == Direction.NORTH);
     boolean duplicated = CairnLander.placeIfClear(level, origin);
     ok &=
         SelfTest.check(

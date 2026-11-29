@@ -366,5 +366,13 @@
   "field_water.carry": "Carry the sealed water back to Hana's Sample Bench.",
   "field_water.delivered": "Hana's note: First delivery logged. The clean water is in your bucket.",
   "field_water.already_delivered": "First water delivery is already on the record.",
-  "lander.salvage_name": "Cairn Salvage"
+  "lander.salvage_name": "Cairn Salvage",
+  "block.mars.station_frame": "Station Structural Frame",
+  "block.mars.station_tread": "Station Deck Tread",
+  "block.mars.station_safety": "Station Safety Panel",
+  "block.mars.station_hatch": "Station Cargo Hatch",
+  "block.mars.station_cargo": "Station Cargo Module",
+  "block.mars.station_insignia": "Orbital Station Insignia",
+  "block.mars.station_mast": "Station Antenna Mast",
+  "block.mars.station_ramp": "Station Cargo Ramp"
 }

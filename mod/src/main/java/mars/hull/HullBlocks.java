@@ -1,9 +1,11 @@
 package mars.hull;
 
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -111,6 +113,22 @@ public final class HullBlocks {
   public static final DeferredBlock<HullPlateBlock> HULL_LIGHT =
       plate("hull_light", BlockBehaviour.Properties.of().lightLevel(s -> LIGHT_LEVEL));
 
+  // Station cargo hardware is decorative. The existing hull panels still handle pressure seals.
+  public static final DeferredBlock<Block> STATION_FRAME = stationBlock("station_frame");
+  public static final DeferredBlock<Block> STATION_TREAD = stationBlock("station_tread");
+  public static final DeferredBlock<Block> STATION_SAFETY = stationBlock("station_safety");
+  public static final DeferredBlock<Block> STATION_HATCH = stationBlock("station_hatch");
+  public static final DeferredBlock<Block> STATION_CARGO = stationBlock("station_cargo");
+  public static final DeferredBlock<Block> STATION_INSIGNIA = stationBlock("station_insignia");
+  public static final DeferredBlock<StairBlock> STATION_RAMP =
+      BLOCKS.register(
+          "station_ramp",
+          () -> new StairBlock(STATION_TREAD.get().defaultBlockState(), stationMetal()));
+  public static final DeferredBlock<RoofFixtureBlock> STATION_MAST =
+      BLOCKS.register(
+          "station_mast",
+          () -> new RoofFixtureBlock(stationMetal().noOcclusion(), Block.box(5, 0, 5, 11, 16, 11)));
+
   /** Seal Kit (landing-spec section 2): patches a cracked hull plate in place. */
   public static final net.neoforged.neoforge.registries.DeferredItem<SealKitItem> SEAL_KIT =
       ITEMS.register("seal_kit", () -> new SealKitItem(new Item.Properties().stacksTo(16)));
@@ -127,6 +145,18 @@ public final class HullBlocks {
                 base.mapColor(MapColor.METAL).strength(3.0f, 12.0f).sound(SoundType.METAL)));
   }
 
+  private static DeferredBlock<Block> stationBlock(String id) {
+    return BLOCKS.register(id, () -> new Block(stationMetal()));
+  }
+
+  private static BlockBehaviour.Properties stationMetal() {
+    return BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL)
+        .strength(3.0f, 6.0f)
+        .sound(SoundType.METAL)
+        .requiresCorrectToolForDrops();
+  }
+
   private static BlockBehaviour.Properties glassProperties() {
     return BlockBehaviour.Properties.of()
         .mapColor(MapColor.NONE)
@@ -139,6 +169,17 @@ public final class HullBlocks {
         .isViewBlocking((s, l, p) -> false);
   }
 
+  private static final List<DeferredBlock<? extends Block>> STATION_BLOCKS =
+      List.of(
+          STATION_FRAME,
+          STATION_TREAD,
+          STATION_RAMP,
+          STATION_SAFETY,
+          STATION_HATCH,
+          STATION_CARGO,
+          STATION_MAST,
+          STATION_INSIGNIA);
+
   static {
     ITEMS.registerSimpleBlockItem("hull_plate", HULL_PLATE, new Item.Properties());
     ITEMS.registerSimpleBlockItem("hull_glass", HULL_GLASS, new Item.Properties());
@@ -149,20 +190,24 @@ public final class HullBlocks {
     ITEMS.registerSimpleBlockItem("hull_light", HULL_LIGHT, new Item.Properties());
     ITEMS.registerSimpleBlockItem("roof_vent", ROOF_VENT, new Item.Properties());
     ITEMS.registerSimpleBlockItem("roof_dish", ROOF_DISH, new Item.Properties());
+    STATION_BLOCKS.forEach(block -> ITEMS.registerSimpleBlockItem(block, new Item.Properties()));
   }
 
   /** In creative-tab order. */
   public static final List<DeferredBlock<? extends Block>> ALL =
-      List.of(
-          HULL_PLATE,
-          HULL_PLATE_BASE,
-          HULL_PLATE_RIM,
-          HULL_LIGHT,
-          HULL_GLASS,
-          HULL_GLASS_RIBBED,
-          HULL_DOOR,
-          ROOF_VENT,
-          ROOF_DISH);
+      Stream.concat(
+              Stream.<DeferredBlock<? extends Block>>of(
+                  HULL_PLATE,
+                  HULL_PLATE_BASE,
+                  HULL_PLATE_RIM,
+                  HULL_LIGHT,
+                  HULL_GLASS,
+                  HULL_GLASS_RIBBED,
+                  HULL_DOOR,
+                  ROOF_VENT,
+                  ROOF_DISH),
+              STATION_BLOCKS.stream())
+          .toList();
 
   private HullBlocks() {}
 

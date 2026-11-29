@@ -14,7 +14,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -112,21 +111,23 @@ public final class CairnLander {
 
   private static BlockState stateFor(Kind kind) {
     return switch (kind) {
-      case HULL -> Blocks.SMOOTH_STONE.defaultBlockState();
-      case DARK -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-      case GLASS -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
-      case FRAME -> Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState();
-      case FOOT -> Blocks.POLISHED_BLACKSTONE.defaultBlockState();
-      case DECK -> Blocks.IRON_BLOCK.defaultBlockState();
-      case STRIPE -> Blocks.ORANGE_TERRACOTTA.defaultBlockState();
-      case HATCH -> Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState();
+      case HULL -> HullBlocks.HULL_PLATE.get().defaultBlockState();
+
+      case GLASS -> HullBlocks.HULL_GLASS.get().defaultBlockState();
+      case DARK, FRAME -> HullBlocks.STATION_FRAME.get().defaultBlockState();
+      case FOOT, DECK -> HullBlocks.STATION_TREAD.get().defaultBlockState();
+      case STRIPE -> HullBlocks.STATION_SAFETY.get().defaultBlockState();
+      case HATCH -> HullBlocks.STATION_HATCH.get().defaultBlockState();
       case RAMP ->
-          Blocks.POLISHED_DEEPSLATE_STAIRS
+          HullBlocks.STATION_RAMP
+              .get()
               .defaultBlockState()
               .setValue(StairBlock.FACING, Direction.NORTH);
-      case LIGHT -> Blocks.SEA_LANTERN.defaultBlockState();
-      case MAST -> Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState();
-      case CARGO -> Blocks.WAXED_CUT_COPPER.defaultBlockState();
+      case LIGHT -> HullBlocks.HULL_LIGHT.get().defaultBlockState();
+      case MAST -> HullBlocks.STATION_MAST.get().defaultBlockState();
+      case CARGO -> HullBlocks.STATION_CARGO.get().defaultBlockState();
+      case DISH -> HullBlocks.ROOF_DISH.get().defaultBlockState();
+      case INSIGNIA -> HullBlocks.STATION_INSIGNIA.get().defaultBlockState();
       case SALVAGE -> HabitatBlocks.STOWAGE_CRATE.get().defaultBlockState();
     };
   }

@@ -25,6 +25,8 @@ public final class LanderTemplate {
     RAMP,
     LIGHT,
     MAST,
+    DISH,
+    INSIGNIA,
     CARGO,
     SALVAGE
   }
@@ -99,6 +101,9 @@ public final class LanderTemplate {
   }
 
   private static Kind shellKind(int x, int y, int z) {
+    if (y == 7 && (x == 3 || x == 11) && z == 8 || y == 6 && z == 12 && x == 7) {
+      return Kind.INSIGNIA;
+    }
     if (z == 12 && x == 7 && y == 5) {
       return Kind.HATCH;
     }
@@ -133,9 +138,8 @@ public final class LanderTemplate {
 
   private static void antenna(Kind[][][] model) {
     place(model, 9, 10, 4, Kind.MAST);
-    fill(model, 8, 10, 11, 4, 4, Kind.MAST);
-    place(model, 9, 11, 3, Kind.MAST);
-    place(model, 9, 11, 5, Kind.LIGHT);
+    place(model, 9, 11, 4, Kind.LIGHT);
+    place(model, 6, 10, 5, Kind.DISH);
   }
 
   private static void apron(Kind[][][] model) {

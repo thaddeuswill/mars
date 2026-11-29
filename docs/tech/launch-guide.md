@@ -57,6 +57,10 @@ On Mars the **Regolith Outgasser is locked** for survival players until the goal
 6. Config (server config file): `group.size` (1 to 5) and `pace.classroom`. Recipes: Hull Plate, Oxygen Tank and Hull Door can be crafted with iron, copper and glass stand-ins; the six machines cannot yet (they cost 10 to 24 items, the grid holds 9; see the slice 2 report). Lost machines come from the creative tab or `/give`.
 7. Worlds saved before 0.3.1 keep the old stand-in for Dome stable (no air or water, no Air row) and are **not** given a starting dome: `/mars go` takes you to the old arrival point as before, so nothing you built is overwritten. To see the new loop, start a new world.
 
+### Inspect the station livery
+
+Enter Mars on a fresh world and check the cargo lander north of Cairn. Look for the orbital station badge on both flanks and above the closed hatch. The eight Station blocks are also in the Mars creative tab.
+
 ### Build a sealed room (Stage 3 slice 1)
 
 Three building blocks are in the **Mars Terraforming** creative tab: **Hull Plate**, **Hull Glass**, **Hull Door**. There are no recipes yet (slice 2). To try the sealing check:
