@@ -1,0 +1,75 @@
+# Merged line (0.4.11-stage3-merge): Field locker (air only), Hana's bench scoop, surface sample, core drill, ice core, lander, suit air bar.
+# Fresh Cairn world only. Dome corner (-3, 80, -4); the Field locker is at (5, 81, 6); the bench at (-1, 81, 8). The replay patches the Greenhouse crack and levels the two core footprints.
+wait 100
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /mars go
+wait 170
+closescreen
+cmd /mars landing skip
+cmd /setblock -3 82 8 mars:hull_plate
+cmd /fill 2 80 27 4 80 29 minecraft:red_sandstone
+cmd /fill 2 81 27 4 83 29 minecraft:air
+cmd /fill 12 80 32 14 80 34 minecraft:red_sandstone
+cmd /fill 12 81 32 14 83 34 minecraft:air
+cmd /gamemode survival
+cmd /mars suitair set 100
+view 8.5 82.6 5.5 90 15
+wait 40
+shot merged_0_locker
+use 5 81 6
+wait 40
+hud on
+shot merged_1_locker_filled_no_kit
+inventory
+wait 20
+shot merged_2_inventory_after_locker
+closescreen
+cmd /tp @s 0.5 81.1 8.5 90 15
+wait 75
+use -1 81 8
+wait 32
+shot merged_3_bench_scoop
+inventory
+wait 20
+shot merged_4_inventory_scoop
+closescreen
+cmd /tp @s 8.5 81.1 17.5 180 20
+wait 75
+slot 2
+use 8 80 16
+wait 30
+shot merged_5_sample_collected
+cmd /tp @s 0.5 81.1 8.5 90 15
+wait 75
+slot 3
+use -1 81 8
+wait 32
+shot merged_6_sample_filed_drill
+inventory
+wait 20
+shot merged_7_inventory_drill
+closescreen
+cmd /tp @s 3.5 81.1 30.5 180 8
+wait 75
+slot 3
+use 3 82 28
+wait 30
+shot merged_8_core_taken
+cmd /tp @s 0.5 81.1 8.5 90 32
+wait 75
+slot 4
+use -1 81 8
+wait 32
+shot merged_9_dry_core_filed
+view -12.5 88.5 -3.5 -116 1
+wait 80
+shot merged_10_cargo_lander
+cmd /mars suitair set 40
+cmd /effect give @s minecraft:slow_falling 120 0 true
+view 8.5 100 71.5 180 20
+wait 100
+hud on
+shot merged_11_suit_air_outside
+quit
