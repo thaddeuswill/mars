@@ -1,0 +1,18 @@
+# Fresh world. Use the regular Mars arrival and walk the recap buttons.
+wait 100
+cmd /mars go
+wait 190
+shot cairn_earth_to_mars
+button landing.recap.continue
+wait 24
+shot cairn_handover
+button landing.recap.continue
+wait 24
+shot cairn_after_storm
+button landing.recap.continue
+wait 24
+shot cairn_first_shift
+button landing.button.start
+wait 25
+shot cairn_checklist_active
+quit
