@@ -1,12 +1,8 @@
 {
- "parent": "minecraft:block/cube",
- "textures": {
-  "particle": "mars:block/habitat_bench_side",
-  "down": "mars:block/habitat_bench_side",
-  "up": "mars:block/sample_bench_top",
-  "north": "mars:block/habitat_bench_front",
-  "south": "mars:block/habitat_bench_front",
-  "east": "mars:block/habitat_bench_side",
-  "west": "mars:block/habitat_bench_side"
- }
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mars:block/sample_bench_side",
+    "top": "mars:block/sample_bench_top",
+    "bottom": "mars:block/station_frame"
+  }
 }

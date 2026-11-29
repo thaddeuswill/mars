@@ -9,11 +9,11 @@ This page tells you what to download and where to put it. No programming needed.
 1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
 2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
 3. Install **NeoForge 21.1.267** with **Install client** (section 3).
-4. Download [`downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar`](downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar) and put it in your `mods` folder (sections 4 and 5).
+4. Download [`downloads/mars-terraforming-0.4.11-stage3-merge.jar`](downloads/mars-terraforming-0.4.11-stage3-merge.jar) and put it in your `mods` folder (sections 4 and 5).
 5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
 6. For block names, a minimap, and waypoints, add Jade and Xaero’s maps (section 6a).
 
-**What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges. **New in 0.4.4:** the Lander Supply Chest now holds a rock hammer (mines the ore blocks) and an Assembly Bench (builds the solar panel, battery, Oven, oxygen maker, Monitor and hull parts from counted stacks); the J screen is the one journal; the dome rows on the Monitor are called Dome air and Dome water. **New in 0.4.6:** the first sample-return job. Press the Field locker in the Suit Room for a scoop and sample tubes (it also refills your suit air; watch the air bar when you go out). Walk to Site A (the cairn with an orange flag, about 117 blocks from the airlock), scoop loose soil beside the dark rocks into a tube, and carry the survey sample to the Sample Bench in the Greenhouse for Hana's result card. Coring (the drill) is not in yet. Useful test commands: `/mars quest status`, `/mars quest kit`.
+**What you will find in this build:** the Mars world with a starting dome (lit rooms, habitat bunks, stowage, oxygen and water machines), the Planetary Monitor with history plot and next goal, the BELL Landing checklist and the Keeper's Journal, power from solar panels and batteries, dust on panels with a brush, the first dust storm, polar frost, and the sky and fog that change with air pressure. Not built yet: the storm sky overlay, the first forecast card (F1) and later phases. It is a prototype; expect rough edges. **New in 0.4.4:** the Lander Supply Chest now holds a rock hammer (mines the ore blocks) and an Assembly Bench (builds the solar panel, battery, Oven, oxygen maker, Monitor and hull parts from counted stacks); the J screen is the one journal; the dome rows on the Monitor are called Dome air and Dome water. **New in 0.4.11 (merged build):** the Cairn campaign and the audit fixes are in one build. Hana's Sample Bench issues your scoop, then the core drill and the field-water kit (see step 6 of section 6); the Field locker in the Suit Room fills your suit air (watch the air bar when you go out). The cargo lander with its salvage apron stands outside the habitat. Useful test commands: `/mars suitair`, `/mars landing skip`.
 
 ## 1. What you need
 
@@ -43,9 +43,9 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The mod is one file: **`mars-terraforming-0.4.6-stage3-survey-s3.jar`** (the version number changes as we build; any name ending in `.jar` works).
+The mod is one file: **`mars-terraforming-0.4.11-stage3-merge.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-- **Easiest:** open [`downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar`](downloads/mars-terraforming-0.4.6-stage3-survey-s3.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.11-stage3-merge.jar`](downloads/mars-terraforming-0.4.11-stage3-merge.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
 Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
@@ -68,9 +68,12 @@ Then start the **NeoForge** installation from the Launcher. On the title screen 
 
 1. **Singleplayer → Create New World.** Any settings. Turn **Allow Cheats on** if you want the test commands below.
 2. **Always make a new world** after updating the mod. Only new worlds get the current Mars terrain. An older world keeps its old flat Mars.
-3. Press **T** and type `/mars go`. You land on Mars (planet 1). `/mars back` returns you.
+3. Press **T** and type `/mars go`. You arrive in Cairn’s bunk room. Read or skip the mission recap, then choose whether to start the checklist. `/mars back` returns you.
 4. Right-click the **Planetary Monitor** block (creative inventory, "Mars Terraforming" tab) or type `/mars monitor`. It shows pressure, temperature, power and your next goal.
 5. Press **J** for the **Keeper's Journal**.
+6. After Landing, patch the Greenhouse crack and right-click **Hana's Sample Bench** in the Greenhouse. Take the hand scoop out the south airlock, sample the loose soil beside the dark rock, and bring it back to Hana's bench. The bench issues your core drill and the coordinates for both survey banks. Drill a basalt cap and return the sealed core for analysis. After ice is confirmed, use the issued **Water Station Kit** on the confirmed cap, attach a power pack, and bring the sealed water back to the bench.
+
+On a fresh generated Cairn world, the cargo lander is outside the habitat. Look north first. The habitat uses the same station livery, with an amber-marked surface airlock on its south side. Its exterior apron has a named salvage crate beside the ramp. Look for the orbital station badge on both sides and above the hatch.
 
 ### Useful commands (cheats on)
 

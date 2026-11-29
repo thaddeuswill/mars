@@ -1,9 +1,11 @@
 package mars.hull;
 
 import java.util.List;
+import mars.dimension.MarsChunkGenerator;
 import mars.dome.DomeTemplate;
 import mars.machines.MarsMachines;
 import mars.machines.SolarPanelBlock;
+import mars.terrain.TerrainMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +68,20 @@ public final class StarterDome {
           new BlockPos(ARRIVAL_X - DomeTemplate.SPAWN_X, floorY, ARRIVAL_Z - DomeTemplate.SPAWN_Z);
       place(level, origin, groupSize);
       d.setOrigin(origin);
+      if (level.getChunkSource().getGenerator() instanceof MarsChunkGenerator generator
+          && generator.mode() == TerrainMode.NOISE_V1) {
+        BlockPos lander = CairnLander.install(level, origin);
+        if (lander != null) {
+          LOG.info(
+              "Cairn cargo lander placed at {} in {}",
+              lander.toShortString(),
+              level.dimension().location());
+        } else {
+          LOG.info(
+              "Cairn cargo lander omitted in {}: both apron sites are occupied or unsupported",
+              level.dimension().location());
+        }
+      }
       LOG.info(
           "Starting dome placed at {} in {} (group {})",
           origin.toShortString(),
@@ -73,7 +89,7 @@ public final class StarterDome {
           groupSize);
     }
     ensureFieldLocker(level, d.origin());
-    ensureSampleBench(level, d.origin());
+    mars.sample.SampleReturn.install(level, d.origin());
     return spawnPos(d.origin());
   }
 
@@ -86,15 +102,6 @@ public final class StarterDome {
     if (level.getBlockState(pos).isAir()) {
       level.setBlock(
           pos, facing(MarsMachines.FIELD_LOCKER.get(), Direction.EAST), Block.UPDATE_CLIENTS);
-    }
-  }
-
-  /** The same for Hana's bench in the Greenhouse annex (a dome placed before slice S3). */
-  public static void ensureSampleBench(ServerLevel level, BlockPos origin) {
-    BlockPos pos = origin.offset(DomeTemplate.SAMPLE_BENCH_X, 1, DomeTemplate.SAMPLE_BENCH_Z);
-    if (level.getBlockState(pos).isAir()) {
-      level.setBlock(
-          pos, MarsMachines.SAMPLE_BENCH.get().defaultBlockState(), Block.UPDATE_CLIENTS);
     }
   }
 
@@ -197,6 +204,10 @@ public final class StarterDome {
     Direction f = dir(c.face());
     return switch (c.kind()) {
       case AIR -> null;
+      case STATION_FRAME -> HullBlocks.STATION_FRAME.get().defaultBlockState();
+      case STATION_TREAD -> HullBlocks.STATION_TREAD.get().defaultBlockState();
+      case STATION_SAFETY -> HullBlocks.STATION_SAFETY.get().defaultBlockState();
+      case STATION_INSIGNIA -> HullBlocks.STATION_INSIGNIA.get().defaultBlockState();
       case HULL -> HullBlocks.HULL_PLATE.get().defaultBlockState();
       case HULL_BASE -> HullBlocks.HULL_PLATE_BASE.get().defaultBlockState();
       case HULL_RIM -> HullBlocks.HULL_PLATE_RIM.get().defaultBlockState();
@@ -239,7 +250,6 @@ public final class StarterDome {
               .setValue(net.minecraft.world.level.block.LecternBlock.FACING, f);
       case BENCH -> Blocks.CRAFTING_TABLE.defaultBlockState();
       case FIELD_LOCKER -> facing(MarsMachines.FIELD_LOCKER.get(), f);
-      case SAMPLE_BENCH -> MarsMachines.SAMPLE_BENCH.get().defaultBlockState();
       case CRATE, LOCKER ->
           mars.habitat.HabitatBlocks.STOWAGE_CRATE
               .get()

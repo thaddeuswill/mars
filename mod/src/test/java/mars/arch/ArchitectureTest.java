@@ -35,8 +35,6 @@ class ArchitectureTest {
             "mars.learning..",
             "mars.terrain..",
             "mars.fauna..",
-            "mars.quest..",
-            "mars.sample..",
             "mars.suitair..")
         .and()
         .haveNameNotMatching(

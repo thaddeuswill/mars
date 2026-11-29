@@ -1,0 +1,26 @@
+# Fresh Cairn world only. Setup skips the previously tested Landing and patches the crack as a fixture.
+wait 100
+cmd /mars go
+wait 170
+closescreen
+cmd /mars landing skip
+cmd /setblock -3 82 8 mars:hull_plate
+cmd /tp @s 0.5 81.1 8.5 90 15
+cmd /gamemode survival
+wait 75
+use -1 81 8
+wait 32
+shot sample_briefing
+cmd /tp @s 8.5 81.1 17.5 180 20
+wait 75
+slot 2
+use 8 80 16
+wait 30
+shot sample_collected
+cmd /tp @s 0.5 81.1 8.5 90 15
+wait 75
+slot 3
+use -1 81 8
+wait 32
+shot sample_filed
+quit

@@ -57,6 +57,10 @@ On Mars the **Regolith Outgasser is locked** for survival players until the goal
 6. Pace and group size are one switch, `/mars pace` (see the commands table); the old `group.size` and `pace.classroom` config options were removed because nothing read them (audit D-8). The server config file `mars-server.toml` now has one option, `creativeGateBypass`. Crafting: Hull Plate, Oxygen Tank, Hull Door, Seal Kit, Panel Brush, Rock Hammer and Assembly Bench are crafting-table recipes. Every machine and the other hull parts are built at the **Assembly Bench** (right-click it, click the part; it takes the counted stacks from your inventory; costs are in `pack/data/mars/recipe_costs.json`). The starter chest holds one rock hammer and one bench. The hammer mines the six stone-tool ore blocks; magnetic ore waits for a later drill.
 7. Worlds saved before 0.3.1 keep the old stand-in for Dome stable (no air or water, no Air row) and are **not** given a starting dome: `/mars go` takes you to the old arrival point as before, so nothing you built is overwritten. To see the new loop, start a new world.
 
+### Inspect the station livery
+
+Enter Mars on a fresh world and check the cargo lander north of Cairn. Look for the orbital station badge on both flanks and above the closed cargo hatch. Cairn has matching trim and badges beside its Ops windows and above the surface airlock. Hana’s sample bench has purple instrumentation and the field-water module has blue instrumentation. The eight Station blocks are also in the Mars creative tab.
+
 ### Build a sealed room (Stage 3 slice 1)
 
 Three building blocks are in the **Mars Terraforming** creative tab: **Hull Plate**, **Hull Glass**, **Hull Door**. There are no recipes yet (slice 2). To try the sealing check:
@@ -120,21 +124,18 @@ These commands require operator rights and work in a Mars dimension.
 | `/mars storm schedule <sols> [length]` | Schedule a storm for a test. The warning goes out immediately. During the storm, solar supply falls by 60% multiplied by the storm cap and the Monitor shows the sunlight loss. |
 | `/mars storm end` | Start clearing an active storm. |
 
-### Survey job commands (sample-return S1 to S3)
+### Field locker, suit air and the sample return (merged line)
 
-The first survey job starts when any player has finished or skipped the Landing. The Field locker is in the Suit Room (west end). Right-click it: it fills your suit air, plays Hana's recorded note the first time (sneak-click plays it again) and gives you a scoop and four sample tubes. Reading a wall oxygen tank also refills your suit. The suit holds 6 minutes outside (10 after Dome stable); the HUD bar warns before you run out, and at 0 you are called back to the airlock with nothing lost. Site A (two dark outcrops and a cairn with an orange flag, about 117 blocks from the airlock) is built when you take the note; BELL says which way to walk. Hold the scoop and right-click dark loose soil beside the rocks: one empty tube becomes a survey sample (the tooltip says where and when it was taken). Right-click Hana's bench in the Greenhouse with it for the result card; with an empty hand the bench shows the last card again. The rock hammer takes a chip from bare rock the same way. The drill and the cold bank are not built yet (S4).
+There is one sample return: Hana's Sample Bench (Cairn campaign). After the Landing and the Greenhouse patch, right-click the bench for the Hand Scoop, scoop the marked soil, and bring the sample back; the bench then issues the portable core drill, and later the field-water kit (see `docs/team/reports/2026-11-29-technical-lead-branch-merge-2.md`). The **Field locker** (Suit Room, west end) only fills your suit air; reading a wall tank fills it too. Suit air counts only outside the dome (6 minutes at first, 10 after Dome stable), warns near the walk home, and at zero calls you back to the airlock with nothing lost.
 
 | Command | Use |
 |---|---|
-| `/mars quest status` | Any player: the eight steps (P pending, D done, A auto, S skipped), the active step, the core attempt, whether ice is confirmed. |
-| `/mars quest kit` | Any player: give the kit, or only the items you lost (one free re-issue per player every 120 s, data `reissue_cooldown_seconds`; operators are never made to wait). |
-| `/mars quest skip_step` | Any player: skip the active step. Skipping step 1 or 2 still gives the kit. Logged on the server without any player name. |
-| `/mars quest air` | Any player: show your suit air in seconds. |
-| `/mars quest set <1-8>`, `/mars quest reset` | Operator (level 2): put the job at a step (earlier open steps read skipped), or forget the job. Logged. |
-| `/mars quest event <kind> [material]` | Operator: post a quest event by hand (kinds: landing_done, note_read, kit_held, at_site_a, sampled, analysed, at_site_b, cored; materials: regolith_beside_basalt, loose_regolith, basalt_chip, duricrust_chip, ice_core, dry_core). For testing the state machine before S3 and S4 exist. |
-| `/mars quest air set <seconds>` | Operator: set your suit air (for testing the warnings). |
+| `/mars suitair` | Any player: show your suit air in seconds. |
+| `/mars suitair set <seconds>` | Operator (level 2): set your suit air (to test the warnings). |
 
-Network protocol is now 6 (the suit air bar, the bench's result card); clients and servers must both run this build.
+The `/mars quest ...` commands of the survey job (slices S1 to S3) no longer exist.
+
+Network protocol is now 7 (the suit air bar); clients and servers must both run this build.
 
 ### Landing and journal book commands
 

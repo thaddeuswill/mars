@@ -38,9 +38,4 @@ public final class ClientPayloadHandlers {
       mars.story.quest.QuestPayloads.SuitAir payload, IPayloadContext context) {
     SuitAirClient.set(payload);
   }
-
-  public static void onResultCard(
-      mars.story.quest.QuestPayloads.ResultCard payload, IPayloadContext context) {
-    Minecraft.getInstance().setScreen(new ResultCardScreen(payload));
-  }
 }

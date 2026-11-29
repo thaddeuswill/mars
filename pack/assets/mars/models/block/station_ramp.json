@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mars:block/station_tread",
+    "top": "mars:block/station_tread",
+    "side": "mars:block/station_tread"
+  }
+}

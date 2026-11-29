@@ -50,11 +50,6 @@ public final class DomeTemplate {
 
   public static final int FIELD_LOCKER_Z = 10;
 
-  /** Hana's sample bench ('H' in the plan), in the Greenhouse annex (Hab B). */
-  public static final int SAMPLE_BENCH_X = 4;
-
-  public static final int SAMPLE_BENCH_Z = 10;
-
   /** Interior footprints, in template coordinates. Doorways are between rooms. */
   public enum Room {
     SHELTER(1, 6, 1, 7),
@@ -95,6 +90,10 @@ public final class DomeTemplate {
   public enum Kind {
     AIR,
     HULL,
+    STATION_FRAME,
+    STATION_TREAD,
+    STATION_SAFETY,
+    STATION_INSIGNIA,
     /** Hull plate, base course: the perimeter wall at y 1 (cream band). */
     HULL_BASE,
     /** Hull plate, roof rim: the perimeter roof at y 4 (cream band). */
@@ -123,9 +122,7 @@ public final class DomeTemplate {
     /** The Ops locker: a crate that StarterDome fills with Seal Kits (landing-spec section 2). */
     LOCKER,
     /** The Field locker in the Suit Room: issues the survey kit and fills the suit air. */
-    FIELD_LOCKER,
-    /** Hana's sample bench in the Greenhouse annex. */
-    SAMPLE_BENCH
+    FIELD_LOCKER
   }
 
   /** Which way a block faces (the direction its front looks). */
@@ -150,7 +147,7 @@ public final class DomeTemplate {
     "#TT.TTT#L......#OO....#",
     "###D#######D######D####",
     "#......#RR...RR#......#",
-    "#...H..#K....FF#cc....#",
+    "#......#K....FF#cc....#",
     "#......####D####......E",
     "*......###...###cccc..#",
     "#gggggg###d..###......#",
@@ -229,7 +226,7 @@ public final class DomeTemplate {
     for (int z = 0; z < SIZE_Z; z++) {
       for (int x = 0; x < SIZE_X; x++) {
         char c = PLAN[z].charAt(x);
-        out.add(new Cell(x, 0, z, Kind.HULL, Face.NORTH)); // the floor is hull plate everywhere
+        out.add(new Cell(x, 0, z, floorKind(x, z), Face.NORTH));
         out.add(
             new Cell(
                 x,
@@ -244,9 +241,7 @@ public final class DomeTemplate {
         switch (c) {
           case '#' -> {
             for (int y = 1; y <= 3; y++) {
-              out.add(
-                  new Cell(
-                      x, y, z, y == 1 && perimeter(x, z) ? Kind.HULL_BASE : Kind.HULL, Face.NORTH));
+              out.add(new Cell(x, y, z, wallKind(x, y, z), Face.NORTH));
             }
           }
           case '=' -> {
@@ -274,7 +269,9 @@ public final class DomeTemplate {
           case 'D', 'A' -> {
             out.add(new Cell(x, 1, z, Kind.DOOR, doorFace(x, z)));
             out.add(new Cell(x, 2, z, Kind.DOOR_UPPER, doorFace(x, z)));
-            out.add(new Cell(x, 3, z, Kind.HULL, Face.NORTH)); // lintel
+            out.add(
+                new Cell(
+                    x, 3, z, c == 'A' ? Kind.STATION_INSIGNIA : Kind.HULL, Face.NORTH)); // lintel
           }
           case 'M' -> out.add(new Cell(x, 1, z, Kind.MONITOR, Face.SOUTH));
           case 'T' -> out.add(new Cell(x, 1, z, Kind.TANK, Face.NORTH));
@@ -305,7 +302,6 @@ public final class DomeTemplate {
           case 'L' -> out.add(new Cell(x, 1, z, Kind.LOCKER, Face.NORTH));
           case 'c' -> out.add(new Cell(x, 1, z, Kind.CRATE, Face.NORTH));
           case 'K' -> out.add(new Cell(x, 1, z, Kind.FIELD_LOCKER, Face.EAST));
-          case 'H' -> out.add(new Cell(x, 1, z, Kind.SAMPLE_BENCH, Face.NORTH));
           default -> {
             // '.', bays, racks, refill points, greenhouse beds and the dust-off station are
             // floor markers in this slice: nothing is built there yet.
@@ -314,6 +310,29 @@ public final class DomeTemplate {
       }
     }
     return out;
+  }
+
+  private static Kind floorKind(int x, int z) {
+    if (z >= 11 && x >= 10 && x <= 12) {
+      return z == 11 || z == 15 ? Kind.STATION_SAFETY : Kind.STATION_TREAD;
+    }
+    return Kind.HULL;
+  }
+
+  private static Kind wallKind(int x, int y, int z) {
+    if (!perimeter(x, z)) {
+      return Kind.HULL;
+    }
+    if (y == 1) {
+      return Kind.HULL_BASE;
+    }
+    if (z == 0 && (x == 8 || x == 14) && y == 3) {
+      return Kind.STATION_INSIGNIA;
+    }
+    if (z == SIZE_Z - 1 && (x == 10 || x == 12) && y == 2) {
+      return Kind.STATION_SAFETY;
+    }
+    return y == 3 ? Kind.STATION_FRAME : Kind.HULL;
   }
 
   /** Cells on the outer wall of the 23 x 16 shell. */

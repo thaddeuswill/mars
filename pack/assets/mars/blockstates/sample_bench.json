@@ -1,7 +1,5 @@
 {
- "variants": {
-  "": {
-   "model": "mars:block/sample_bench"
+  "variants": {
+    "": { "model": "mars:block/sample_bench" }
   }
- }
 }

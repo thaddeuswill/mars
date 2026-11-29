@@ -99,12 +99,7 @@ def recolor_crate(name):
     return im
 
 
-save(scoop(), "textures/item/sample_scoop.png")
-save(tube(), "textures/item/sample_tube.png")
-write_json("models/item/sample_scoop.json",
-           {"parent": "minecraft:item/handheld", "textures": {"layer0": "mars:item/sample_scoop"}})
-write_json("models/item/sample_tube.json",
-           {"parent": "minecraft:item/generated", "textures": {"layer0": "mars:item/sample_tube"}})
+# The scoop and tube items left with the merge (the Sample Return has its own hand scoop).
 for face in ("side", "front"):
     save(recolor_crate("stowage_crate_%s.png" % face), "textures/block/field_locker_%s.png" % face)
 write_json("models/block/field_locker.json",

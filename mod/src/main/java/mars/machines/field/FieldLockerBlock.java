@@ -15,10 +15,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The Field locker in the Suit Room (build spec 2.4): right-click fills the suit air, plays Hana's
- * recorded note the first time, and hands out the field kit or re-issues what is lost. It holds no
- * items, so nothing in it can run out. Sneak-click plays the note again. Cost: one saved-data
- * lookup per click.
+ * The Field locker in the Suit Room: right-click fills the suit air. It holds no items, so nothing
+ * in it can run out. It issues no kit: Hana's Sample Bench issues the scoop and the drill. Cost:
+ * one saved-data lookup per click.
  */
 public class FieldLockerBlock extends HorizontalDirectionalBlock {
   public static final MapCodec<FieldLockerBlock> CODEC = simpleCodec(FieldLockerBlock::new);
@@ -48,7 +47,7 @@ public class FieldLockerBlock extends HorizontalDirectionalBlock {
   protected InteractionResult useWithoutItem(
       BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
     if (player instanceof ServerPlayer sp) {
-      QuestService.useLocker(sp, sp.isShiftKeyDown());
+      QuestService.useLocker(sp);
     }
     return InteractionResult.sidedSuccess(level.isClientSide);
   }

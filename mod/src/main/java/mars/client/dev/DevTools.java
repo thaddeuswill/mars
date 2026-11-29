@@ -278,6 +278,28 @@ public final class DevTools {
           log("mouse: " + e);
         }
       }
+      case "button" -> {
+        if (mc.screen != null) {
+          var button =
+              mc.screen.children().stream()
+                  .filter(net.minecraft.client.gui.components.Button.class::isInstance)
+                  .map(net.minecraft.client.gui.components.Button.class::cast)
+                  .filter(
+                      candidate ->
+                          candidate.active
+                              && candidate.getMessage().getContents()
+                                  instanceof
+                                  net.minecraft.network.chat.contents.TranslatableContents label
+                              && label.getKey().equals(p[1]))
+                  .findFirst();
+          if (button.isPresent()) {
+            button.get().onPress();
+            log("pressed button " + p[1]);
+            break;
+          }
+        }
+        log("button unavailable: " + p[1]);
+      }
       case "closescreen" -> mc.setScreen(null);
       case "hud" -> mc.options.hideGui = !"on".equals(p[1]);
       case "fps" ->

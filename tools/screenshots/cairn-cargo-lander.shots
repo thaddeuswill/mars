@@ -1,0 +1,28 @@
+# Fresh generated Mars world. Normal arrival builds Cairn and the cargo lander.
+wait 100
+cmd /mars go
+wait 190
+closescreen
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 2600
+view -35.5 102.5 -4.5 -94 20
+wait 100
+shot cairn_lander_establishing
+view -12.5 88.5 -3.5 -116 1
+wait 80
+shot cairn_lander_approach
+view 8.5 82 -8.5 180 -11
+wait 80
+shot cairn_lander_ramp
+view 11.5 82.1 -10.5 180 12
+wait 75
+use 11 82 -12
+wait 20
+shot cairn_lander_salvage
+closescreen
+view 8.5 81.7 14.5 0 8
+wait 75
+shot cairn_south_route
+quit

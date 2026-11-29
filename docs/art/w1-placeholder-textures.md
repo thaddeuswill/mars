@@ -111,22 +111,11 @@ Drawn by `tools/art-preview/gen_field_tool_textures.py` (add-only: it never over
 | Rock Hammer (real: Apollo geology hammer, VERIFIED field-tools.md) | `textures/item/rock_hammer.png` | iron-grey head on a diagonal haft, rust flecks | A geology hammer: flat face, pick end, plain handle. Not a pickaxe |
 | Assembly Bench (real idea: ISS Maintenance Work Area; game invention for the counted menu) | `textures/block/assembly_bench_top.png`, `assembly_bench_side.png` | grey work surface with an orange strip; side with a drawer front | A low workbench with tool rail and parts bins, alloy grey, no wood |
 
-## Survey kit placeholders (sample-return slice S2, added 2026-11-29)
+## Field locker placeholder (sample-return slice S2, added 2026-11-29; the scoop and tube art left with the merge, 2026-11-29)
 
 Drawn by `tools/art-preview/gen_survey_kit_textures.py` (add-only: it never overwrites an existing file). Same rule: replace the PNG with the same name. Real references are in `docs/science/field-tools.md`.
 
 | Block or item | File | Placeholder look | Final art should show |
 |---|---|---|---|
-| Sampling Scoop (real: Apollo hand scoop, NTRS 20110007961, VERIFIED field-tools.md) | `textures/item/sample_scoop.png` | grey trowel-shaped bowl on a short orange handle, diagonal | A trowel-head scoop on a short handle, alloy and orange, not a shovel |
-| Sample Tube (real: Mars 2020 sealed tubes, NTRS 20210007841, VERIFIED field-tools.md) | `textures/item/sample_tube.png` | clear tube with alloy caps and an orange label band | A slim sealed tube with a cap and a label band |
 | Field Locker (game design) | `textures/block/field_locker_side.png`, `field_locker_front.png`; model `models/block/field_locker.json` (child of `stowage_crate`) | the stowage crate with a safety-orange band, so it reads differently from the Ops locker | A wall locker with a labeled door in the Suit Room; same 16 px per m scale |
-
-## Sample bench and survey sample placeholders (sample-return slice S3, added 2026-11-29)
-
-Drawn by `tools/art-preview/gen_sample_bench_textures.py` (add-only: it never overwrites an existing file). Same rule: replace the PNG with the same name. The bench model reuses the habitat bench front and side textures (`models/block/sample_bench.json`); only the top is new.
-
-| Block or item | File | Placeholder look | Final art should show |
-|---|---|---|---|
-| Sample Bench (game-sized version of a real idea: Phoenix TEGA and MECA soil lab, VERIFIED machine-references.md) | `textures/block/sample_bench_top.png` | the habitat bench top with an inset soil tray, a viewer stand with a lens and an orange front strip | A small lab bench: sample tray, magnifier or microscope stand, sealed-tube rack; alloy grey, no wood |
-| Survey Sample (real: Apollo labeled samples, Mars 2020 sealed tubes; NTRS 20240009312, 20210007841, VERIFIED field-tools.md) | `textures/item/sample.png` | the sample tube with dark soil in the lower half and an orange label band | A sealed tube holding dark soil; four tints by material are optional (spec 12.1) |
 
