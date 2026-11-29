@@ -49,6 +49,11 @@ public final class SampleReturn {
       ITEMS.register(
           "surface_sample", () -> new SurfaceSampleItem(new Item.Properties().stacksTo(1)));
 
+  static final DeferredItem<Item> DRILL =
+      ITEMS.register("core_drill", () -> new CoreSurvey.Drill(new Item.Properties().stacksTo(1)));
+  static final DeferredItem<Item> CORE =
+      ITEMS.register("survey_core", () -> new CoreSurvey.Core(new Item.Properties().stacksTo(1)));
+
   private SampleReturn() {}
 
   public static void register(IEventBus modBus) {
@@ -161,7 +166,7 @@ public final class SampleReturn {
       return;
     }
     if (data.completed(player.getUUID())) {
-      tell(player, "result");
+      CoreSurvey.atBench(player, data, StarterDome.data(level).origin());
       return;
     }
     if (!LandingService.landingOver(player)) {
@@ -188,6 +193,7 @@ public final class SampleReturn {
         inventory.setChanged();
         data.complete(player.getUUID());
         tell(player, "result");
+        CoreSurvey.atBench(player, data, StarterDome.data(level).origin());
         return;
       }
       hasScoop |= stack.is(SCOOP.get());

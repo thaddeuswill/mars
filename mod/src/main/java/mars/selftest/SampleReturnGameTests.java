@@ -53,6 +53,14 @@ public final class SampleReturnGameTests {
       level.setBlockAndUpdate(surface.above(), Blocks.AIR.defaultBlockState());
       level.setBlockAndUpdate(surface.above(2), Blocks.AIR.defaultBlockState());
     }
+    for (BlockPos pad : new BlockPos[] {origin.offset(6, 0, 32), origin.offset(16, 0, 37)}) {
+      for (BlockPos floor : BlockPos.betweenClosed(pad.offset(-1, 0, -1), pad.offset(1, 0, 1))) {
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        for (int y = 1; y <= 3; y++) {
+          level.setBlockAndUpdate(floor.above(y), Blocks.AIR.defaultBlockState());
+        }
+      }
+    }
     var player = LandingGameTests.player(level, "[Sample]", 9);
     mars.story.landing.LandingData.get(level).forgetForTest(player.getUUID());
     BlockPos crack = origin.offset(0, 2, 12);
@@ -129,6 +137,47 @@ public final class SampleReturnGameTests {
               "completed=" + quest.completed(player.getUUID()),
               quest.completed(player.getUUID())
                   && inventoryItem(player, "surface_sample").isEmpty());
+      ItemStack drill = inventoryItem(player, "core_drill");
+      boolean coreSites = !drill.isEmpty() && quest.drySite() != null && quest.iceSite() != null;
+      ok &=
+          SelfTest.check(
+              "core_survey.kit",
+              "filing the surface sample issues the drill and establishes two core sites",
+              "dry=" + quest.drySite() + " ice=" + quest.iceSite(),
+              coreSites);
+      if (coreSites) {
+        placePlayer(player, quest.drySite().south());
+        useScoop(player, drill, quest.drySite());
+        boolean dryCollected = !inventoryItem(player, "survey_core").isEmpty();
+        placePlayer(player, bench.south());
+        SampleReturn.interact(player, bench);
+        ok &=
+            SelfTest.check(
+                "core_survey.dry_recovery",
+                "filing a dry core consumes it and keeps the second site open",
+                "dry=" + quest.dryFiled(player.getUUID()),
+                dryCollected
+                    && quest.dryFiled(player.getUUID())
+                    && !quest.iceFiled(player.getUUID())
+                    && inventoryItem(player, "survey_core").isEmpty());
+        placePlayer(player, quest.iceSite().south());
+        useScoop(player, drill, quest.iceSite());
+        boolean iceCollected = !inventoryItem(player, "survey_core").isEmpty();
+        placePlayer(player, bench.south());
+        SampleReturn.interact(player, bench);
+        var coreSave =
+            SampleReturnData.load(
+                quest.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+        ok &=
+            SelfTest.check(
+                "core_survey.confirmed_saved",
+                "the second core confirms ice and the result survives a save round trip",
+                "ice=" + coreSave.iceFiled(player.getUUID()),
+                iceCollected
+                    && coreSave.dryFiled(player.getUUID())
+                    && coreSave.iceFiled(player.getUUID())
+                    && inventoryItem(player, "survey_core").isEmpty());
+      }
     }
     if (ok) {
       helper.succeed();

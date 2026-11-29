@@ -47,4 +47,4 @@ Use one agreed, repeatable stress window and state its conditions in the trial p
 
 Test pass and fail on the same seed. A pass persists across save and reopen and produces a next-crew plan that incorporates at least one selected, measured finding. A fail preserves progress, names the missing evidence or service and allows a retry. Verify that repeatedly opening the report neither duplicates rewards nor changes recorded results. Once a fresh player can reach the ending, run the [solo timing checklist](playtest-plan.md#cairn-eight-hour-campaign-check) without commands or coaching.
 
-The surface leg now runs from the bench briefing through a labeled sample and Hana’s saved response. The wider field kit, dry-core recovery, station objectives and final report still need work before an end-to-end timing run can validate the budget.
+Both sample legs now run from the bench briefing through a labeled sample or core and Hana’s saved response. The surface kit and portable drill are replaceable, and the dry result points to the second site. The wider field kit, station objectives and final report still need work before an end-to-end timing run can validate the budget.

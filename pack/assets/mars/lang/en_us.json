@@ -328,5 +328,15 @@
   "sample_return.collected": "Sample labeled. Bring it to Hana's Sample Bench in the Greenhouse.",
   "sample_return.result": "Hana's note: This is just the surface. The next core site is the shaded bank along the old rover route.",
   "sample_return.tooltip": "%1$s · %2$s · Sol %3$s",
-  "sample_return.site_name": "Cairn Outcrop"
+  "sample_return.site_name": "Cairn Outcrop",
+  "item.mars.core_drill": "Portable Core Drill",
+  "item.mars.survey_core": "Sealed Survey Core",
+  "core_survey.briefing": "Hana's survey note: Follow the south route to either basalt cap. The nearer bank is at %1$s. The farther bank is at %2$s. Use the drill on a cap and bring the sealed core back here.",
+  "core_survey.dry": "Hana's note: This core came back dry. The farther bank at %s is still worth checking. Bring that core here.",
+  "core_survey.retry": "Try the basalt cap at the farther bank, %s, and bring its core to Hana's bench.",
+  "core_survey.confirmed": "Hana's note: Ground ice confirmed. Keep this site on record for the water station.",
+  "core_survey.collected": "Core sealed. Bring it to Hana's Sample Bench.",
+  "core_survey.wrong_site": "Use the drill on an intact basalt cap at a marked survey bank.",
+  "core_survey.unavailable": "The survey banks are unavailable. Check back at Hana's bench.",
+  "core_survey.label": "Survey coordinates: %s"
 }
