@@ -46,6 +46,9 @@ public final class MarsMod {
     modBus.addListener(mars.monitor.MonitorNetwork::register);
     NeoForge.EVENT_BUS.register(mars.story.landing.LandingService.class);
     NeoForge.EVENT_BUS.addListener(mars.story.landing.LandingCommands::register);
+    NeoForge.EVENT_BUS.register(mars.story.quest.QuestService.class);
+    NeoForge.EVENT_BUS.register(mars.story.quest.SuitAirService.class);
+    NeoForge.EVENT_BUS.addListener(mars.story.quest.QuestCommands::register);
     NeoForge.EVENT_BUS.addListener(mars.sky.SkySync::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.sky.SkySync::onLoggedIn);
     NeoForge.EVENT_BUS.addListener(mars.sky.SkySync::onRespawn);
@@ -53,6 +56,7 @@ public final class MarsMod {
     if (FMLEnvironment.dist.isClient()) {
       mars.client.sky.SkyClient.init(modBus);
       mars.client.LandingClient.init(modBus);
+      mars.client.SuitAirClient.init(modBus);
       mars.client.atmosphere.DustClient.init();
       mars.client.JournalClient.init(modBus);
     }

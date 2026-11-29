@@ -45,6 +45,11 @@ public final class DomeTemplate {
 
   public static final int LOCKER_Z = 7;
 
+  /** The Field locker ('K' in the plan), west end of the Suit Room. */
+  public static final int FIELD_LOCKER_X = 8;
+
+  public static final int FIELD_LOCKER_Z = 10;
+
   /** Interior footprints, in template coordinates. Doorways are between rooms. */
   public enum Room {
     SHELTER(1, 6, 1, 7),
@@ -111,7 +116,9 @@ public final class DomeTemplate {
     BENCH,
     CRATE,
     /** The Ops locker: a crate that StarterDome fills with Seal Kits (landing-spec section 2). */
-    LOCKER
+    LOCKER,
+    /** The Field locker in the Suit Room: issues the survey kit and fills the suit air. */
+    FIELD_LOCKER
   }
 
   /** Which way a block faces (the direction its front looks). */
@@ -136,7 +143,7 @@ public final class DomeTemplate {
     "#TT.TTT#L......#OO....#",
     "###D#######D######D####",
     "#......#RR...RR#......#",
-    "#......#.....FF#cc....#",
+    "#......#K....FF#cc....#",
     "#......####D####......E",
     "*......###...###cccc..#",
     "#gggggg###d..###......#",
@@ -290,6 +297,7 @@ public final class DomeTemplate {
           case 'C' -> out.add(new Cell(x, 1, z, Kind.BENCH, Face.SOUTH));
           case 'L' -> out.add(new Cell(x, 1, z, Kind.LOCKER, Face.NORTH));
           case 'c' -> out.add(new Cell(x, 1, z, Kind.CRATE, Face.NORTH));
+          case 'K' -> out.add(new Cell(x, 1, z, Kind.FIELD_LOCKER, Face.EAST));
           default -> {
             // '.', bays, racks, refill points, greenhouse beds and the dust-off station are
             // floor markers in this slice: nothing is built there yet.

@@ -1,10 +1,26 @@
 {
   "schema": 1,
-  "about": "Wear of the field tools. The Java constant RockHammerItem.USES must equal this number (a unit test compares them). Real basis: the Apollo geology hammer (NTRS 20110007961, VERIFIED) does not wear out; the game gives it a wear count so iron has a use. INVENTED.",
+  "about": "Wear of the field tools. The Java constant RockHammerItem.USES must equal this number (a unit test compares them). Real basis: the Apollo geology hammer (NTRS 20110007961, VERIFIED) does not wear out; the game gives it a wear count so iron has a use. INVENTED. The sample_scoop wear (60 uses), the 4 tubes in the kit and the stack of 16 are INVENTED.",
   "rock_hammer": {
     "uses": 120,
     "tier": "stone",
     "mines": "the six needs_stone_tool blocks; magnetic_ore (needs_iron_tool) waits for the later core drill",
     "craft": "2 iron ingots head + 1 iron ingot haft (INVENTED), no sticks"
+  },
+  "sample_scoop": {
+    "uses": 60,
+    "stack": 1,
+    "real": "Apollo hand scoop, NTRS 20110007961 (VERIFIED in docs/science/field-tools.md)",
+    "use": "fills a sample tube from loose soil; sampling arrives in slice S3"
+  },
+  "sample_tube": {
+    "stack": 16,
+    "real": "Mars 2020 sealed sample tubes, NTRS 20210007841 (VERIFIED in docs/science/field-tools.md)"
+  },
+  "kit": {
+    "tubes": 4,
+    "scoop": 1,
+    "hammer": "only if the player has none (the Lander stock already has one)",
+    "issued": "at step 1 of the survey job, once per player per planet; lost items re-issued free (one re-issue per sol per player)"
   }
 }

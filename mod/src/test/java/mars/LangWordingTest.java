@@ -117,4 +117,24 @@ class LangWordingTest {
       }
     }
   }
+
+  @Test
+  void surveyJobWordingFollowsTheOwnerDecisions() throws Exception {
+    JsonObject l = lang();
+    // Hana is a recorded voice, not a person who is present.
+    assertTrue(l.get("quest.hana.note").getAsString().startsWith("Hana's recorded note"));
+    // The player word is "survey sample".
+    assertTrue(l.get("quest.step.4").getAsString().contains("survey sample"));
+    assertTrue(l.get("quest.first_sample.title").getAsString().contains("survey sample"));
+    // Short sentences for grade 6 to 7 (CR-T6 screen, invented budget: 16 words).
+    for (Map.Entry<String, com.google.gson.JsonElement> e : l.entrySet()) {
+      String k = e.getKey();
+      if (k.startsWith("quest.") || k.startsWith("suit.air.") || k.contains("sample_")) {
+        for (String sentence : e.getValue().getAsString().split("(?<=[.!?])\\s+")) {
+          int words = sentence.trim().split("\\s+").length;
+          assertTrue(words <= 16, k + " has a sentence of " + words + " words: " + sentence);
+        }
+      }
+    }
+  }
 }

@@ -33,4 +33,9 @@ public final class ClientPayloadHandlers {
       mars.story.landing.LandingPayloads.Intro payload, IPayloadContext context) {
     Minecraft.getInstance().setScreen(new LandingIntroScreen());
   }
+
+  public static void onSuitAir(
+      mars.story.quest.QuestPayloads.SuitAir payload, IPayloadContext context) {
+    SuitAirClient.set(payload);
+  }
 }

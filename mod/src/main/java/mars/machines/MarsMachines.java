@@ -136,9 +136,41 @@ public final class MarsMachines {
           O2_TANK,
           PLANETARY_MONITOR);
 
+  /** Wear of the sampling scoop (INVENTED; data/mars/field_tools.json "sample_scoop.uses"). */
+  public static final int SCOOP_USES = 60;
+
   /** Rock Hammer: the first field tool, in the Lander stock (field-tools.md). */
   public static final net.neoforged.neoforge.registries.DeferredItem<RockHammerItem> ROCK_HAMMER =
       ITEMS.register("rock_hammer", RockHammerItem::new);
+
+  /** Sampling Scoop: the survey job's loose-soil tool (field-tools.md; sampling is slice S3). */
+  public static final net.neoforged.neoforge.registries.DeferredItem<Item> SAMPLE_SCOOP =
+      ITEMS.<Item>register(
+          "sample_scoop",
+          () ->
+              new mars.machines.field.FieldItem(
+                  "sample_scoop", new Item.Properties().durability(SCOOP_USES)));
+
+  /** Sample Tube: empty, stacks to 16 (a filled sample is its own item, slice S3). */
+  public static final net.neoforged.neoforge.registries.DeferredItem<Item> SAMPLE_TUBE =
+      ITEMS.<Item>register(
+          "sample_tube",
+          () ->
+              new mars.machines.field.FieldItem("sample_tube", new Item.Properties().stacksTo(16)));
+
+  /** Field locker: the Suit Room fixture that issues the kit and fills the suit air. */
+  public static final DeferredBlock<mars.machines.field.FieldLockerBlock> FIELD_LOCKER =
+      BLOCKS.register(
+          "field_locker",
+          () ->
+              new mars.machines.field.FieldLockerBlock(
+                  BlockBehaviour.Properties.of()
+                      .mapColor(MapColor.METAL)
+                      .strength(2.0f, 6.0f)
+                      .sound(SoundType.METAL)));
+
+  public static final net.neoforged.neoforge.registries.DeferredItem<Item> FIELD_LOCKER_ITEM =
+      ITEMS.register("field_locker", () -> tipped(FIELD_LOCKER));
 
   /** Assembly Bench: builds the counted-stack parts (ARCHITECTURE.md 2.28). Unpowered. */
   public static final DeferredBlock<AssemblyBenchBlock> ASSEMBLY_BENCH =
@@ -228,6 +260,9 @@ public final class MarsMachines {
                         output.accept(mars.hull.HullBlocks.SEAL_KIT.get());
                         output.accept(PANEL_BRUSH.get());
                         output.accept(ROCK_HAMMER.get());
+                        output.accept(SAMPLE_SCOOP.get());
+                        output.accept(SAMPLE_TUBE.get());
+                        output.accept(FIELD_LOCKER_ITEM.get());
                         output.accept(ASSEMBLY_BENCH_ITEM.get());
                         output.accept(mars.habitat.HabitatBlocks.HABITAT_BUNK_ITEM.get());
                         output.accept(mars.habitat.HabitatBlocks.STOWAGE_CRATE_ITEM.get());

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "mars:block/field_locker"
+  },
+  "facing=east": {
+   "model": "mars:block/field_locker",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "mars:block/field_locker",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "mars:block/field_locker",
+   "y": 270
+  }
+ }
+}

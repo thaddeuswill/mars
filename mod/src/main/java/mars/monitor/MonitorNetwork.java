@@ -8,7 +8,7 @@ public final class MonitorNetwork {
   private MonitorNetwork() {}
 
   public static void register(RegisterPayloadHandlersEvent event) {
-    PayloadRegistrar registrar = event.registrar("4");
+    PayloadRegistrar registrar = event.registrar("5");
     // A lambda, not a method reference: a method reference loads the client class while the
     // registrar runs, which crashes a dedicated server ("invalid dist"). The lambda loads it only
     // when a payload arrives, and payloads only arrive on a client.
@@ -30,6 +30,11 @@ public final class MonitorNetwork {
         mars.story.landing.LandingPayloads.Intro.TYPE,
         mars.story.landing.LandingPayloads.Intro.CODEC,
         (payload, context) -> mars.client.ClientPayloadHandlers.onLandingIntro(payload, context));
+    // Suit air bar (survey job, protocol 5). Same lambda rule.
+    registrar.playToClient(
+        mars.story.quest.QuestPayloads.SuitAir.TYPE,
+        mars.story.quest.QuestPayloads.SuitAir.CODEC,
+        (payload, context) -> mars.client.ClientPayloadHandlers.onSuitAir(payload, context));
     registrar.playToServer(
         mars.story.landing.LandingPayloads.Choice.TYPE,
         mars.story.landing.LandingPayloads.Choice.CODEC,

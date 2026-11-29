@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "materials": [
+    { "id": "regolith_beside_basalt", "kind": "surface" },
+    { "id": "loose_regolith", "kind": "surface" },
+    { "id": "basalt_chip", "kind": "surface" },
+    { "id": "duricrust_chip", "kind": "surface" },
+    { "id": "ice_core", "kind": "core", "ice": true },
+    { "id": "dry_core", "kind": "core", "ice": false }
+  ],
+  "about": "What a survey sample can be (docs/design/sample-return-build-spec.md 3.2). The Java enum mars.sample.SampleMaterial must list the same ids in the same order (a unit test compares them). Which block gives which material (yields.json) and the result cards arrive with slice S3."
+}

@@ -1,0 +1,8 @@
+{
+ "parent": "mars:block/stowage_crate",
+ "textures": {
+  "particle": "mars:block/field_locker_side",
+  "side": "mars:block/field_locker_side",
+  "front": "mars:block/field_locker_front"
+ }
+}

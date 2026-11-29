@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "unit_seconds": 60,
+  "walk_speed_blocks_per_second": 4.3,
+  "warn1": { "multiplier": 1.5, "extra_seconds": 90 },
+  "warn2": { "extra_seconds": 45 },
+  "repeat_after_seconds": 30,
+  "recall": { "refill_units": 1, "slowness_seconds": 10 },
+  "refill_needs_tank_air": true,
+  "about": "The short-trip suit air counter (docs/design/sample-return-build-spec.md 2.3), a game rule: 1 unit = 60 s outside, so tier 1 (suitO2Tier1 = 6 in life_support.json) is 6 minutes and tier 2 (suitO2Tier2 = 10, after Dome stable) is 10 minutes. The tier sizes are read from life_support.json and never copied here. Every number in this file is INVENTED. walk_speed 4.3 blocks per second is the usual Minecraft walking speed and is NOT VERIFIED in this repository. Turn back soon shows when the air left is at or below 1.5 x the walk home + 90 s; Turn back now at or below the walk home + 45 s (a distance of 120 blocks: home 28 s, so 132 s and 73 s). A warning repeats every 30 s while it holds. At 0 the player is called back to the airlock with 1 unit of air, 10 s of slowness, and keeps every item. Real suits carry hours of consumables (about 7 to 8 hours); the game says so in its journal only after the Subject Matter Expert verifies one line."
+}

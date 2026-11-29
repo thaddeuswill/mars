@@ -671,7 +671,7 @@ public final class LandingService {
   }
 
   /** More than 2 blocks outside the dome's box (landing-spec step 7). */
-  static boolean outside(ServerPlayer p, BlockPos origin) {
+  public static boolean outside(ServerPlayer p, BlockPos origin) {
     double x = p.getX() - origin.getX();
     double z = p.getZ() - origin.getZ();
     double y = p.getY() - origin.getY();

@@ -72,7 +72,20 @@ public final class StarterDome {
           level.dimension().location(),
           groupSize);
     }
+    ensureFieldLocker(level, d.origin());
     return spawnPos(d.origin());
+  }
+
+  /**
+   * A dome placed before the Field locker existed gets one in its empty Suit Room cell (never over
+   * anything else). One block read per arrival.
+   */
+  static void ensureFieldLocker(ServerLevel level, BlockPos origin) {
+    BlockPos pos = origin.offset(DomeTemplate.FIELD_LOCKER_X, 1, DomeTemplate.FIELD_LOCKER_Z);
+    if (level.getBlockState(pos).isAir()) {
+      level.setBlock(
+          pos, facing(MarsMachines.FIELD_LOCKER.get(), Direction.EAST), Block.UPDATE_CLIENTS);
+    }
   }
 
   public static BlockPos spawnPos(BlockPos origin) {
@@ -215,6 +228,7 @@ public final class StarterDome {
               .defaultBlockState()
               .setValue(net.minecraft.world.level.block.LecternBlock.FACING, f);
       case BENCH -> Blocks.CRAFTING_TABLE.defaultBlockState();
+      case FIELD_LOCKER -> facing(MarsMachines.FIELD_LOCKER.get(), f);
       case CRATE, LOCKER ->
           mars.habitat.HabitatBlocks.STOWAGE_CRATE
               .get()

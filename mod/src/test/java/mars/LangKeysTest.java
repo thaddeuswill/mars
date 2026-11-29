@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  */
 class LangKeysTest {
   private static final String PREFIXES =
-      "monitor|gate|landing|journal|block|item|log|grant|guidance|earth|commands|key|itemGroup";
+      "monitor|gate|landing|journal|block|item|log|grant|guidance|earth|commands|key|itemGroup|quest|suit|sample";
   private static final Pattern KEY = Pattern.compile("^(" + PREFIXES + ")\\.[a-z0-9_.]*[a-z0-9_]$");
   private static final Pattern LITERAL =
       Pattern.compile("\"((?:" + PREFIXES + ")\\.[a-z0-9_.]+)\"");
