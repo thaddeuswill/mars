@@ -57,3 +57,5 @@ After Hana confirms the core, the bench issues a station kit and two power packs
 The station runs on its own batch budget. The invented commissioning numbers are 2 units per batch, 3 units of solar in unobstructed daylight before weather losses, and a 4-unit reserve. The existing planet storm factor reduces the station's solar supply. If solar cannot run a full batch, the reserve can run it at a cost of 2 units. Solar operation leaves reserve charge intact. Installed packs and charge are shared at the one confirmed site and survive save and reload.
 
 This slice commissions one station at the confirmed bank. The later two-site comparison, reserve recharging, and endurance trial still need their own work. The first delivery supplies a bucket and does not change the Planetary Index or the habitat's water store.
+
+**Water station: reconciled plan.** One merged plan (two sites, kWh-per-sol power, the layout check, hauling, storm tie-in, build slices) is in [water-station-plan.md](water-station-plan.md). Where the two disagree on numbers, the plan marks the change and the owner decisions.
