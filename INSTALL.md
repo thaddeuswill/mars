@@ -9,7 +9,7 @@ This page tells you what to download and where to put it. No programming needed.
 1. Have **Minecraft: Java Edition** and the official **Launcher** (Windows, macOS or Linux; about 4 GB of memory for the game).
 2. Run **Minecraft 1.21.1** once with no mods, then quit (section 2).
 3. Install **NeoForge 21.1.267** with **Install client** (section 3).
-4. Download [`downloads/mars-terraforming-0.4.7-stage3-arrival.jar`](downloads/mars-terraforming-0.4.7-stage3-arrival.jar) and put it in your `mods` folder (sections 4 and 5).
+4. Download [`downloads/mars-terraforming-0.4.8-stage3-cargo-lander.jar`](downloads/mars-terraforming-0.4.8-stage3-cargo-lander.jar) and put it in your `mods` folder (sections 4 and 5).
 5. Start the **NeoForge** installation, make a **new** world (Allow Cheats on), press **T** and type `/mars go` (section 6).
 6. For block names, a minimap, and waypoints, add Jade and Xaero’s maps (section 6a).
 
@@ -43,9 +43,9 @@ This downloads the game files that the next step needs.
 
 ## 4. Download the Mars Terraforming mod
 
-The mod is one file: **`mars-terraforming-0.4.7-stage3-arrival.jar`** (the version number changes as we build; any name ending in `.jar` works).
+The mod is one file: **`mars-terraforming-0.4.8-stage3-cargo-lander.jar`** (the version number changes as we build; any name ending in `.jar` works).
 
-- **Easiest:** open [`downloads/mars-terraforming-0.4.7-stage3-arrival.jar`](downloads/mars-terraforming-0.4.7-stage3-arrival.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
+- **Easiest:** open [`downloads/mars-terraforming-0.4.8-stage3-cargo-lander.jar`](downloads/mars-terraforming-0.4.8-stage3-cargo-lander.jar) in this repository and click the **Download raw file** button (the down-arrow icon at the top right of the file view). Check [downloads/README.md](downloads/README.md) for what it was built and tested from.
 - **Build it yourself** from the source code: see [section 8](#8-build-the-mod-yourself).
 
 Everything the game needs (the Mars world, textures, text, machines, the starting dome, the journal) is **inside that one jar**. There is no separate resource pack or datapack to install.
@@ -72,6 +72,8 @@ Then start the **NeoForge** installation from the Launcher. On the title screen 
 4. Right-click the **Planetary Monitor** block (creative inventory, "Mars Terraforming" tab) or type `/mars monitor`. It shows pressure, temperature, power and your next goal.
 5. Press **J** for the **Keeper's Journal**.
 6. After Landing, patch the Greenhouse crack and right-click **Hana's Sample Bench** in the Greenhouse. Take the hand scoop out the south airlock, sample the loose soil beside the dark rock, and bring it back to Hana's bench. The bench issues your core drill and the coordinates for both survey banks. Drill a basalt cap and return the sealed core for analysis. After ice is confirmed, use the issued **Water Station Kit** on the confirmed cap, attach a power pack, and bring the sealed water back to the bench.
+
+On a fresh generated Cairn world, the cargo lander is outside the habitat. Look north first. Its exterior apron has a named salvage crate beside the ramp.
 
 ### Useful commands (cheats on)
 

@@ -1,9 +1,11 @@
 package mars.hull;
 
 import java.util.List;
+import mars.dimension.MarsChunkGenerator;
 import mars.dome.DomeTemplate;
 import mars.machines.MarsMachines;
 import mars.machines.SolarPanelBlock;
+import mars.terrain.TerrainMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +68,20 @@ public final class StarterDome {
           new BlockPos(ARRIVAL_X - DomeTemplate.SPAWN_X, floorY, ARRIVAL_Z - DomeTemplate.SPAWN_Z);
       place(level, origin, groupSize);
       d.setOrigin(origin);
+      if (level.getChunkSource().getGenerator() instanceof MarsChunkGenerator generator
+          && generator.mode() == TerrainMode.NOISE_V1) {
+        BlockPos lander = CairnLander.install(level, origin);
+        if (lander != null) {
+          LOG.info(
+              "Cairn cargo lander placed at {} in {}",
+              lander.toShortString(),
+              level.dimension().location());
+        } else {
+          LOG.info(
+              "Cairn cargo lander omitted in {}: both apron sites are occupied or unsupported",
+              level.dimension().location());
+        }
+      }
       LOG.info(
           "Starting dome placed at {} in {} (group {})",
           origin.toShortString(),

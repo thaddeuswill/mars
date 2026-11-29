@@ -365,5 +365,6 @@
   "field_water.batch_reserve": "Batch complete on reserve. Reserve remaining: %s.",
   "field_water.carry": "Carry the sealed water back to Hana's Sample Bench.",
   "field_water.delivered": "Hana's note: First delivery logged. The clean water is in your bucket.",
-  "field_water.already_delivered": "First water delivery is already on the record."
+  "field_water.already_delivered": "First water delivery is already on the record.",
+  "lander.salvage_name": "Cairn Salvage"
 }
