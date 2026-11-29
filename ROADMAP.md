@@ -107,6 +107,7 @@ All goals A1–D2 were analyzed across the whole domain in Stage 1 (LEARNING.md 
 - ✅ Design pillars agreed
 - ✅ Progress scope: global
 - ✅ Target playtime: ~40 hours (pacing split in DESIGN.md)
+- ⬜ Cairn solo campaign milestone: 8–10 active hours through the next crew’s revised landing plan. [Chapter budgets and playtest](docs/design/cairn-campaign-pacing.md).
 - ✅ Target audience: singleplayer and small servers; classroom group planets of 3–5
 - ✅ Mars world: custom dimension
 - ✅ Regression: gates lock in

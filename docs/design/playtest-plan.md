@@ -185,3 +185,25 @@ After each session, the designer files a short report in `docs/design/` (e.g. `p
 | No players aged 12–18 | Learning gain and age-fit are unproven | Lens notes plus readability tools; any real age-group test would need consent for minors (out of scope now) |
 | No group of 3–5 | Colony posts, Shift Board, group fauna load untested | The tester runs 2–3 accounts on a local server to check rules mechanically, or invites adult friends |
 | Tester knows the design | Discovery and clarity are overrated | Leave gaps of days between sessions; play from the in-game journal only |
+
+## Cairn eight-hour campaign check
+
+Use the [chapter budgets](cairn-campaign-pacing.md) once the opening, sample loop, water station, storm response, and readiness ending all work in Survival.
+
+- [ ] Record the build, pack profile, world seed, and whether the player has seen Cairn before. Use a fresh world and one first-time solo tester at standard pace. Keep the shipped room labels, Jade and map profile available.
+- [ ] Start timing at the first playable moment in the bunk room. Observe without coaching. Use ordinary game entry and play without debug commands, Creative grants, skipped holds, or developer hints. If the build only offers an admin shortcut to enter Cairn, record the run as a diagnostic and repeat it once normal entry is available.
+- [ ] Stop timing after the player sees the next crew's revised landing plan. If the run spans sessions, log the pauses and resume with the same save.
+- [ ] Record the decision actually made in each chapter, its result, and whether the player understood the next objective. Log abandoned runs too, including the last objective reached and the reason for stopping.
+
+Use mutually exclusive time categories. Count exploration, planning, gathering, building, purposeful travel, analysis, and informed troubleshooting as **active**. Record blocked confusion, idle waits with no chosen task, and off-game breaks separately. A player who builds while waiting for a relay is active. If they stop because they cannot work out which room contains a required block, record confusion.
+
+| Chapter | Active min | Confusion min | Idle wait min | Break min | Choice made / evidence / blocker |
+|---|---:|---:|---:|---:|---|
+| Land and stabilize Cairn | | | | | |
+| Survey and sample | | | | | |
+| Build the water station | | | | | |
+| Storm preparation and response | | | | | |
+| Readiness trial and report | | | | | |
+| **Total** | | | | | |
+
+Compare active minutes with the 480-minute minimum and the chapter estimates. If the run is short, find the chapter whose decision never mattered and playtest a second route or consequence there. If total clock time is high because players are confused or idle, fix the directions, feedback, or wait first. Record the first completed run as one measurement, with its seed and build, before repeating with another fresh run.
