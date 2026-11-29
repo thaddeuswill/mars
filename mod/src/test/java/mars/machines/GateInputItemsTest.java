@@ -29,14 +29,9 @@ class GateInputItemsTest {
    */
   private static final Map<String, List<String>> DROPS =
       Map.of(
-          "mars:dome_stable",
-              List.of("mars:heater_coil=4", "minecraft:furnace=2", "minecraft:coal=16"),
+          "mars:dome_stable", List.of("mars:heater_coil=4"),
           "mars:phase_2_begins",
-              List.of(
-                  "mars:filter_cartridge=3",
-                  "mars:machine_core=6",
-                  "minecraft:bucket=2",
-                  "minecraft:coal=16"),
+              List.of("mars:filter_cartridge=3", "mars:machine_core=6", "minecraft:coal=16"),
           "mars:thaw", List.of("mars:pump_bearing=2", "mars:machine_core=4"),
           "mars:hydrosphere", List.of("mars:resin_pack=4", "mars:machine_core=2"),
           "mars:phase_3_begins",

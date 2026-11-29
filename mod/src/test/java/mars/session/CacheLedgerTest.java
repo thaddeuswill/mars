@@ -22,6 +22,22 @@ class CacheLedgerTest {
   }
 
   @Test
+  void aCacheIsGivenOncePerPlanetToTheFirstPlayer() {
+    CacheLedger l = new CacheLedger();
+    assertTrue(l.claimOncePerPlanet("mars:dome_stable", A));
+    assertFalse(l.claimOncePerPlanet("mars:dome_stable", B), "a second player gets none");
+    assertFalse(l.claimOncePerPlanet("mars:dome_stable", A), "nor does the first, twice");
+    assertTrue(l.claimOncePerPlanet("mars:thaw", B), "another gate is another drop");
+    CacheLedger old = new CacheLedger();
+    old.claim("mars:dome_stable", A);
+    old.claim("mars:dome_stable", B);
+    assertFalse(
+        new CacheLedger(old.toMap())
+            .claimOncePerPlanet("mars:dome_stable", new java.util.UUID(9, 9)),
+        "a save with per-player claims counts as claimed");
+  }
+
+  @Test
   void claimsSurviveSavingAndLoading() {
     CacheLedger l = new CacheLedger();
     l.claim("mars:thaw", A);

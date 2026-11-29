@@ -34,14 +34,6 @@
     {
       "item": "mars:heater_coil",
       "count": 4
-    },
-    {
-      "item": "minecraft:furnace",
-      "count": 2
-    },
-    {
-      "item": "minecraft:coal",
-      "count": 16
     }
   ]
 }

@@ -156,11 +156,11 @@ public final class ResupplyGameTests {
     // The drop table of docs/design/recipe-inputs-ruling.md section 5, summed over the 7 gates.
     boolean counts =
         count(p, mars("heater_coil")) == 4
-            && count(p, Items.FURNACE) == 2
-            && count(p, Items.COAL) == 32
+            && count(p, Items.FURNACE) == 0
+            && count(p, Items.COAL) == 16
             && count(p, mars("filter_cartridge")) == 3
             && count(p, mars("machine_core")) == 18
-            && count(p, Items.BUCKET) == 2
+            && count(p, Items.BUCKET) == 0
             && count(p, mars("pump_bearing")) == 2
             && count(p, mars("resin_pack")) == 4
             && count(p, mars("sorbent_bed")) == 4
@@ -170,7 +170,7 @@ public final class ResupplyGameTests {
     boolean ok =
         SelfTest.check(
             "resupply.drops_match_table",
-            "all 7 gate drops: 4 coil, 2 furnace, 32 coal, 3 cartridge, 18 core, 2 bucket, 2 bearing, 4 resin, 4 bed, 8 glass, 5 board, 1 cell",
+            "all 7 gate drops: 4 coil, no furnace, 16 coal, 3 cartridge, 18 core, no bucket (the chest is the one source), 2 bearing, 4 resin, 4 bed, 8 glass, 5 board, 1 cell",
             "delivered="
                 + delivered
                 + " core="

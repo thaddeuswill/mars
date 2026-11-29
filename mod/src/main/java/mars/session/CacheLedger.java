@@ -56,6 +56,20 @@ public final class CacheLedger {
     return claimed.computeIfAbsent(gateId, k -> new HashSet<>()).add(player);
   }
 
+  /**
+   * True exactly once for each gate on the planet (audit D-4: the cache is one drop per planet, not
+   * one per player): the first player to ask gets it, everyone after gets nothing, and so does a
+   * player who joins later. A save that already holds per-player claims counts as claimed. The
+   * resupply request covers a player who has none.
+   */
+  public boolean claimOncePerPlanet(String gateId, UUID player) {
+    Set<UUID> who = claimed.computeIfAbsent(gateId, k -> new HashSet<>());
+    if (!who.isEmpty()) {
+      return false;
+    }
+    return who.add(player);
+  }
+
   public boolean hasClaimed(String gateId, UUID player) {
     return claimed.getOrDefault(gateId, Set.of()).contains(player);
   }

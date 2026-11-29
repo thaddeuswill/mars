@@ -20,10 +20,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Delivers each latched gate's supply cache (docs/design/gate-input-items.md): the items listed in
- * the gate's {@code cache} field go to the player's inventory once per player and planet, with a
- * "Supply drop received" line and the gate's supply note. Runs when a gate latches (every player on
- * the planet) and when a player arrives or logs in (so a player who was offline gets theirs). A
- * full inventory drops the stack at the player's feet, like the starting Ovens. Cost: one set
+ * the gate's {@code cache} field go to one player's inventory once per planet (the first player
+ * online when the gate latches, or the first to arrive if nobody is), with a "Supply drop received"
+ * line and the gate's supply note. Runs when a gate latches (the players on the planet, in order,
+ * until one has it) and when a player arrives or logs in (so a player who was offline gets theirs).
+ * A full inventory drops the stack at the player's feet, like the starting Ovens. Cost: one set
  * lookup per latched gate that has a cache, per arrival or latch.
  */
 public final class GateCaches {
@@ -53,20 +54,28 @@ public final class GateCaches {
       return;
     }
     for (ServerPlayer p : level.players()) {
-      give(level, p, def);
+      if (give(level, p, def)) {
+        return; // one drop per planet: the first player online gets it
+      }
     }
   }
 
   private static boolean give(ServerLevel level, ServerPlayer player, GateDef def) {
     CacheData data = CacheData.get(level);
-    if (!data.ledger().claim(def.id(), player.getUUID())) {
+    if (!data.ledger().claimOncePerPlanet(def.id(), player.getUUID())) {
       return false;
     }
     data.setDirty();
     List<StarterChest.Entry> drop = entries(def);
     hand(player, drop, "grant.cache");
-    LOG.info("Gate cache {}: to {} (once per player per planet)", def.id(), name(player));
+    LOG.info("Gate cache {}: to {} (once per planet)", def.id(), name(player));
     player.sendSystemMessage(Component.translatable(def.supplyNoteKey()));
+    for (ServerPlayer other : level.players()) {
+      if (other != player) {
+        other.sendSystemMessage(
+            Component.translatable("grant.cache.shared", player.getName(), def.supplyNoteKey()));
+      }
+    }
     return true;
   }
 

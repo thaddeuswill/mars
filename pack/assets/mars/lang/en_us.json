@@ -283,6 +283,7 @@
   "monitor.cause.too_cold": "too cold",
   "gate.mars.hydrosphere": "Hydrosphere",
   "monitor.gate.hydrosphere.progress": "Surface with liquid water",
+  "grant.cache.shared": "%s received the supply drop from orbit. Ask them to share it.",
   "grant.cache": "Supply drop received: %s × %s.",
   "gate.supply.dome_stable": "Sent from orbit by the Relay Orbiter. Heat needs wire that resists power.",
   "gate.supply.phase_2_begins": "Sent from orbit by the Relay Orbiter. Dust must be caught before air enters a machine.",

@@ -121,7 +121,7 @@ public final class WaterGameTests {
   }
 
   @GameTest(template = "empty", batch = "mars_water", timeoutTicks = 100)
-  public static void gateCachesArriveOncePerPlayerPerPlanet(GameTestHelper h) {
+  public static void gateCachesArriveOncePerPlanet(GameTestHelper h) {
     ServerLevel level = h.getLevel();
     PlanetData data = PlanetManager.resetForSelfTest(level);
     CacheData.resetForSelfTest(level);
@@ -178,8 +178,8 @@ public final class WaterGameTests {
     int d3 = GateCaches.deliver(second);
     ok &=
         SelfTest.check(
-            "cache.late_player_gets_their_own",
-            "a player who was not there when the gates latched gets all three caches on arrival",
+            "cache.late_player_gets_none",
+            "a second player arriving after the first got the caches gets nothing (one drop per planet; the resupply request covers shortages)",
             "d="
                 + d3
                 + " coils="
@@ -188,22 +188,22 @@ public final class WaterGameTests {
                 + count(second, cartridge)
                 + " bearings="
                 + count(second, bearing),
-            d3 == 3
-                && count(second, coil) == 4
-                && count(second, cartridge) == 3
-                && count(second, bearing) == 2);
+            d3 == 0
+                && count(second, coil) == 0
+                && count(second, cartridge) == 0
+                && count(second, bearing) == 0);
     CompoundTag tag = CacheData.get(level).save(new CompoundTag(), level.registryAccess());
     ok &=
         SelfTest.check(
             "cache.claims_saved",
-            "the saved ledger lists both players under Dome stable",
+            "the saved ledger lists one player (the one who got it) under Dome stable",
             "nbt=" + tag,
-            tag.getCompound("claims").getList("mars:dome_stable", 11).size() == 2);
+            tag.getCompound("claims").getList("mars:dome_stable", 11).size() == 1);
     CacheData.resetForSelfTest(level);
     if (ok) {
       h.succeed();
     } else {
-      h.fail("gateCachesArriveOncePerPlayerPerPlanet failed; see MARS-SELFTEST lines");
+      h.fail("gateCachesArriveOncePerPlanet failed; see MARS-SELFTEST lines");
     }
   }
 }
