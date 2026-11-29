@@ -11,7 +11,7 @@
       "flat_radius": 32,
       "ramp_radius": 60,
       "height_y": 80,
-      "note": "Flat starting pad around x=0, z=0 (the /mars go arrival). Inside flat_radius the top block is exactly height_y; it blends to the natural ground by ramp_radius. INVENTED. height_y matches the base ground of the noise settings (base_height in worldgen/noise_settings/mars_planet.json)."
+      "note": "Flat starting pad around x=0, z=0 (the /mars go arrival). Inside flat_radius the top block is exactly height_y; it blends to the natural ground by ramp_radius. INVENTED. height_y matches the base ground of the noise settings (base_height in worldgen/noise_settings/planet.json)."
     },
     "craters": {
       "shape": {

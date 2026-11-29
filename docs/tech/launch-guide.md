@@ -120,6 +120,14 @@ These commands require operator rights and work in a Mars dimension.
 | `/mars storm schedule <sols> [length]` | Schedule a storm for a test. The warning goes out immediately. During the storm, solar supply falls by 60% multiplied by the storm cap and the Monitor shows the sunlight loss. |
 | `/mars storm end` | Start clearing an active storm. |
 
+### Landing and journal book commands
+
+| Command | Use |
+|---|---|
+| `/mars landing status`, `start`, `skip`, `skip_step` | Show your Landing progress, start it, skip all of it, or skip the current step. Any player can use these (by design, `docs/design/landing-spec.md`). |
+| `/mars landing step <n>`, `/mars landing reset` | Operator: jump to a step, or reset your Landing. |
+| `/mars journal give` | Operator: hand you the Keeper's Journal written book (the Landing's step 8 gives it automatically). `/mars journal` and `/mars journal <n>` (no permission needed) list and read the J-screen entries. |
+
 The first storm is scheduled for sol 14 in standard pace and sol 4.5 in classroom pace. It warns one sol ahead and lasts 0.75 sol in standard pace or 0.5 sol in classroom pace. The warning can be deferred if Landing is unfinished or solar power is unavailable. Timing is defined in `pack/data/mars/hazards/dust_storm.json`. A chat line warns players and announces onset and clearing. Dust stays on the panels after the storm and can be removed with the Panel Brush.
 
 For a full rollback of the world (blocks and inventories too), copy the world folder before a class; the checkpoint command only rewinds the planet's simulation.

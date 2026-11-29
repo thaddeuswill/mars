@@ -21,11 +21,11 @@ class PlotScaleTest {
 
   @Test
   void phaseTopStaysFixedUntilSamplesNeedMoreRoom() {
-    assertEquals(6, PlotScale.topFor(5, 4.7), 1e-9);
-    assertEquals(6, PlotScale.topFor(5, 5.0), 1e-9);
-    assertEquals(36, PlotScale.topFor(30, 31), 1e-9);
-    assertEquals(90, PlotScale.topFor(75, 75), 1e-9);
-    assertEquals(50, PlotScale.topFor(30, 37), 1e-9);
+    assertEquals(6, PlotScale.topFor(5.0, 4.7), 1e-9);
+    assertEquals(6, PlotScale.topFor(5.0, 5.0), 1e-9);
+    assertEquals(36, PlotScale.topFor(30.0, 31.0), 1e-9);
+    assertEquals(90, PlotScale.topFor(75.0, 75.0), 1e-9);
+    assertEquals(50, PlotScale.topFor(30.0, 37.0), 1e-9);
   }
 
   @Test
