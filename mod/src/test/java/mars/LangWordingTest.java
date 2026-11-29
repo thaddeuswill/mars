@@ -67,6 +67,7 @@ class LangWordingTest {
     }
     String maker = l.get("block.mars.oxygen_maker.tooltip").getAsString();
     assertTrue(!maker.contains("CO2") && !maker.toLowerCase().contains("carbon dioxide"), maker);
+    assertEquals("Oxygen Maker", l.get("block.mars.oxygen_maker").getAsString());
   }
 
   @Test
