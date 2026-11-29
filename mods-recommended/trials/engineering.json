@@ -1,0 +1,12 @@
+{
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "items": [
+    {
+      "slug": "immersiveengineering",
+      "kind": "mod",
+      "version_number": "12.3.3-191",
+      "group": "helpers"
+    }
+  ]
+}

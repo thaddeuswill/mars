@@ -1,0 +1,48 @@
+{
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "items": [
+    {
+      "slug": "scannable",
+      "kind": "mod",
+      "version_number": "MC1.21.1-neoforge-1.8.1",
+      "group": "helpers"
+    },
+    {
+      "slug": "architectury-api",
+      "kind": "mod",
+      "version_number": "13.0.12+neoforge",
+      "group": "helpers"
+    },
+    {
+      "slug": "sophisticated-backpacks",
+      "kind": "mod",
+      "version_number": "1.21.1-3.26.20.2244",
+      "group": "helpers"
+    },
+    {
+      "slug": "sophisticated-core",
+      "kind": "mod",
+      "version_number": "1.21.1-1.5.43.2504",
+      "group": "helpers"
+    },
+    {
+      "slug": "simple-radio",
+      "kind": "mod",
+      "version_number": "1.21.1-4.6.7.10",
+      "group": "helpers"
+    },
+    {
+      "slug": "simple-voice-chat",
+      "kind": "mod",
+      "version_number": "neoforge-1.21.1-2.6.22",
+      "group": "helpers"
+    },
+    {
+      "slug": "lexiconfig",
+      "kind": "mod",
+      "version_number": "1.4.22-novel",
+      "group": "helpers"
+    }
+  ]
+}

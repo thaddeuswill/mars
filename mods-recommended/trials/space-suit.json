@@ -1,0 +1,30 @@
+{
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "items": [
+    {
+      "slug": "ad-astra",
+      "kind": "mod",
+      "version_number": "1.16.26",
+      "group": "helpers"
+    },
+    {
+      "slug": "resourceful-lib",
+      "kind": "mod",
+      "version_number": "3.0.12",
+      "group": "helpers"
+    },
+    {
+      "slug": "common-storage-lib",
+      "kind": "mod",
+      "version_number": "0.0.10",
+      "group": "helpers"
+    },
+    {
+      "slug": "resourceful-config",
+      "kind": "mod",
+      "version_number": "3.0.11",
+      "group": "helpers"
+    }
+  ]
+}

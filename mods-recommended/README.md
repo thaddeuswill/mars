@@ -42,3 +42,7 @@ On Linux, Jade and both Xaero mods loaded together in the Mars development clien
 - **Xaero's Minimap and World Map** answer "where am I outside?". Add a waypoint for the Home Airlock first, then the Solar Array and the first sample site as the Landing checklist sends you there. Use the NeoForge 1.21.1 builds.
 - **Which room am I in?** The starter dome briefly names the room above the hotbar as you enter.
 - The quest list is the Landing checklist and journal that are already in the game. FTB Quests was considered and rejected earlier (owner decision: custom journal).
+
+## Expedition trials
+
+See the [optional test profiles](trials/README.md) for handheld scanning, cargo, co-op radio, industrial drilling, and EVA suits.
