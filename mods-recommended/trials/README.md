@@ -25,3 +25,11 @@ The drill, scan, and suit mods have their own mechanics. Mars still needs the li
 The downloads and SHA-512 checks passed for all 12 jars. The field tools loaded together, Cairn generated, and the scanner, backpack, and transceiver were granted in-game. The test host had no microphone. In the engineering profile, Cairn generated and the Core Sample Drill registered and could be placed. Ad Astra loaded into the client, but world creation failed with `No key tier`: it read Cairn's `data/mars/planets/planet_1.json` as an Ad Astra planet definition. The smoke tests did not measure scanner accuracy, backpack upgrades, radio transmission, powered core extraction, or suit oxygen.
 
 [Field tools in Cairn](../../tools/screenshots/out/20261129-expedition-trials/field-tools-in-cairn.png)
+
+## Scannable survey result
+
+A controlled Creative test placed two exposed vesicular-basalt blocks and a buried ground-ice target beside Cairn. With the block module set to `mars:vesicular_basalt`, Scannable highlighted both exposed targets. Switching the same scanner to `mars:ground_ice` showed block-shaped subsurface returns through cover. The default block module highlights matches at their locations.
+
+For the first EVA, try a preconfigured module for a visible survey marker or surface material. Fieldwork can then compare marked sites and take a core to confirm what is underneath. Keep direct ground-ice highlighting out of the first mission. The trial did not test survival charging, recipe restrictions, or a quest unlock.
+
+[Before the scan](../../tools/screenshots/out/20261129-scannable/before_scan.png) · [Basalt scan](../../tools/screenshots/out/20261129-scannable/basalt_scan.png) · [Ground-ice scan](../../tools/screenshots/out/20261129-scannable/ice_scan.png) · [Reproduction script](../../tools/screenshots/scannable-cairn.shots)
