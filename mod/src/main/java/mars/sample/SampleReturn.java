@@ -54,6 +54,17 @@ public final class SampleReturn {
   static final DeferredItem<Item> CORE =
       ITEMS.register("survey_core", () -> new CoreSurvey.Core(new Item.Properties().stacksTo(1)));
 
+  static final DeferredBlock<Block> WATER_STATION =
+      BLOCKS.register("field_water_station", FieldWater.Station::new);
+  static final DeferredItem<Item> STATION_KIT =
+      ITEMS.register("water_station_kit", FieldWater.Kit::new);
+  static final DeferredItem<Item> SOLAR_PACK =
+      ITEMS.register("field_solar_pack", () -> new Item(new Item.Properties().stacksTo(1)));
+  static final DeferredItem<Item> RESERVE_PACK =
+      ITEMS.register("field_reserve_pack", () -> new Item(new Item.Properties().stacksTo(1)));
+  static final DeferredItem<Item> FIELD_WATER =
+      ITEMS.register("field_water", () -> new Item(new Item.Properties().stacksTo(1)));
+
   private SampleReturn() {}
 
   public static void register(IEventBus modBus) {

@@ -97,9 +97,9 @@ public final class SampleReturnGameTests {
             withheld && !scoop.isEmpty());
     if (!scoop.isEmpty()) {
       placePlayer(player, site.above());
-      useScoop(player, scoop, site.east().above());
+      useTool(player, scoop, site.east().above());
       boolean wrongTargetRejected = inventoryItem(player, "surface_sample").isEmpty();
-      useScoop(player, scoop, site);
+      useTool(player, scoop, site);
       ItemStack sample = inventoryItem(player, "surface_sample");
       ok &=
           SelfTest.check(
@@ -147,7 +147,7 @@ public final class SampleReturnGameTests {
               coreSites);
       if (coreSites) {
         placePlayer(player, quest.drySite().south());
-        useScoop(player, drill, quest.drySite());
+        useTool(player, drill, quest.drySite());
         boolean dryCollected = !inventoryItem(player, "survey_core").isEmpty();
         placePlayer(player, bench.south());
         SampleReturn.interact(player, bench);
@@ -161,7 +161,7 @@ public final class SampleReturnGameTests {
                     && !quest.iceFiled(player.getUUID())
                     && inventoryItem(player, "survey_core").isEmpty());
         placePlayer(player, quest.iceSite().south());
-        useScoop(player, drill, quest.iceSite());
+        useTool(player, drill, quest.iceSite());
         boolean iceCollected = !inventoryItem(player, "survey_core").isEmpty();
         placePlayer(player, bench.south());
         SampleReturn.interact(player, bench);
@@ -177,6 +177,9 @@ public final class SampleReturnGameTests {
                     && coreSave.dryFiled(player.getUUID())
                     && coreSave.iceFiled(player.getUUID())
                     && inventoryItem(player, "survey_core").isEmpty());
+        if (coreSave.iceFiled(player.getUUID())) {
+          ok &= checkWaterStation(player, quest, bench);
+        }
       }
     }
     if (ok) {
@@ -184,6 +187,81 @@ public final class SampleReturnGameTests {
     } else {
       helper.fail("Sample Return checks failed");
     }
+  }
+
+  private static boolean checkWaterStation(
+      ServerPlayer player, SampleReturnData data, BlockPos bench) {
+    var level = player.serverLevel();
+    BlockPos ice = data.iceSite();
+    BlockPos station = ice.above();
+    placePlayer(player, station.south());
+    ItemStack kit = inventoryItem(player, "water_station_kit");
+    useTool(player, kit, data.drySite());
+    boolean wrong = !kit.isEmpty();
+    useTool(player, kit, ice);
+    boolean built = level.getBlockState(station).is(marsBlock("field_water_station"));
+    boolean ok =
+        SelfTest.check(
+            "field_water.build_on_ice",
+            "the station kit places only over the confirmed ice",
+            "built=" + built,
+            wrong && built && kit.isEmpty());
+    if (!built) {
+      return false;
+    }
+
+    var hit = new BlockHitResult(Vec3.atCenterOf(station), Direction.UP, station, false);
+    long time = level.getDayTime();
+    try {
+      level.setDayTime(18000);
+      var solar = inventoryItem(player, "field_solar_pack");
+      var reserve = inventoryItem(player, "field_reserve_pack");
+      var block = level.getBlockState(station);
+      block.useItemOn(solar, level, player, InteractionHand.MAIN_HAND, hit);
+      block.useWithoutItem(level, player, hit);
+      boolean stalled = inventoryItem(player, "field_water").isEmpty();
+      block.useItemOn(reserve, level, player, InteractionHand.MAIN_HAND, hit);
+      block.useWithoutItem(level, player, hit);
+      boolean reserveBatch =
+          !inventoryItem(player, "field_water").isEmpty() && data.reserveUnits() == 2;
+      ok &=
+          SelfTest.check(
+              "field_water.night_reserve",
+              "solar stalls after dark, then one reserve-powered batch spends two units",
+              "reserve=" + data.reserveUnits(),
+              stalled && reserveBatch);
+
+      // Model a lost container and prove the daylight path uses solar without draining reserve.
+      inventoryItem(player, "field_water").setCount(0);
+      level.setDayTime(6000);
+      block.useWithoutItem(level, player, hit);
+      boolean solarBatch =
+          !inventoryItem(player, "field_water").isEmpty() && data.reserveUnits() == 2;
+      placePlayer(player, bench.south());
+      SampleReturn.interact(player, bench);
+      var saved =
+          SampleReturnData.load(
+              data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+      ok &=
+          SelfTest.check(
+              "field_water.solar_and_delivery",
+              "daylight powers the replacement batch, and the bench turns the labeled delivery into a usable bucket",
+              "delivered=" + saved.waterDelivered(player.getUUID()),
+              solarBatch
+                  && player
+                      .getInventory()
+                      .contains(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))
+                  && saved.waterDelivered(player.getUUID())
+                  && saved.stationSolar()
+                  && saved.reserveUnits() == 2);
+      return ok;
+    } finally {
+      level.setDayTime(time);
+    }
+  }
+
+  private static net.minecraft.world.level.block.Block marsBlock(String path) {
+    return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("mars", path));
   }
 
   private static void placePlayer(ServerPlayer player, BlockPos pos) {
@@ -201,9 +279,9 @@ public final class SampleReturnGameTests {
     return ItemStack.EMPTY;
   }
 
-  private static void useScoop(ServerPlayer player, ItemStack scoop, BlockPos pos) {
+  private static void useTool(ServerPlayer player, ItemStack tool, BlockPos pos) {
     var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-    scoop.useOn(
-        new UseOnContext(player.serverLevel(), player, InteractionHand.MAIN_HAND, scoop, hit));
+    tool.useOn(
+        new UseOnContext(player.serverLevel(), player, InteractionHand.MAIN_HAND, tool, hit));
   }
 }

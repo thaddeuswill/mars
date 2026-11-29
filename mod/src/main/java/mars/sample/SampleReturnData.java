@@ -19,6 +19,49 @@ public final class SampleReturnData extends SavedData {
   private BlockPos site;
   private BlockPos drySite;
   private BlockPos iceSite;
+  private boolean stationSolar;
+  private boolean stationReserve;
+  private int reserveUnits;
+  private final Set<UUID> waterDelivered = new HashSet<>();
+
+  public boolean stationSolar() {
+    return stationSolar;
+  }
+
+  public boolean stationReserve() {
+    return stationReserve;
+  }
+
+  public int reserveUnits() {
+    return reserveUnits;
+  }
+
+  void installSolar() {
+    stationSolar = true;
+    setDirty();
+  }
+
+  void installReserve(int units) {
+    stationReserve = true;
+    reserveUnits = units;
+    setDirty();
+  }
+
+  void spendReserve(int units) {
+    reserveUnits -= units;
+    setDirty();
+  }
+
+  public boolean waterDelivered(UUID player) {
+    return waterDelivered.contains(player);
+  }
+
+  void deliverWater(UUID player) {
+    if (waterDelivered.add(player)) {
+      setDirty();
+    }
+  }
+
   private final Set<UUID> dryFiled = new HashSet<>();
   private final Set<UUID> iceFiled = new HashSet<>();
 
@@ -103,6 +146,10 @@ public final class SampleReturnData extends SavedData {
     if (tag.contains("iceSite", Tag.TAG_LONG)) {
       out.iceSite = BlockPos.of(tag.getLong("iceSite"));
     }
+    out.stationSolar = tag.getBoolean("stationSolar");
+    out.stationReserve = tag.getBoolean("stationReserve");
+    out.reserveUnits = out.stationReserve ? Math.max(0, tag.getInt("reserveUnits")) : 0;
+    readPlayers(tag, "waterDelivered", out.waterDelivered);
     readPlayers(tag, "dryFiled", out.dryFiled);
     readPlayers(tag, "iceFiled", out.iceFiled);
     readPlayers(tag, "completed", out.completed);
@@ -134,6 +181,10 @@ public final class SampleReturnData extends SavedData {
     if (iceSite != null) {
       tag.putLong("iceSite", iceSite.asLong());
     }
+    tag.putBoolean("stationSolar", stationSolar);
+    tag.putBoolean("stationReserve", stationReserve);
+    tag.putInt("reserveUnits", reserveUnits);
+    writePlayers(tag, "waterDelivered", waterDelivered);
     writePlayers(tag, "dryFiled", dryFiled);
     writePlayers(tag, "iceFiled", iceFiled);
     writePlayers(tag, "completed", completed);

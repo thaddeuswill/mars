@@ -338,5 +338,22 @@
   "core_survey.collected": "Core sealed. Bring it to Hana's Sample Bench.",
   "core_survey.wrong_site": "Use the drill on an intact basalt cap at a marked survey bank.",
   "core_survey.unavailable": "The survey banks are unavailable. Check back at Hana's bench.",
-  "core_survey.label": "Survey coordinates: %s"
+  "core_survey.label": "Survey coordinates: %s",
+  "block.mars.field_water_station": "Field Water Station",
+  "item.mars.water_station_kit": "Water Station Kit",
+  "item.mars.field_solar_pack": "Field Solar Pack",
+  "item.mars.field_reserve_pack": "Charged Reserve Pack",
+  "item.mars.field_water": "Sealed Field Water",
+  "field_water.briefing": "Build the water station on the confirmed ice cap at %s. Use the kit on the cap, then fit a solar pack for clear daylight or a reserve pack for two batches. You can fit both. Use the station and bring the sealed water back here.",
+  "field_water.placement": "Use the kit on the confirmed ice cap. Clear the space above it and keep the cap and ice intact.",
+  "field_water.mount": "Station placed. Use a power pack on it before starting a batch.",
+  "field_water.installed": "This power pack is already installed.",
+  "field_water.solar_ready": "Solar pack fitted. Keep the sky above it clear.",
+  "field_water.reserve_ready": "Reserve pack fitted. It can power two batches.",
+  "field_water.shortfall": "Batch needs %3$s power. Solar is supplying %1$s and the reserve has %2$s left. Try clear daylight or fit a charged reserve pack.",
+  "field_water.batch_solar": "Batch complete on solar. Reserve remaining: %s.",
+  "field_water.batch_reserve": "Batch complete on reserve. Reserve remaining: %s.",
+  "field_water.carry": "Carry the sealed water back to Hana's Sample Bench.",
+  "field_water.delivered": "Hana's note: First delivery logged. The clean water is in your bucket.",
+  "field_water.already_delivered": "First water delivery is already on the record."
 }

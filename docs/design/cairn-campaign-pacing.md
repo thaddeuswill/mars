@@ -48,3 +48,12 @@ Use one agreed, repeatable stress window and state its conditions in the trial p
 Test pass and fail on the same seed. A pass persists across save and reopen and produces a next-crew plan that incorporates at least one selected, measured finding. A fail preserves progress, names the missing evidence or service and allows a retry. Verify that repeatedly opening the report neither duplicates rewards nor changes recorded results. Once a fresh player can reach the ending, run the [solo timing checklist](playtest-plan.md#cairn-eight-hour-campaign-check) without commands or coaching.
 
 Both sample legs now run from the bench briefing through a labeled sample or core and Hana’s saved response. The surface kit and portable drill are replaceable, and the dry result points to the second site. The wider field kit, station objectives and final report still need work before an end-to-end timing run can validate the budget.
+
+
+### First water delivery
+
+After Hana confirms the core, the bench issues a station kit and two power packs. Install the station on the intact confirmed ice cap. Fit the solar pack, the charged reserve, or both by using the item on the station. Run a batch with an empty hand and carry the sealed water to the greenhouse bench. The bench records the delivery per player and hands over a usable water bucket.
+
+The station runs on its own batch budget. The invented commissioning numbers are 2 units per batch, 3 units of solar in unobstructed daylight before weather losses, and a 4-unit reserve. The existing planet storm factor reduces the station's solar supply. If solar cannot run a full batch, the reserve can run it at a cost of 2 units. Solar operation leaves reserve charge intact. Installed packs and charge are shared at the one confirmed site and survive save and reload.
+
+This slice commissions one station at the confirmed bank. The later two-site comparison, reserve recharging, and endurance trial still need their own work. The first delivery supplies a bucket and does not change the Planetary Index or the habitat's water store.

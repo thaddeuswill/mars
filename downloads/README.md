@@ -4,6 +4,7 @@ The current playtest jar of the Mars Terraforming companion mod.
 
 | File | Built from | Verified |
 |---|---|---|
+| `mars-terraforming-0.4.6-stage3-field-water.jar` | Local field-water station and first delivery | Linux build, 568 unit tests and 252 boot checks. SHA-256 `4a06822d7be9187f36845318b95d41deb1daeed0d9e65fed8edfea7c3718e0fa` |
 | `mars-terraforming-0.4.5-stage3-core-survey.jar` | Portable drill and dry-core recovery | Linux build, 568 unit tests and 249 boot checks. SHA-256 `5ca573a44eee871acc0fa1bb4208d0c354626792aad56ce267cdc6416093d0d1` |
 | `mars-terraforming-0.4.4-stage3-sample-return.jar` | Cairn’s playable surface sample loop | Linux build, 568 unit tests and 246 boot checks. SHA-256 `81d83e0e61236755ad35adc257efd1338d4d82769e0d09458b36a313c1ca2d55` |
 | `mars-terraforming-0.4.3-stage3-navigation.jar` | Starter-dome room briefs | Linux build, 568 unit tests and 240 boot checks. SHA-256 `dd305faf177a375439369c65f5bad828768692b901e252e55ad8f2c2c4fb8e4c` |
@@ -13,4 +14,4 @@ Put this one file in your Minecraft `mods` folder (see [INSTALL.md](../INSTALL.m
 
 **Not tested:** loading this jar from a real `mods` folder in the Minecraft Launcher, Windows or macOS, a dedicated server, or real multiplayer. The jar was built and tested from the Gradle development environment on Linux.
 
-The current mod's inner file name from the build is `mars-0.4.5-stage3-core-survey.jar`. If NeoForge complains about the file name, rename it back to that.
+The current mod's inner file name from the build is `mars-0.4.6-stage3-field-water.jar`. If NeoForge complains about the file name, rename it back to that.

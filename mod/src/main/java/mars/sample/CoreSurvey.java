@@ -28,7 +28,7 @@ final class CoreSurvey {
     var level = player.serverLevel();
     var id = player.getUUID();
     if (data.iceFiled(id)) {
-      tell(player, "confirmed");
+      FieldWater.atBench(player, data);
       return;
     }
     if (origin != null) {
@@ -47,6 +47,7 @@ final class CoreSurvey {
     // If both cores are carried, file the ice result first so a dry result cannot delay completion.
     if (file(player, data, data.iceSite(), true)) {
       tell(player, "confirmed");
+      FieldWater.atBench(player, data);
       return;
     }
     if (!data.dryFiled(id) && file(player, data, data.drySite(), false)) {
