@@ -42,7 +42,10 @@ public final class JournalServer {
                             .orElse(d.gate()),
                         unread.contains(d.id())))
             .toList();
-    PacketDistributor.sendToPlayer(player, new JournalPayload(out));
+    List<JournalPayload.Entry> all = new java.util.ArrayList<>(out);
+    all.addAll(mars.story.landing.LandingService.screenEntries(player));
+    PacketDistributor.sendToPlayer(player, new JournalPayload(all));
+    mars.story.landing.LandingService.onJournalScreenOpened(player);
   }
 
   public static void onRequest(JournalRequestPayload payload, IPayloadContext context) {
@@ -59,7 +62,9 @@ public final class JournalServer {
     boolean unlocked =
         LearningService.unlocked(p.serverLevel()).stream()
             .anyMatch(d -> d.id().equals(payload.entryId()));
-    if (unlocked) {
+    if (payload.entryId().startsWith(mars.story.landing.LandingService.ENTRY_PREFIX)) {
+      mars.story.landing.LandingService.markSeen(p, payload.entryId());
+    } else if (unlocked) {
       PlayerSettingsData data = PlayerSettingsData.get(p.server);
       data.settings().markSeen(p.getUUID(), payload.entryId());
       data.setDirty();

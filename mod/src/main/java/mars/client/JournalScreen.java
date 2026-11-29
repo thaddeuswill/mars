@@ -56,8 +56,15 @@ public final class JournalScreen extends Screen {
     }
   }
 
+  private static Component title(JournalPayload.Entry e) {
+    return e.literal() ? Component.literal(e.title()) : Component.translatable(e.titleKey());
+  }
+
   /** The text of an entry: the middle-school version until a grade band exists in code. */
   private static Component body(JournalPayload.Entry e) {
+    if (e.literal()) {
+      return Component.literal(e.text());
+    }
     String ms = e.textKey() + ".ms";
     return Component.translatable(I18n.exists(ms) ? ms : e.textKey());
   }
@@ -103,12 +110,7 @@ public final class JournalScreen extends Screen {
         g.fill(panelX + PAD - 2, y - 1, listRight + 1, y + ROW - 1, SELECTED);
       }
       g.drawString(
-          font,
-          Component.translatable(entries.get(i).titleKey()),
-          panelX + PAD,
-          y + 1,
-          i == selected ? VALUE : STEADY,
-          false);
+          font, title(entries.get(i)), panelX + PAD, y + 1, i == selected ? VALUE : STEADY, false);
       if (unread.get(i)) {
         int w = font.width(newWord);
         int tx = listRight - w - 2;
@@ -119,7 +121,7 @@ public final class JournalScreen extends Screen {
     JournalPayload.Entry e = entries.get(selected);
     int tx = listRight + 9;
     int tw = right - tx;
-    g.drawString(font, Component.translatable(e.titleKey()), tx, top + 1, VALUE, false);
+    g.drawString(font, title(e), tx, top + 1, VALUE, false);
     int ty = top + LINE_H + 4;
     for (var line : font.split(body(e), tw)) {
       g.drawString(font, line, tx, ty, VALUE, false);

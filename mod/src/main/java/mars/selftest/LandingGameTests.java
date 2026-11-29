@@ -180,6 +180,25 @@ public final class LandingGameTests {
             rec.landing.phase() == mars.landing.Phase.OFFERED
                 && p.getInventory().getItem(8).is(net.minecraft.world.item.Items.WRITTEN_BOOK)
                 && rec.journal.isUnlocked("journal.about"));
+    var screen = mars.story.landing.LandingService.screenEntries(p);
+    var propBook = p.getInventory().getItem(8);
+    var bookPages =
+        propBook
+            .get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT)
+            .pages()
+            .size();
+    ok &=
+        SelfTest.check(
+            "journal.one_surface",
+            "the Landing entries are on the J screen (literal text, no unfilled placeholder) and the book is a one-page prop",
+            "entries="
+                + screen.stream().map(e -> e.id() + ":" + e.title()).toList()
+                + " bookPages="
+                + bookPages,
+            !screen.isEmpty()
+                && screen.stream().allMatch(e -> e.literal() && !e.text().contains("{"))
+                && screen.stream().anyMatch(e -> e.id().equals("landing:journal.about"))
+                && bookPages == 1);
     mars.story.landing.LandingService.onChoice(p, true);
     boolean ok1 = rec.landing.phase() == mars.landing.Phase.RUNNING;
     // 1 door, 2 tank, 3 Monitor: real block use and the real Monitor open

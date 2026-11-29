@@ -1,17 +1,12 @@
 package mars.story.landing;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import mars.journal.Journal;
 import mars.journal.JournalState;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
@@ -20,10 +15,9 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.WrittenBookContent;
 
 /**
- * The Keeper's Journal as a vanilla written book (landing-spec 5.1): built on the server for each
- * player from the unlocked entries, so no client code is needed. A signed book cannot be edited.
- * Page links use the vanilla "change page" click event; whether they work in a real 1.21.1 client
- * is checked by the screenshot run, not assumed.
+ * The Keeper's Journal book (landing-spec 5.1): a vanilla written book built on the server, kept as
+ * a prop since audit D-5. Right-click opens the J screen ({@link LandingService#onUseItem}); the
+ * book's name shows how many entries are new. A signed book cannot be edited.
  */
 public final class JournalBook {
   static final String MARK = "mars_journal";
@@ -40,27 +34,10 @@ public final class JournalBook {
 
   public static ItemStack build(
       JournalState state, Journal journal, boolean hs, Map<String, String> params) {
-    Journal.Book b = journal.build(state, hs, params, "Keeper's Journal", "New");
-    List<Filterable<Component>> pages = new ArrayList<>();
-    for (List<Journal.Seg> page : b.pages()) {
-      MutableComponent c = Component.empty();
-      for (Journal.Seg seg : page) {
-        Style st = Style.EMPTY;
-        if (seg.bold()) {
-          st = st.withBold(true);
-        }
-        if (seg.jumpToPage() > 0) {
-          st =
-              st.withClickEvent(
-                      new ClickEvent(
-                          ClickEvent.Action.CHANGE_PAGE, String.valueOf(seg.jumpToPage())))
-                  .withColor(ChatFormatting.DARK_BLUE)
-                  .withUnderlined(true);
-        }
-        c.append(Component.literal(seg.text()).withStyle(st));
-      }
-      pages.add(Filterable.passThrough(c));
-    }
+    // The book is a prop (audit D-5): one page that points at the J screen. The words live on the
+    // J screen, which is the one reading surface.
+    List<Filterable<Component>> pages =
+        List.of(Filterable.passThrough(Component.translatable("journal.book.page")));
     ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
     stack.set(
         DataComponents.WRITTEN_BOOK_CONTENT,

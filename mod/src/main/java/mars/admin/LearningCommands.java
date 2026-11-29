@@ -52,6 +52,31 @@ public final class LearningCommands {
                     Commands.literal("journal")
                         .executes(LearningCommands::journalList)
                         .then(
+                            Commands.literal("open")
+                                .executes(
+                                    ctx -> {
+                                      var p = ctx.getSource().getPlayerOrException();
+                                      mars.journal.JournalServer.open(p);
+                                      return 1;
+                                    }))
+                        .then(
+                            Commands.literal("give")
+                                .requires(s -> s.hasPermission(2))
+                                .executes(
+                                    ctx -> {
+                                      var p = ctx.getSource().getPlayerOrException();
+                                      if (!mars.planets.PlanetManager.isPlanet(p.serverLevel())) {
+                                        ctx.getSource()
+                                            .sendFailure(
+                                                Component.translatable(
+                                                    "landing.command.no_planet"));
+                                        return 0;
+                                      }
+                                      mars.story.landing.LandingService.grantBook(
+                                          p, mars.story.landing.LandingService.rec(p));
+                                      return 1;
+                                    }))
+                        .then(
                             Commands.argument("n", IntegerArgumentType.integer(1))
                                 .executes(LearningCommands::journalEntry)))
                 .then(

@@ -17,7 +17,23 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
    * One entry: id, title key, text key (without the {@code .ms}/{@code .hs} suffix), gate name key.
    */
   public record Entry(
-      String id, String titleKey, String textKey, String gateNameKey, boolean unread) {}
+      String id,
+      String titleKey,
+      String textKey,
+      String gateNameKey,
+      boolean unread,
+      String title,
+      String text) {
+    /** A language-key entry (the learning journal). */
+    public Entry(String id, String titleKey, String textKey, String gateNameKey, boolean unread) {
+      this(id, titleKey, textKey, gateNameKey, unread, "", "");
+    }
+
+    /** True when the server sent the words themselves (the Landing entries, filled with data). */
+    public boolean literal() {
+      return !text.isEmpty();
+    }
+  }
 
   public static final Type<JournalPayload> TYPE =
       new Type<>(ResourceLocation.fromNamespaceAndPath("mars", "journal"));
@@ -38,9 +54,18 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
     b.writeUtf(e.textKey);
     b.writeUtf(e.gateNameKey);
     b.writeBoolean(e.unread);
+    b.writeUtf(e.title, 256);
+    b.writeUtf(e.text, 4096);
   }
 
   private static Entry read(FriendlyByteBuf b) {
-    return new Entry(b.readUtf(), b.readUtf(), b.readUtf(), b.readUtf(), b.readBoolean());
+    return new Entry(
+        b.readUtf(),
+        b.readUtf(),
+        b.readUtf(),
+        b.readUtf(),
+        b.readBoolean(),
+        b.readUtf(256),
+        b.readUtf(4096));
   }
 }

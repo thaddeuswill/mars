@@ -50,13 +50,7 @@ public final class LandingCommands {
                         .then(
                             Commands.literal("reset")
                                 .requires(s -> s.hasPermission(2))
-                                .executes(c -> act(c, 3))))
-                .then(
-                    Commands.literal("journal")
-                        .then(
-                            Commands.literal("give")
-                                .requires(s -> s.hasPermission(2))
-                                .executes(c -> act(c, 4)))));
+                                .executes(c -> act(c, 3)))));
   }
 
   private static int act(CommandContext<CommandSourceStack> c, int what) {

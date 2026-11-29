@@ -49,6 +49,13 @@ public final class JournalState {
     return out;
   }
 
+  /** The player read one entry on the J screen. */
+  public void markSeen(String id) {
+    if (unlocked.contains(id)) {
+      seen.add(id);
+    }
+  }
+
   /** The player opened the book: everything unlocked so far counts as seen. */
   public void markAllSeen() {
     seen.addAll(unlocked);

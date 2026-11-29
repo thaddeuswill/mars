@@ -34,7 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
@@ -336,23 +335,87 @@ public final class LandingService {
     }
   }
 
-  /** The journal: right-click rebuilds the book first, then the vanilla book screen opens it. */
-  @SubscribeEvent
-  public static void onUseItem(PlayerInteractEvent.RightClickItem e) {
-    if (!(e.getEntity() instanceof ServerPlayer p) || !onPlanet(p)) {
-      return;
+  /** Prefix of the Landing entries' ids on the J screen. */
+  public static final String ENTRY_PREFIX = "landing:";
+
+  /**
+   * The Landing entries this player has unlocked, as J-screen entries with the words filled in
+   * (audit D-5: the J screen is the one reading surface). MS text only, as the book was.
+   */
+  public static List<mars.journal.JournalPayload.Entry> screenEntries(ServerPlayer p) {
+    if (!onPlanet(p)) {
+      return List.of();
     }
-    if (!JournalBook.isJournal(e.getItemStack())) {
+    var r = rec(p);
+    var params = params(p.serverLevel());
+    var unread = r.journal.unread();
+    List<mars.journal.JournalPayload.Entry> out = new ArrayList<>();
+    for (String id : r.journal.unlocked()) {
+      JournalEntry e = defs().journal().get(id);
+      if (e == null) {
+        continue;
+      }
+      StringBuilder text = new StringBuilder(Journal.fill(e.text(), params));
+      if (e.fictionNote() != null) {
+        text.append(' ').append(Journal.fill(e.fictionNote(), params));
+      }
+      if (e.earthLine() != null) {
+        text.append(' ').append(Journal.fill(e.earthLine(), params));
+      }
+      out.add(
+          new mars.journal.JournalPayload.Entry(
+              ENTRY_PREFIX + id,
+              "",
+              "",
+              "journal.source.landing",
+              unread.contains(id),
+              e.title(),
+              text.toString()));
+    }
+    return out;
+  }
+
+  /** The client showed one Landing entry. */
+  public static void markSeen(ServerPlayer p, String entryId) {
+    if (onPlanet(p) && entryId.startsWith(ENTRY_PREFIX)) {
+      var r = rec(p);
+      r.journal.markSeen(entryId.substring(ENTRY_PREFIX.length()));
+      LandingData.get(p.serverLevel()).setDirty();
+      REFRESH_BOOK.add(p.getUUID());
+    }
+  }
+
+  /** The J screen opened (by the key, the book or the command): Landing step 8 is done. */
+  public static void onJournalScreenOpened(ServerPlayer p) {
+    if (!onPlanet(p)) {
       return;
     }
     var r = rec(p);
-    ServerLevel level = p.serverLevel();
-    InteractionHand hand = e.getHand();
-    p.setItemInHand(hand, JournalBook.build(r.journal, defs().journal(), false, params(level)));
-    r.journal.markAllSeen();
-    REFRESH_BOOK.add(p.getUUID());
     emitCustom(p, "journal.opened", "journal_contents");
-    apply(p, r, r.landing.onJournalOpened(now(level)));
+    apply(p, r, r.landing.onJournalOpened(now(p.serverLevel())));
+  }
+
+  /**
+   * The journal book is a prop: right-click opens the J screen, the same screen as the J key (audit
+   * D-5). The vanilla book screen never opens.
+   */
+  @SubscribeEvent
+  public static void onUseItem(PlayerInteractEvent.RightClickItem e) {
+    if (!JournalBook.isJournal(e.getItemStack())) {
+      return;
+    }
+    if (e.getLevel().isClientSide) {
+      // Both sides cancel, so the client never opens the vanilla book screen either.
+      e.setCanceled(true);
+      e.setCancellationResult(InteractionResult.SUCCESS);
+      return;
+    }
+    if (!(e.getEntity() instanceof ServerPlayer p) || !onPlanet(p)) {
+      return;
+    }
+    e.setCanceled(true);
+    e.setCancellationResult(InteractionResult.SUCCESS);
+    mars.journal.JournalServer.open(p);
   }
 
   /** The Ops lectern hands out a new journal to a player who has none (landing-spec 5.1). */
@@ -430,19 +493,14 @@ public final class LandingService {
   }
 
   /**
-   * One pointer line, and not while the checklist runs unless step 8 is done (landing-spec 5.4).
+   * No chat line here any more (audit D-5): the one pointer is {@code journal.pointer}, sent by
+   * {@link mars.planets.LearningService}. The book's name still shows how many entries are new.
    */
   private static void flushPointer(ServerPlayer p, LandingData.Rec r) {
-    boolean quiet =
-        r.landing.phase() == Phase.RUNNING && r.landing.status(Step.JOURNAL) == Status.PENDING;
     List<String> titles = POINTERS.get(p.getUUID());
-    if (quiet || titles == null || titles.isEmpty()) {
-      return;
+    if (titles != null) {
+      titles.clear();
     }
-    p.sendSystemMessage(
-        Component.translatable("landing.journal.pointer", String.join(", ", titles))
-            .withStyle(ChatFormatting.GRAY));
-    titles.clear();
   }
 
   // ---- applying changes ----
