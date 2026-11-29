@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0n. UPDATE 2026-11-29 (Codex): Cairn habitat and field livery
+
+Beta `0.4.10-stage3-cairn-livery` extends the cargo lander materials to the starter habitat, sample bench and water module. The new habitat palette generates on fresh arrivals. [Report](docs/team/reports/2026-11-29-codex-cairn-livery.md).
+
 ## 0m. UPDATE 2026-11-29 (Codex): station livery
 
 Beta `0.4.9-stage3-station-livery` replaces the cargo lander palette with custom Mars blocks. Eight Station blocks are available in the Mars creative tab. A fresh generated world shows the new livery. The Linux build passed 568 unit tests and 256 boot checks. [Report and screenshots](docs/team/reports/2026-11-29-codex-station-livery.md).

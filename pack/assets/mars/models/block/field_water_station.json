@@ -2,7 +2,7 @@
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
     "side": "mars:block/field_water_station_side",
-    "bottom": "minecraft:block/iron_block",
+    "bottom": "mars:block/station_frame",
     "top": "mars:block/field_water_station_top"
   }
 }

@@ -59,7 +59,7 @@ On Mars the **Regolith Outgasser is locked** for survival players until the goal
 
 ### Inspect the station livery
 
-Enter Mars on a fresh world and check the cargo lander north of Cairn. Look for the orbital station badge on both flanks and above the closed hatch. The eight Station blocks are also in the Mars creative tab.
+Enter Mars on a fresh world and check the cargo lander north of Cairn. Look for the orbital station badge on both flanks and above the closed cargo hatch. Cairn has matching trim and badges beside its Ops windows and above the surface airlock. Hana’s sample bench has purple instrumentation and the field-water module has blue instrumentation. The eight Station blocks are also in the Mars creative tab.
 
 ### Build a sealed room (Stage 3 slice 1)
 

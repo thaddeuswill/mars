@@ -4,6 +4,7 @@ The current playtest jar of the Mars Terraforming companion mod.
 
 | File | Built from | Verified |
 |---|---|---|
+| `mars-terraforming-0.4.10-stage3-cairn-livery.jar` | Cairn habitat and field equipment livery | Linux build, 568 unit tests and 256 boot checks. SHA-256 `7e7c89ae1e20d6f0b16380804e4546cf9510cb6c0142baf10f005a18b22f4b58` |
 | `mars-terraforming-0.4.9-stage3-station-livery.jar` | Cairn lander station blocks and insignia | Linux build, 568 unit tests and 256 boot checks. SHA-256 `a8198783540a10f7fb383baef7ed2320913424fa9b9b418aa0c0e0747c2b0409` |
 | `mars-terraforming-0.4.8-stage3-cargo-lander.jar` | Cairn cargo lander and salvage apron | Linux build, 568 unit tests and 255 boot checks. SHA-256 `2b86e26273a9ec22695c07885e04986414b3bc617431fad4fa713e87e889dcaf` |
 | `mars-terraforming-0.4.7-stage3-arrival.jar` | Cairn mission recap and first-shift handoff | Linux build, 568 unit tests and 252 boot checks. SHA-256 `5e2585cc0d7a69cdbf1fe367b85e146b590b445b5784f0e274f896ecc4946722` |
@@ -17,4 +18,4 @@ Put this one file in your Minecraft `mods` folder (see [INSTALL.md](../INSTALL.m
 
 **Not tested:** loading this jar from a real `mods` folder in the Minecraft Launcher, Windows or macOS, a dedicated server, or real multiplayer. The jar was built and tested from the Gradle development environment on Linux.
 
-The current mod's inner file name from the build is `mars-0.4.9-stage3-station-livery.jar`. If NeoForge complains about the file name, rename it back to that.
+The current mod's inner file name from the build is `mars-0.4.10-stage3-cairn-livery.jar`. If NeoForge complains about the file name, rename it back to that.

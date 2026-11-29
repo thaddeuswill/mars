@@ -191,6 +191,10 @@ public final class StarterDome {
     Direction f = dir(c.face());
     return switch (c.kind()) {
       case AIR -> null;
+      case STATION_FRAME -> HullBlocks.STATION_FRAME.get().defaultBlockState();
+      case STATION_TREAD -> HullBlocks.STATION_TREAD.get().defaultBlockState();
+      case STATION_SAFETY -> HullBlocks.STATION_SAFETY.get().defaultBlockState();
+      case STATION_INSIGNIA -> HullBlocks.STATION_INSIGNIA.get().defaultBlockState();
       case HULL -> HullBlocks.HULL_PLATE.get().defaultBlockState();
       case HULL_BASE -> HullBlocks.HULL_PLATE_BASE.get().defaultBlockState();
       case HULL_RIM -> HullBlocks.HULL_PLATE_RIM.get().defaultBlockState();

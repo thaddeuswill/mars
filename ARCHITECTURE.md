@@ -929,7 +929,7 @@ Cost: one set lookup per gate on latch or arrival; a request is one map lookup a
 
 ### 2.25 Cairn cargo lander palette
 
-`mars.dome.LanderTemplate` describes the exterior independently of Minecraft. `mars.hull.CairnLander` maps those cells to the habitat and station blocks. The eight `mars:station_*` blocks register with `HullBlocks`, appear in the Mars creative tab, and drop themselves with a pickaxe. They follow the existing collision-shape rule for airtightness. Livery is applied when the lander is first generated.
+`mars.dome.LanderTemplate` describes the exterior independently of Minecraft. `mars.hull.CairnLander` maps those cells to the habitat and station blocks. The eight `mars:station_*` blocks register with `HullBlocks`, appear in the Mars creative tab, and drop themselves with a pickaxe. They follow the existing collision-shape rule for airtightness. The starter habitat also uses station frame, insignia, safety and tread blocks for its upper wall band, exterior badges and airlock thresholds. Existing habitats keep their placed blocks. The sample bench and field-water station share the frame texture and have color-coded instruments. Their art applies to pre-existing blocks as well.
 
 ## 3. Coding Practices
 

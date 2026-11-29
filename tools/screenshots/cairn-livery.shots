@@ -1,0 +1,88 @@
+# Fresh Cairn world only. The replay patches the Greenhouse and levels the two site footprints for repeatable camera positions.
+wait 100
+cmd /mars go
+wait 170
+closescreen
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 2600
+view 8.5 83 21 180 -4
+wait 55
+shot cairn_livery_south
+view 8.5 84 -14 0 -1
+wait 55
+shot cairn_livery_ops
+cmd /mars landing skip
+cmd /setblock -3 82 8 mars:hull_plate
+cmd /fill 2 80 27 4 80 29 minecraft:red_sandstone
+cmd /fill 2 81 27 4 83 29 minecraft:air
+cmd /fill 12 80 32 14 80 34 minecraft:red_sandstone
+cmd /fill 12 81 32 14 83 34 minecraft:air
+cmd /tp @s 0.5 81.1 8.5 90 15
+cmd /gamemode survival
+wait 75
+use -1 81 8
+wait 32
+cmd /tp @s 8.5 81.1 17.5 180 20
+wait 75
+slot 2
+use 8 80 16
+wait 30
+cmd /tp @s 0.5 81.1 8.5 90 15
+wait 75
+slot 3
+use -1 81 8
+wait 32
+cmd /tp @s 3.5 81.1 30.5 180 8
+wait 75
+slot 3
+use 3 82 28
+wait 30
+cmd /tp @s 0.5 81.1 8.5 90 32
+wait 75
+slot 4
+use -1 81 8
+wait 32
+cmd /tp @s 13.5 81.1 35.5 180 8
+wait 75
+slot 3
+use 13 82 33
+wait 30
+cmd /tp @s 0.5 81.1 8.5 90 32
+wait 75
+slot 4
+use -1 81 8
+wait 32
+cmd /gamerule doDaylightCycle false
+cmd /time set 18000
+cmd /tp @s 13.5 81.1 35.5 180 -12
+wait 75
+slot 4
+use 13 82 33
+wait 22
+slot 5
+use 13 83 33
+wait 22
+slot 7
+use 13 83 33
+wait 24
+slot 6
+use 13 83 33
+wait 22
+slot 7
+use 13 83 33
+wait 28
+cmd /time set 6000
+cmd /tp @s 0.5 81.1 8.5 90 32
+wait 75
+use -1 81 8
+wait 30
+cmd /gamemode creative
+view 0.5 81.1 8.5 90 25
+wait 50
+shot cairn_livery_sample_bench
+view 13.5 83 35.9 180 3
+wait 50
+shot cairn_livery_water_station
+quit

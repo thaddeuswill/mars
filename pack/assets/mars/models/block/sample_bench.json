@@ -3,6 +3,6 @@
   "textures": {
     "side": "mars:block/sample_bench_side",
     "top": "mars:block/sample_bench_top",
-    "bottom": "mars:block/sample_bench_side"
+    "bottom": "mars:block/station_frame"
   }
 }

@@ -25,7 +25,7 @@ The recap cards already carry these story beats. Turn each into a short, caption
 
 ## Cargo lander milestone
 
-The cargo ship uses the same ceramic panels, windows and lamps as Cairn. Dark station frames and treads, amber safety panels and freight markings distinguish the ship from the habitat. The fictional station badge depicts an orbital path around a red Mars disk. It appears on both flanks and over the cargo hatch.
+The cargo ship uses the same ceramic panels, windows and lamps as Cairn. Dark station frames and treads, amber safety panels and freight markings distinguish the ship from the habitat. The fictional station badge depicts an orbital path around a red Mars disk. It appears on both flanks and over the cargo hatch. The habitat carries the same insignia at Ops and the south airlock. Amber identifies the exit, violet identifies Hana’s sample bench, and blue identifies the field-water module.
 
 The lander should read as a purpose-built freight vehicle from normal standing height. Show a braced deck, wide-set legs and footpads, a stowed or inert descent stage, and a recessed cargo bay. Use a restrained industrial palette with one repeated cargo marking and clear floor/edge contrast. Group crates by function, with readable markings where the player stands at the bay. Make the silhouette distinct from the habitat and damaged dish. Match signage and Jade names along the junction back to the `Airlock · Surface Exit`. Cargo labels can name spares or instrument cases. Only label a crate as openable or salvageable if it works in the milestone.
 
