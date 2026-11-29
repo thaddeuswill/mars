@@ -250,6 +250,16 @@ public final class DevTools {
           log(
               "useitem -> "
                   + mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));
+      case "menuclick" -> {
+        // Click a slot of the open container screen like a player: "menuclick <slot>".
+        mc.gameMode.handleInventoryMouseClick(
+            mc.player.containerMenu.containerId,
+            Integer.parseInt(p[1]),
+            0,
+            net.minecraft.world.inventory.ClickType.PICKUP,
+            mc.player);
+        log("menuclick " + p[1]);
+      }
       case "closescreen" -> mc.setScreen(null);
       case "hud" -> mc.options.hideGui = !"on".equals(p[1]);
       case "fps" ->

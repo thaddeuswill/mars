@@ -1,0 +1,42 @@
+# Audit blockers D-1, D-2, D-6: starter chest with hammer and bench, bench screen building a machine, renamed Monitor rows (mars:planet_1), 1280x720.
+wait 100
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /mars go
+wait 160
+closescreen
+cmd /mars landing skip
+wait 20
+cmd /fill -24 63 -24 24 63 24 minecraft:red_sand
+cmd /fill -24 64 -24 24 72 24 minecraft:air
+wait 10
+view 0.5 65.6 -6.5 0 25
+wait 10
+cmd /setblock 0 64 -4 minecraft:stone
+wait 5
+slot 1
+use 0 64 -4
+wait 10
+slot 4
+use 1 64 -4
+wait 30
+shot blockers_1_starter_chest
+closescreen
+cmd /setblock 3 64 -4 mars:assembly_bench
+cmd /give @s minecraft:iron_ingot 6
+cmd /give @s minecraft:copper_ingot 4
+cmd /give @s minecraft:glass 8
+wait 10
+use 3 64 -4
+wait 30
+shot blockers_2_bench_screen
+menuclick 0
+wait 20
+shot blockers_3_bench_after_build
+closescreen
+cmd /mars monitor
+wait 40
+shot blockers_4_monitor_rows
+quit
