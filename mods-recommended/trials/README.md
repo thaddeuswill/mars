@@ -1,6 +1,6 @@
 # Expedition mod trials
 
-Use a fresh NeoForge 21.1.267 instance for each profile. Put the [Mars beta jar](../../downloads/mars-terraforming-0.4.3-stage3-navigation.jar) into the field tools and engineering instances' `mods` directories. Run the EVA suit profile on its own. From the repository root, run the matching installer command, then launch that instance. Replace the example path with the instance's game directory. Start a fresh creative world with commands enabled. In the two Mars profiles run `/mars go`.
+Use a fresh NeoForge 21.1.267 instance for each profile. Put the [Mars beta jar](../../downloads/mars-terraforming-0.4.4-stage3-blockers.jar) into the field tools and engineering instances' `mods` directories. Run the EVA suit profile on its own. From the repository root, run the matching installer command, then launch that instance. Replace the example path with the instance's game directory. Start a fresh creative world with commands enabled. In the two Mars profiles run `/mars go`.
 
 | Profile | Mods | What to try |
 |---|---|---|
