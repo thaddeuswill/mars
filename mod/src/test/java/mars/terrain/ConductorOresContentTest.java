@@ -131,7 +131,10 @@ class ConductorOresContentTest {
     assertEquals(
         List.of(
             // Lander stock (docs/design/recipe-inputs-ruling.md section 5 row 0, INVENTED counts).
+            // First field tool and the Assembly Bench (audit D-1, D-2).
+            new StarterChest.Entry("mars:rock_hammer", 1),
             new StarterChest.Entry("minecraft:crafting_table", 1),
+            new StarterChest.Entry("mars:assembly_bench", 1),
             new StarterChest.Entry("minecraft:furnace", 2),
             new StarterChest.Entry("minecraft:bucket", 2),
             new StarterChest.Entry("minecraft:coal", 16),

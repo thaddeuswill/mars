@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "about": "Wear of the field tools. The Java constant RockHammerItem.USES must equal this number (a unit test compares them). Real basis: the Apollo geology hammer (NTRS 20110007961, VERIFIED) does not wear out; the game gives it a wear count so iron has a use. INVENTED.",
+  "rock_hammer": {
+    "uses": 120,
+    "tier": "stone",
+    "mines": "the six needs_stone_tool blocks; magnetic_ore (needs_iron_tool) waits for the later core drill",
+    "craft": "2 iron ingots head + 1 iron ingot haft (INVENTED), no sticks"
+  }
+}

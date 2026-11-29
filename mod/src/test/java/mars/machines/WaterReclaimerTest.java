@@ -75,12 +75,10 @@ class WaterReclaimerTest {
     assertTrue(
         Files.readString(TestData.data("loot_table/blocks/water_reclaimer.json"))
             .contains("mars:water_reclaimer"));
-    JsonObject r = json(TestData.data("recipe/water_reclaimer.json"));
-    assertEquals("minecraft:crafting_shaped", r.get("type").getAsString());
-    assertEquals("mars:water_reclaimer", r.getAsJsonObject("result").get("id").getAsString());
-    String keys = r.getAsJsonObject("key").toString();
-    for (String item : new String[] {"iron_ingot", "glass", "copper_ingot", "bucket"}) {
-      assertTrue(keys.contains("minecraft:" + item), item);
-    }
+    assertTrue(
+        !Files.exists(TestData.data("recipe/water_reclaimer.json")),
+        "built at the Assembly Bench from recipe_costs.json (audit D-2)");
+    assertTrue(
+        Files.readString(TestData.data("recipe_costs.json")).contains("\"mars:water_reclaimer\""));
   }
 }

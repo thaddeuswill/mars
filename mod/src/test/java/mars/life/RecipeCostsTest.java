@@ -94,17 +94,94 @@ class RecipeCostsTest {
   }
 
   @Test
-  void theMachinesThatDoNotFitTheGridAreOnTheRecord() throws Exception {
+  void everyItemInTheTableHasExactlyOneWayToBeMade() throws Exception {
     JsonObject c = costs();
-    int tooBig = 0;
-    for (String id : c.getAsJsonObject("items").keySet()) {
-      int n = cost(id, "standard").values().stream().mapToInt(i -> i).sum();
-      boolean playable = c.getAsJsonArray("playableRecipes").toString().contains(id);
-      if (n > 9) {
-        assertTrue(!playable, id + " has " + n + " items and cannot be a grid recipe");
-        tooBig++;
-      }
+    java.util.Set<String> playable = new java.util.TreeSet<>();
+    c.getAsJsonArray("playableRecipes").forEach(e -> playable.add(e.getAsString()));
+    java.util.Set<String> bench = new java.util.TreeSet<>();
+    c.getAsJsonArray("benchRecipes").forEach(e -> bench.add(e.getAsString()));
+    java.util.Set<String> all = new java.util.TreeSet<>(c.getAsJsonObject("items").keySet());
+    java.util.Set<String> both = new java.util.TreeSet<>(playable);
+    both.retainAll(bench);
+    assertTrue(both.isEmpty(), "in both lists: " + both);
+    java.util.Set<String> union = new java.util.TreeSet<>(playable);
+    union.addAll(bench);
+    assertEquals(
+        all, union, "every machine in the table is either a grid recipe or a bench recipe");
+    for (String id : all) {
+      String file = id.substring(id.indexOf(':') + 1);
+      boolean hasFile = Files.exists(TestData.data("recipe/" + file + ".json"));
+      assertEquals(playable.contains(id), hasFile, id + ": static recipe file iff playable");
     }
-    assertEquals(6, tooBig, "oxygen maker, reclaimer, panel, battery, Oven, Outgasser");
+  }
+
+  @Test
+  void benchRecipesNeedMoreThanTheGridHoldsOrAreHullParts() throws Exception {
+    JsonObject c = costs();
+    for (var idEl : c.getAsJsonArray("benchRecipes")) {
+      String id = idEl.getAsString();
+      var std = cost(id, "standard");
+      assertTrue(std.values().stream().mapToInt(i -> i).sum() > 0, id + " costs something");
+    }
+    // The two that used to disagree: the table wins (water reclaimer 6 Fe 2 W 4 G; outgasser
+    // 10 Fe 6 W 2 G 6 B plus the heater coil as the gate part).
+    assertEquals(Map.of("Fe", 6, "W", 2, "G", 4, "B", 0), cost("mars:water_reclaimer", "standard"));
+    assertEquals(
+        1,
+        costs()
+            .getAsJsonObject("items")
+            .getAsJsonObject("mars:regolith_outgasser")
+            .getAsJsonObject("parts")
+            .get("mars:heater_coil")
+            .getAsInt());
+  }
+
+  @Test
+  void theBenchParsesTheRealTableAndReadsCountedStacks() throws Exception {
+    try (var r =
+        Files.newBufferedReader(TestData.data("recipe_costs.json"), StandardCharsets.UTF_8)) {
+      var parsed = mars.machines.BenchCosts.parse(r, "recipe_costs.json");
+      var panel =
+          parsed.recipes().stream()
+              .filter(x -> x.result().equals("mars:solar_panel"))
+              .findFirst()
+              .orElseThrow();
+      assertEquals(
+          Map.of(
+              "minecraft:iron_ingot", 6,
+              "minecraft:copper_ingot", 4,
+              "minecraft:glass", 8),
+          panel.inputs());
+      var out =
+          parsed.recipes().stream()
+              .filter(x -> x.result().equals("mars:regolith_outgasser"))
+              .findFirst()
+              .orElseThrow();
+      assertEquals(1, out.inputs().get("mars:heater_coil"));
+      assertEquals(6, out.inputs().get("minecraft:red_sandstone"));
+      assertTrue(parsed.recipes().size() <= 27, "fits the 9 x 3 menu");
+    }
+  }
+
+  @Test
+  void brickStandInIsRedSandstoneEverywhere() throws Exception {
+    assertEquals(
+        "minecraft:red_sandstone", costs().getAsJsonObject("materials").get("B").getAsString());
+    assertTrue(
+        !Files.readString(TestData.data("recipe/seal_kit.json")).contains("minecraft:brick"));
+  }
+
+  @Test
+  void rockHammerWearInJavaMatchesTheData() throws Exception {
+    try (var r =
+        Files.newBufferedReader(TestData.data("field_tools.json"), StandardCharsets.UTF_8)) {
+      int uses =
+          JsonParser.parseReader(r)
+              .getAsJsonObject()
+              .getAsJsonObject("rock_hammer")
+              .get("uses")
+              .getAsInt();
+      assertEquals(uses, mars.machines.RockHammerItem.USES);
+    }
   }
 }

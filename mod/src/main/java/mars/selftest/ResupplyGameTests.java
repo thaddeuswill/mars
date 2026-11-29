@@ -108,7 +108,7 @@ public final class ResupplyGameTests {
     boolean ok =
         SelfTest.check(
             "resupply.recipes_resolve",
-            "processor, emitter, extractor, scrubber, outgasser and the request craft from the ruling's ingredients",
+            "processor, emitter, extractor, scrubber and the request craft from the ruling's ingredients; the outgasser has no grid recipe (it is built at the Assembly Bench)",
             "processor="
                 + processor
                 + " emitter="
@@ -125,7 +125,7 @@ public final class ResupplyGameTests {
                 && emitter.equals("mars:super_greenhouse_emitter x1")
                 && extractor.equals("mars:ice_extractor x1")
                 && scrubber.equals("mars:carbon_scrubber x1")
-                && outgasser.equals("mars:regolith_outgasser x1")
+                && outgasser.equals("no recipe")
                 && request.equals("mars:resupply_request x1"));
     ok &=
         SelfTest.check(

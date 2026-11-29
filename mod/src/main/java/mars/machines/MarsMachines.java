@@ -136,6 +136,24 @@ public final class MarsMachines {
           O2_TANK,
           PLANETARY_MONITOR);
 
+  /** Rock Hammer: the first field tool, in the Lander stock (field-tools.md). */
+  public static final net.neoforged.neoforge.registries.DeferredItem<RockHammerItem> ROCK_HAMMER =
+      ITEMS.register("rock_hammer", RockHammerItem::new);
+
+  /** Assembly Bench: builds the counted-stack parts (ARCHITECTURE.md 2.28). Unpowered. */
+  public static final DeferredBlock<AssemblyBenchBlock> ASSEMBLY_BENCH =
+      BLOCKS.register(
+          "assembly_bench",
+          () ->
+              new AssemblyBenchBlock(
+                  BlockBehaviour.Properties.of()
+                      .mapColor(MapColor.METAL)
+                      .strength(2.0f, 6.0f)
+                      .sound(SoundType.METAL)));
+
+  public static final net.neoforged.neoforge.registries.DeferredItem<Item> ASSEMBLY_BENCH_ITEM =
+      ITEMS.register("assembly_bench", () -> tipped(ASSEMBLY_BENCH));
+
   /** Panel Brush (f1-storm-spec.md 2.7): cleans a solar panel back to dust stage 0. */
   public static final net.neoforged.neoforge.registries.DeferredItem<PanelBrushItem> PANEL_BRUSH =
       ITEMS.register("panel_brush", () -> new PanelBrushItem(new Item.Properties().stacksTo(1)));
@@ -209,6 +227,8 @@ public final class MarsMachines {
                         }
                         output.accept(mars.hull.HullBlocks.SEAL_KIT.get());
                         output.accept(PANEL_BRUSH.get());
+                        output.accept(ROCK_HAMMER.get());
+                        output.accept(ASSEMBLY_BENCH_ITEM.get());
                         output.accept(mars.habitat.HabitatBlocks.HABITAT_BUNK_ITEM.get());
                         output.accept(mars.habitat.HabitatBlocks.STOWAGE_CRATE_ITEM.get());
                         PARTS.forEach(p -> output.accept(p.get()));

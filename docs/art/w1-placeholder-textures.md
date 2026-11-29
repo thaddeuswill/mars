@@ -101,3 +101,12 @@ Three new PLACEHOLDER 16 x 16 item icons from `tools/art-preview/gen_gate_item_t
 ## Update 2026-11-28 (Lead Artist): algae vat and carbon scrubber
 
 Not placeholders: real pixel art from `tools/art-preview/gen_vat_scrubber.py`. 22 static textures, 4 animated strips (+ `.mcmeta`), 8 block models and 2 item models for `algae_vat` and `carbon_scrubber`; specs and registration lists `docs/art/algae-vat.md`, `docs/art/carbon-scrubber.md`. No blockstate or lang key written (Technical Lead).
+
+## Rock hammer and assembly bench placeholders (audit D-1, D-2, added 2026-11-29)
+
+Drawn by `tools/art-preview/gen_field_tool_textures.py` (add-only: it never overwrites an existing file). Same rule: replace the PNG with the same name.
+
+| Block or item | File | Placeholder look | Final art should show |
+|---|---|---|---|
+| Rock Hammer (real: Apollo geology hammer, VERIFIED field-tools.md) | `textures/item/rock_hammer.png` | iron-grey head on a diagonal haft, rust flecks | A geology hammer: flat face, pick end, plain handle. Not a pickaxe |
+| Assembly Bench (real idea: ISS Maintenance Work Area; game invention for the counted menu) | `textures/block/assembly_bench_top.png`, `assembly_bench_side.png` | grey work surface with an orange strip; side with a drawer front | A low workbench with tool rail and parts bins, alloy grey, no wood |

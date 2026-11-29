@@ -163,9 +163,7 @@ class GateInputItemsTest {
             "ice_extractor",
             Map.of("minecraft:iron_ingot", 5L, "mars:machine_core", 1L, "mars:pump_bearing", 1L),
             "carbon_scrubber",
-            Map.of("minecraft:iron_ingot", 6L, "mars:machine_core", 1L, "mars:sorbent_bed", 2L),
-            "regolith_outgasser",
-            Map.of("minecraft:iron_ingot", 8L, "mars:heater_coil", 1L));
+            Map.of("minecraft:iron_ingot", 6L, "mars:machine_core", 1L, "mars:sorbent_bed", 2L));
     JsonObject only = new JsonObject();
     assertEquals(0, only.size());
     for (var e : want.entrySet()) {
@@ -199,7 +197,9 @@ class GateInputItemsTest {
 
   @Test
   void machineRecipesUseTheNewParts() throws Exception {
-    assertTrue(ingredients(recipe("regolith_outgasser")).contains("mars:heater_coil"));
+    // The Outgasser is built at the Assembly Bench; recipe_costs.json adds the coil as its part.
+    assertTrue(
+        Files.readString(TestData.data("recipe_costs.json")).contains("\"mars:heater_coil\": 1"));
     assertTrue(ingredients(recipe("super_greenhouse_emitter")).contains("mars:heater_coil"));
     assertTrue(ingredients(recipe("atmospheric_processor")).contains("mars:filter_cartridge"));
     assertTrue(ingredients(recipe("ice_extractor")).contains("mars:pump_bearing"));
@@ -213,7 +213,6 @@ class GateInputItemsTest {
     // always supply (orbital resupply, recipe-inputs-ruling.md).
     for (String m :
         List.of(
-            "regolith_outgasser",
             "super_greenhouse_emitter",
             "atmospheric_processor",
             "ice_extractor",
@@ -227,6 +226,13 @@ class GateInputItemsTest {
         }
       }
     }
+  }
+
+  @Test
+  void theOutgasserPartIsCraftable() throws Exception {
+    // The Outgasser is a bench recipe whose gate part is the heater coil: the coil has its own
+    // open recipe.
+    assertTrue(Files.exists(TestData.data("recipe/heater_coil.json")));
   }
 
   @Test
