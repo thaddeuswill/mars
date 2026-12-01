@@ -119,3 +119,11 @@ Drawn by `tools/art-preview/gen_survey_kit_textures.py` (add-only: it never over
 |---|---|---|---|
 | Field Locker (game design) | `textures/block/field_locker_side.png`, `field_locker_front.png`; model `models/block/field_locker.json` (child of `stowage_crate`) | the stowage crate with a safety-orange band, so it reads differently from the Ops locker | A wall locker with a labeled door in the Suit Room; same 16 px per m scale |
 
+## Water canister placeholder (water station slice W1, added 2026-12-01)
+
+Drawn by `tools/art-preview/gen_water_canister_texture.py` (add-only). Replace the PNG with the same name.
+
+| Item | File | Placeholder look | Final art should show |
+|---|---|---|---|
+| Water Canister (game invention; label says so) | `textures/item/water_canister.png`, model `models/item/water_canister.json` | grey sealed drum, handle, ice-white window, orange label band | A small sealed field container for 20 L; no real analogue claimed |
+

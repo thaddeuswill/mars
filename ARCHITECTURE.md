@@ -1580,3 +1580,14 @@ The large costs are vanilla and third-party: loaded chunks, mobs, and Mekanism/C
 | CO2 on the weather mast before the Monitor shows it | Owner | **Decided:** gas gauges fitted at the Phase 3 gate (2.11) |
 | Blockbench animation export for 1.21.1 | Technical Lead | **Resolved:** NeoForge JSON animations + Blockbench "Animation to JSON Converter" (2.13). Model export template still to test in Stage 2 |
 | Does copying `pack/assets` and `pack/data` into the jar keep `/reload` usable in dev? | Technical Lead | **Likely yes:** ModDevGradle runs load the mod's source set output, which includes `processResources` output; rerun `processResources`, then `/reload` (build plan §4). Confirm in the skeleton |
+
+### 2.34 Water station ratings and layout check (slices W1 and W2, 2026-12-01)
+
+Plan: `docs/design/water-station-plan.md`. Built: W1 and W2 only; W3 to W7 (energy over time, Site F, screen, Pack Dock, habitat hook, evidence) are not built.
+
+- **Data:** `pack/data/mars/field/water_station.json` (solar pack 3 kWh per sol, batch 20 L for 2 kWh, reserve 4 kWh, carry limit 2, target 60 L, tolerance 10 percent, sites N exposure 0.6 at 40 blocks and F exposure 1.0 at 250 blocks; every number INVENTED with a `source`). Balance sheet 2f; `StationDataTest` compares them.
+- **Pure package `mars.station`** (on the ArchUnit pure list): `StationParams` (parser) and `StationLayout.check(Input) -> Result`: S = packs x rating x exposure x dust; D = batches per sol x batch kWh; N = max(0, D x T - S x (1 - cut) x T); M = reserve - N; verdict HOLDS (M at least one batch), THIN (0 up to one batch), FAILS (under 0), with 1e-9 tolerance at the edges. It blocks nothing. `StationLayoutTest` has every worked row of plan 2.3.
+- **Item:** `mars:water_canister` (`mars.sample.WaterCanister`, stack limit 2 = `CARRY_LIMIT`, tooltip "Game invention, not real"). Registered, not yet issued or used by the station (the pour into the habitat store is W6).
+- **Not changed:** `FieldWater` still uses its private constants (`BATCH_COST` 2, `SOLAR_OUTPUT` 3, `START_RESERVE` 4); they equal the data, but nothing reads the data yet (W3 will). Player text now says kWh.
+- **Cost:** none per tick; the check is a handful of multiplications when called.
+

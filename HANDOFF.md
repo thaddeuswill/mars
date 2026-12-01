@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0q. STATUS 2026-12-01 (Technical Lead): water station slices W1 and W2 built (local commits, not pushed)
+
+W1: `pack/data/mars/field/water_station.json`, balance sheet 2f, kWh in player text, `mars:water_canister` (limit 2, placeholder texture). W2: pure `mars.station` layout check, every worked row of the plan is a unit test. The existing station (`FieldWater`) is untouched. W3 to W7 not built. ARCHITECTURE 2.34; report `docs/team/reports/2026-12-01-technical-lead-water-station-w1-w2.md`. Verified: 610 unit tests, 0 failures, `MARS-SELFTEST RESULT PASS passed=272 failed=0`.
+
 ## 0p. STATUS 2026-11-29 (Technical Lead): shader pressure overlay built
 
 Client-only overlay so the pressure cue survives a shader pack (owner test: "all the pressures look the same"). `mars.visual.ShaderOverlay` (pure maths), `mars.client.overlay.*` (Iris detection by reflection, no new dependency; client config `shaderOverlay` auto/on/off; GUI layer; `/mars_overlay auto|on|off`). ARCHITECTURE 2.33; INSTALL 6b; `docs/tech/optional-mods-and-shaders.md` section 9; report `docs/team/reports/2026-11-29-technical-lead-shader-overlay.md`; screenshots `tools/screenshots/out/shader-overlay-20261129/` (script `shader_overlay.shots`, option on, no shader pack). **Unverified: how it looks over a real shader pack.** The dome code was not touched. No jar was released.
