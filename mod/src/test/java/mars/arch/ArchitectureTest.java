@@ -35,7 +35,8 @@ class ArchitectureTest {
             "mars.learning..",
             "mars.terrain..",
             "mars.fauna..",
-            "mars.suitair..")
+            "mars.suitair..",
+            "mars.station..")
         .and()
         .haveNameNotMatching(
             "mars\\.journal\\.Journal((Request|Seen)?Payload|Server)|mars\\.learning\\.Learning(Events|ExportCommand|GameTests|WorldData)")
