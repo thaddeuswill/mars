@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./mod/build/**)",
+      "Read(./mod/.gradle/**)",
+      "Read(./mod/run/**)",
+      "Read(./mod/run-gametest/**)",
+      "Read(./mod/run-shots/**)",
+      "Read(./downloads/*.jar)",
+      "Read(./**/*.jar)",
+      "Read(./**/*.nbt)",
+      "Read(./**/*.log)"
+    ]
+  }
+}
