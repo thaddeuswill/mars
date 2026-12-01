@@ -348,6 +348,26 @@ Standard build (INVENTED): processors 1 / 2 / 3 at Phase 2 sols 0 / 14 / 34; emi
 
 ---
 
+## 2f. Water station ratings (Cairn chapter 3; Technical Lead, slice W1, 2026-12-01; plan: [water-station-plan.md](water-station-plan.md); data: `pack/data/mars/field/water_station.json`)
+
+One station unit = 1 kWh (2b). The station is local and off the planet grid. Every value is **INVENTED** unless marked. A test compares this table with the JSON.
+
+| Quantity | Value | Tag and reasoning |
+|---|---|---|
+| Field solar pack rating | 3 kWh per sol at full sun | **INVENTED**; anchored on the sourced 5 kWh per sol clean panel (2b), 60 % of it |
+| Batch size | 20 L | **INVENTED** |
+| Batch energy | 2 kWh | **INVENTED**; a game discount, about 17 % below the real heat of about 2.4 kWh for 20 L (calc, UNVERIFIED constants) |
+| Reserve pack | 4 kWh | **INVENTED**, two batches |
+| Carry limit | 2 canisters | **INVENTED** |
+| Delivery target | 60 L | **INVENTED**, 3 canisters |
+| Plan tolerance | 10 % | **INVENTED** |
+| Site N exposure | 0.6 | **INVENTED**, 40 blocks |
+| Site F exposure | 1.0 | **INVENTED**, 250 blocks |
+
+Layout check: supply S = packs x rating x exposure x dust; demand D = batches per sol x batch energy; storm draw N = max(0, D x T - S x (1 - cut) x T); margin M = reserve - N. Verdict: holds (M at least one batch), thin (0 or more but under one batch), fails (M under 0). Worked rows (storm T = 0.75 sol, cut 0.6, reserve 4): N 1 pack S 1.8, N draw 0.96, M 3.04; N 2 packs S 3.6, 0.42, 3.58; F 1 pack S 3.0, 0.60, 3.40; N 1 pack reserve 0: M -0.96 fails; F 1 pack dust stage 4 (0.6): S 1.8, 0.96, 3.04. Tests: `StationLayoutTest`.
+
+---
+
 ## 3. Required net rates per phase (standard, solo)
 
 These set the machine sizes. Each phase's machines must reach these averages with a realistic build-up.

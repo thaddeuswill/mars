@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "about": "Ratings of the Cairn water station (docs/design/water-station-plan.md sections 2.1 to 2.4; balance sheet 2f). One unit is 1 kWh (balance sheet 2b). Every number here is INVENTED game balance unless its source says otherwise. The station stays local and off the planet grid.",
+  "source": "docs/design/water-station-plan.md; docs/design/balance-sheet.md 2f. All values INVENTED except the 5 kWh per sol anchor (InSight, PIA25284, sourced in balance sheet 2b).",
+  "solar_pack_kwh_per_sol": {
+    "value": 3,
+    "source": "INVENTED. A portable pack sized as 60 percent of the 5 kWh per sol clean grid panel (sourced anchor: InSight made about 5,000 Wh per sol at landing, PIA25284). Output is rating x exposure x dust factor x (1 - storm cut)."
+  },
+  "batch_litres": {
+    "value": 20,
+    "source": "INVENTED. One batch fills one canister. Three canisters (60 L) take the habitat store from its start fill of 60 to its 120 L capacity."
+  },
+  "batch_kwh": {
+    "value": 2,
+    "source": "INVENTED. About 17 percent below the real heat to melt and warm 20 L of ice (about 2.4 kWh, calc from general physics, UNVERIFIED constants). Label it a game discount."
+  },
+  "reserve_kwh": {
+    "value": 4,
+    "source": "INVENTED, unchanged from the built station (START_RESERVE). Two batches without solar."
+  },
+  "carry_limit": {
+    "value": 2,
+    "source": "INVENTED. A player carries at most 2 canisters, so 3 canisters take 2 trips."
+  },
+  "target_litres": {
+    "value": 60,
+    "source": "INVENTED. The chapter 3 delivery target: 3 canisters."
+  },
+  "tolerance": {
+    "value": 0.1,
+    "source": "INVENTED. If measured and planned batches per sol differ by more than 10 percent, the check says why."
+  },
+  "sites": {
+    "N": {
+      "name": "Shadow Bank",
+      "exposure": 0.6,
+      "distance_blocks": 40,
+      "source": "INVENTED exposure: a ridge or boulder wall cuts morning or evening sun. Distance is the built ice bank (CoreSurvey.install)."
+    },
+    "F": {
+      "name": "Ridge Bank",
+      "exposure": 1.0,
+      "distance_blocks": 250,
+      "source": "INVENTED: open slope, full sun. About 250 blocks is a target; a legal bank there is UNVERIFIED on the seed. Site F is not built yet (slice W4)."
+    }
+  }
+}

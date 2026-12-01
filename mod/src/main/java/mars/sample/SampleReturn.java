@@ -62,6 +62,8 @@ public final class SampleReturn {
       ITEMS.register("field_solar_pack", () -> new Item(new Item.Properties().stacksTo(1)));
   static final DeferredItem<Item> RESERVE_PACK =
       ITEMS.register("field_reserve_pack", () -> new Item(new Item.Properties().stacksTo(1)));
+  static final DeferredItem<Item> WATER_CANISTER =
+      ITEMS.register("water_canister", WaterCanister::new);
   static final DeferredItem<Item> FIELD_WATER =
       ITEMS.register("field_water", () -> new Item(new Item.Properties().stacksTo(1)));
 
