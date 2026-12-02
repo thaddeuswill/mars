@@ -29,7 +29,8 @@ public final class IndexDefinitions {
       mars.index.sim.FrostSink.Def frost,
       mars.life.LifeParams life,
       mars.index.sim.PaceConfig pace,
-      mars.hazards.storm.StormTuning storm) {
+      mars.hazards.storm.StormTuning storm,
+      mars.station.StationParams station) {
     public mars.hazards.HazardParams hazards() {
       return new mars.hazards.HazardParams(dust, storm);
     }
@@ -115,6 +116,16 @@ public final class IndexDefinitions {
       } catch (java.io.IOException e) {
         throw new IllegalStateException("Cannot read data/mars/hazards/dust_storm.json", e);
       }
+      mars.station.StationParams station;
+      ResourceLocation stationFile =
+          ResourceLocation.fromNamespaceAndPath("mars", "field/water_station.json");
+      try (java.io.Reader r = manager.openAsReader(stationFile)) {
+        station =
+            mars.station.StationParams.parse(
+                GSON.fromJson(r, JsonObject.class), "data/mars/field/water_station.json");
+      } catch (java.io.IOException e) {
+        throw new IllegalStateException("Cannot read data/mars/field/water_station.json", e);
+      }
       return new Defs(
           index,
           Map.copyOf(machines),
@@ -123,7 +134,8 @@ public final class IndexDefinitions {
           frost,
           life,
           pace,
-          storm);
+          storm,
+          station);
     }
 
     @Override

@@ -39,6 +39,7 @@ public final class PlanetEvents {
     }
     if (data.sim().onServerTick(SessionData.get(level.getServer()).clock())) {
       data.setDirty();
+      mars.sample.SampleReturn.onPlanetStep(level);
       MachineStateSync.sync(level, data.sim());
       PlanetManager.announceGates(level, data);
       PlanetManager.announceStorm(level, data);

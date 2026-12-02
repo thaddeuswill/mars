@@ -47,6 +47,7 @@ public final class MarsMod {
     NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onLogin);
     NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onChangedDimension);
     NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onLanding);
+    NeoForge.EVENT_BUS.addListener(mars.sample.SampleReturn::onStorm);
     modBus.addListener(mars.monitor.MonitorNetwork::register);
     NeoForge.EVENT_BUS.register(mars.story.landing.LandingService.class);
     NeoForge.EVENT_BUS.addListener(mars.story.landing.LandingCommands::register);

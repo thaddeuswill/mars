@@ -234,6 +234,19 @@ public final class SampleReturnGameTests {
       // Model a lost container and prove the daylight path uses solar without draining reserve.
       inventoryItem(player, "field_water").setCount(0);
       level.setDayTime(6000);
+      // Slice W3: the pack makes energy over time. One real step adds some; two sols fill a batch.
+      var defs = mars.index.IndexDefinitions.require();
+      double storedBefore = data.energy().storedKwh();
+      SampleReturn.onPlanetStep(level);
+      boolean stepMadeEnergy = data.energy().storedKwh() > storedBefore;
+      data.energy()
+          .advance(
+              defs.station(),
+              defs.dust(),
+              defs.station().siteN().exposure(),
+              0,
+              2.0,
+              Double.POSITIVE_INFINITY);
       block.useWithoutItem(level, player, hit);
       boolean solarBatch =
           !inventoryItem(player, "field_water").isEmpty() && data.reserveUnits() == 2;
@@ -248,6 +261,7 @@ public final class SampleReturnGameTests {
               "daylight powers the replacement batch, and the bench turns the labeled delivery into a usable bucket",
               "delivered=" + saved.waterDelivered(player.getUUID()),
               solarBatch
+                  && stepMadeEnergy
                   && player
                       .getInventory()
                       .contains(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))

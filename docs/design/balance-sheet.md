@@ -366,6 +366,8 @@ One station unit = 1 kWh (2b). The station is local and off the planet grid. Eve
 
 Layout check: supply S = packs x rating x exposure x dust; demand D = batches per sol x batch energy; storm draw N = max(0, D x T - S x (1 - cut) x T); margin M = reserve - N. Verdict: holds (M at least one batch), thin (0 or more but under one batch), fails (M under 0). Worked rows (storm T = 0.75 sol, cut 0.6, reserve 4): N 1 pack S 1.8, N draw 0.96, M 3.04; N 2 packs S 3.6, 0.42, 3.58; F 1 pack S 3.0, 0.60, 3.40; N 1 pack reserve 0: M -0.96 fails; F 1 pack dust stage 4 (0.6): S 1.8, 0.96, 3.04. Tests: `StationLayoutTest`.
 
+**Energy over time (slice W3, 2026-12-02).** The fitted pack adds `rating x exposure x dust factor x (1 - storm cut) x dt` kWh each simulation step (5 s) to a store that holds at most the reserve size (4 kWh; no new number). Dust uses the grid panel's stage table (2a) and stage interval; storm-end stages settle on the pack as on the grid (2a). A batch is taken from stored solar energy if it holds a full batch, else from the reserve pack. The 3 kWh is per sol, so there is no separate night rule. Site N one pack: 1.8 kWh per sol, so two sols give 3.6 kWh, 1.8 batches (calc). Tests: `StationEnergyTest`.
+
 ---
 
 ## 3. Required net rates per phase (standard, solo)

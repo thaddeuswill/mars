@@ -2,6 +2,10 @@
 
 Written by Claude because its usage limit is near and the owner asked for a complete handoff. Read `AGENTS.md` first (rules, commands, read order), then this file (state and what to do next). When you finish something, update this file.
 
+## 0r. STATUS 2026-12-02 (Technical Lead): water station slice W3 built (local commit, not pushed)
+
+`FieldWater` now reads `water_station.json` through `IndexDefinitions.Defs.station()`; no constants left in code. The solar pack makes kWh over time (`mars.station.StationEnergy`, pure): rating x exposure (Site N 0.6) x the grid's dust table x (1 - storm cut), added once per sim step by `SampleReturn.onPlanetStep`; a batch needs stored energy (cap = reserve size, no new number); storm end deposits dust via `StormEvent`; the Panel Brush works on the station block. Day/night gate removed (the 3 kWh is per sol, already an average). The `field_water.solar_and_delivery` boot check now advances the pack 2 sols before the solar batch (it used to rely on the click-time daylight test). Not built: W4 to W7. ARCHITECTURE 2.35; report `docs/team/reports/2026-12-02-technical-lead-water-station-w3.md`. Verified: 620 unit tests, 0 failures, `MARS-SELFTEST RESULT PASS passed=272 failed=0`.
+
 ## 0q. STATUS 2026-12-01 (Technical Lead): water station slices W1 and W2 built (local commits, not pushed)
 
 W1: `pack/data/mars/field/water_station.json`, balance sheet 2f, kWh in player text, `mars:water_canister` (limit 2, placeholder texture). W2: pure `mars.station` layout check, every worked row of the plan is a unit test. The existing station (`FieldWater`) is untouched. W3 to W7 not built. ARCHITECTURE 2.34; report `docs/team/reports/2026-12-01-technical-lead-water-station-w1-w2.md`. Verified: 610 unit tests, 0 failures, `MARS-SELFTEST RESULT PASS passed=272 failed=0`.

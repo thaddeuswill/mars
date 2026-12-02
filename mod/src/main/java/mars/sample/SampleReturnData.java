@@ -19,36 +19,42 @@ public final class SampleReturnData extends SavedData {
   private BlockPos site;
   private BlockPos drySite;
   private BlockPos iceSite;
-  private boolean stationSolar;
   private boolean stationReserve;
-  private int reserveUnits;
+  private double reserveUnits;
+  private final mars.station.StationEnergy energy = new mars.station.StationEnergy();
   private final Set<UUID> waterDelivered = new HashSet<>();
 
   public boolean stationSolar() {
-    return stationSolar;
+    return energy.installed();
+  }
+
+  /** The solar pack's energy store and dust (slice W3). */
+  public mars.station.StationEnergy energy() {
+    return energy;
   }
 
   public boolean stationReserve() {
     return stationReserve;
   }
 
-  public int reserveUnits() {
+  /** Reserve pack charge in kWh. */
+  public double reserveUnits() {
     return reserveUnits;
   }
 
   void installSolar() {
-    stationSolar = true;
+    energy.install();
     setDirty();
   }
 
-  void installReserve(int units) {
+  void installReserve(double units) {
     stationReserve = true;
     reserveUnits = units;
     setDirty();
   }
 
-  void spendReserve(int units) {
-    reserveUnits -= units;
+  void spendReserve(double units) {
+    reserveUnits = Math.max(0.0, reserveUnits - units);
     setDirty();
   }
 
@@ -146,9 +152,16 @@ public final class SampleReturnData extends SavedData {
     if (tag.contains("iceSite", Tag.TAG_LONG)) {
       out.iceSite = BlockPos.of(tag.getLong("iceSite"));
     }
-    out.stationSolar = tag.getBoolean("stationSolar");
+    // Saves from before slice W3 have only the fitted flag: the pack is fitted with an empty store.
+    out.energy.restore(
+        new mars.station.StationEnergy.Saved(
+            tag.getBoolean("stationSolar"),
+            tag.getDouble("solarKwh"),
+            tag.getDouble("solarDust"),
+            tag.getBoolean("solarDustPartly")));
     out.stationReserve = tag.getBoolean("stationReserve");
-    out.reserveUnits = out.stationReserve ? Math.max(0, tag.getInt("reserveUnits")) : 0;
+    // getDouble reads the old int tag too.
+    out.reserveUnits = out.stationReserve ? Math.max(0, tag.getDouble("reserveUnits")) : 0;
     readPlayers(tag, "waterDelivered", out.waterDelivered);
     readPlayers(tag, "dryFiled", out.dryFiled);
     readPlayers(tag, "iceFiled", out.iceFiled);
@@ -181,9 +194,13 @@ public final class SampleReturnData extends SavedData {
     if (iceSite != null) {
       tag.putLong("iceSite", iceSite.asLong());
     }
-    tag.putBoolean("stationSolar", stationSolar);
+    var solar = energy.toSaved();
+    tag.putBoolean("stationSolar", solar.installed());
+    tag.putDouble("solarKwh", solar.storedKwh());
+    tag.putDouble("solarDust", solar.dustProgress());
+    tag.putBoolean("solarDustPartly", solar.partly());
     tag.putBoolean("stationReserve", stationReserve);
-    tag.putInt("reserveUnits", reserveUnits);
+    tag.putDouble("reserveUnits", reserveUnits);
     writePlayers(tag, "waterDelivered", waterDelivered);
     writePlayers(tag, "dryFiled", dryFiled);
     writePlayers(tag, "iceFiled", iceFiled);

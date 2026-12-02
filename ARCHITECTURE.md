@@ -1591,3 +1591,12 @@ Plan: `docs/design/water-station-plan.md`. Built: W1 and W2 only; W3 to W7 (ener
 - **Not changed:** `FieldWater` still uses its private constants (`BATCH_COST` 2, `SOLAR_OUTPUT` 3, `START_RESERVE` 4); they equal the data, but nothing reads the data yet (W3 will). Player text now says kWh.
 - **Cost:** none per tick; the check is a handful of multiplications when called.
 
+### 2.35 Water station energy over time (slice W3, 2026-12-02)
+
+- **Data in, constants out:** `IndexDefinitions.Defs` has a `station` (`StationParams` from `field/water_station.json`), loaded with the other pack data. `FieldWater` reads batch kWh and reserve from it; `BATCH_COST`, `SOLAR_OUTPUT`, `START_RESERVE` are gone. Site N exposure (0.6) applies to the one built bank.
+- **`mars.station.StationEnergy`** (pure): `advance(params, dustTuning, exposure, stormCut, dtSols, dustIntervalSols)` runs the dust first (the real `PanelDustModel`, one panel, same table and interval as the grid), then adds `rating x exposure x dust fraction x (1 - cut) x dt` to a store capped at `reserveKwh`. `takeBatch` spends only stored energy. `deposit` (storm end), `brush`, `toSaved`/`restore`.
+- **Hooks:** `PlanetEvents.onLevelTick` calls `SampleReturn.onPlanetStep` on each real sim step (so the pause stops it: I-3; `/mars index advance` fast-forward does not accrue); `SampleReturn.onStorm` listens for `StormEvent` CLEARING/ENDED and deposits stages as `PlanetSim.hazardsStep` does; the Panel Brush on the station block cleans the pack (no hold, no `PanelCleanedEvent` yet).
+- **Save:** `SampleReturnData` adds `solarKwh`, `solarDust`, `solarDustPartly`; `reserveUnits` is now a double (an old int tag reads fine); an old save with a fitted pack starts with an empty store.
+- **Rule change:** the click-time daylight and `canSeeSky` test is removed. The rating is per sol, already averaged over day and night; gating on top would count the night twice.
+- **Cost:** one small object and a few multiplications per 5 s step, only after a pack is fitted. Not built: dust devil on the pack, Site F, layout screen, Pack Dock (W4 to W7).
+

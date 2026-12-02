@@ -152,6 +152,20 @@ public final class SampleReturn {
     }
   }
 
+  /** Called once per planet simulation step (every 5 s of play): the station pack's energy. */
+  public static void onPlanetStep(ServerLevel level) {
+    FieldWater.step(level, data(level));
+  }
+
+  /** Storm end settles dust on the station pack, as on the grid panels. */
+  public static void onStorm(mars.planets.StormEvent event) {
+    var kind = event.kind();
+    boolean clearing = kind == mars.hazards.storm.StormScheduler.Kind.CLEARING;
+    if (clearing || kind == mars.hazards.storm.StormScheduler.Kind.ENDED) {
+      FieldWater.stormDust(event.level(), data(event.level()), !clearing);
+    }
+  }
+
   public static void onLanding(LandingEvent event) {
     if (event.type().equals("landing.done") || event.type().equals("landing.skipped")) {
       invite(event.player());
