@@ -26,6 +26,25 @@ A project-neutral reference for building a learning game, especially a sandbox o
 | Reading level | Short sentences; define a term at first use; same word for the same idea everywhere | Plain-language guidance |
 | Learner data | Collect the least needed; no names in logs sent outside; teacher-facing summaries only | Privacy by design |
 
+## 2b. Systems, and why the learning space matters
+
+**Systems thinking.** Many science ideas are systems: stocks (amounts), flows (rates in and out), feedback loops (reinforcing or balancing), delays and limits. A learning game can make these playable instead of told.
+- Show stocks as bars or numbers with a trend, and flows as visible machines or arrows.
+- Include at least one balancing loop (the system pushes back) and one reinforcing loop (it snowballs), so the player feels the difference.
+- Add delays on purpose: the player acts, and the result arrives later. Show the delay, do not hide it.
+- Let players break the system and recover. A tipping point they can see coming teaches more than a lecture.
+- Give a systems view (a diagram or status screen) that links one number to the others it depends on.
+- Reference points: Donella Meadows' stocks, flows and feedback; Forrester system dynamics; games such as Factorio, Oxygen Not Included, Per Aspera and Kerbal Space Program.
+
+**The learning space.** Where learning happens shapes what is learned. Treat the environment as part of the lesson (the "environment as third teacher" idea from early-childhood education; situated learning; sandbox and simulation research). From memory, not yet cited.
+- **Place carries meaning.** A world that looks and sounds like the real setting (light, sky, sound, scale) makes the model feel real and gives memory cues. Visuals should show the state of the model, not just decorate.
+- **Affordances teach.** Tools and machines that look like their real counterparts, and behave like them, tell players what is possible and what is not.
+- **Space for exploring.** Safe room to try, fail and retry beats a fixed path. Keep a home base where the player can pause, reflect and plan.
+- **Space for people.** Shared rooms, shared status screens and roles that need each other support talking, arguing from evidence and teaching each other.
+- **Low noise.** Clear layout, one rare alarm colour and calm sound let attention go to the idea. Crowded screens split attention.
+- **Physical classroom or home.** Seating, screen sharing, headphones and offline time around the game affect learning as much as the game does. Plan the session, not just the software.
+- **Scale and distance.** Making distance, travel time and effort real helps players feel size and cost.
+
 ## 3. Game design inspiration, by aspect
 
 | Aspect | Reference games and mods | Take-away |
